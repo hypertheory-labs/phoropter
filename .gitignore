@@ -1,6 +1,6 @@
 .DS_Store
 node_modules/
 /site/
-.loom/cart/
+.norn/cart/
 drafts/
 bin/

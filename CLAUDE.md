@@ -31,14 +31,14 @@ pace with the work, not coverage.
   now. Raise any you find before other work, and answer in kind: a revisit if its ground
   moved, a citation in the current draft if it bears on it, or a note in reply. Never
   edit a landed plan.
-- **Carts are thinking, not drafting.** `.loom/cart/` (gitignored) is where Jeff and
+- **Carts are thinking, not drafting.** `.norn/cart/` (gitignored) is where Jeff and
   Claude think something through; a cart's result is "let's draft a plan from this."
   Phoropter knows nothing about carts. A `shelf/` holds seeds for later (many from
   the TUI's old brief); restate a seed into a draft when it's picked up, and delete it
   then.
-- **`.loom/` is lineage, not a dependency.** Copies of documents this work descends
-  from (the annotating and cart agreements). Read them, but don't reference `.loom`
-  paths from code or docs, and don't require loom tooling. What's adopted is restated in
+- **`.norn/` is lineage, not a dependency.** Copies of documents this work descends
+  from (the annotating and cart agreements). Read them, but don't reference `.norn`
+  paths from code or docs, and don't require norn tooling. What's adopted is restated in
   this repository's own words.
 - **When you refer to a plan in prose, say what it's about**, not just its name. A
   sentence made of plan names reads as Dr. Seuss.

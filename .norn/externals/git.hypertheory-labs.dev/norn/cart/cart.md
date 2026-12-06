@@ -143,7 +143,7 @@ chat, whatever you already have.* **This is not that channel and it does not sca
 into one.**
 
 > **So the cart is not committed.** *It lives in the working tree of the machine
-> the two presences share, and `.loom/cart/` is ignored by version control.*
+> the two presences share, and `.norn/cart/` is ignored by version control.*
 
 **The reason is not tidiness. A committed cart grows a third file by itself.**
 *The rule above defends against somebody asking for one; **version control does
@@ -298,9 +298,9 @@ the question someone who was not there actually asks.
 filed.**
 
 ## Select: Where does a cart live?
-- `.loom/cart/`
-- somewhere else under `.loom/`
-- outside `.loom/` entirely
+- `.norn/cart/`
+- somewhere else under `.norn/`
+- outside `.norn/` entirely
 - there is no directory; carts happen somewhere that is not the repository
 
 ## Select: What is the durable record that declines go into?

@@ -1,0 +1,7 @@
+# nornctl locks — one record per adopted document.
+# path<TAB>url<TAB>etag[<TAB>visibility]
+# The url is resolved: a short form would follow whatever the default branch
+# is at the time you ask. visibility is what the source could be read as when
+# it was fetched, because that is checked once and the copy is durable.
+git.hypertheory-labs.dev/norn/annotating/annotating.md	https://git.hypertheory-labs.dev/norn/annotating/raw/branch/main/.norn/published/annotating.md	"9b1f7e6ca92f2339b2d433686c27845362944bdb"	public
+git.hypertheory-labs.dev/norn/cart/cart.md	https://git.hypertheory-labs.dev/norn/cart/raw/branch/main/.norn/published/cart.md	"640187b587d2f2c24611050c9ab71db7a9258666"	public
