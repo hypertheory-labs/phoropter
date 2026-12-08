@@ -592,35 +592,10 @@ func kindTitle(e *ResolvedEntry) string {
 // work might be its test, then declines, then decisions, then the rest. Newest
 // first within each.
 func alreadyHereHTML(here string, ra *ResolvedAnchor) string {
-	if ra.Place == nil {
-		return ""
-	}
-	rank := func(e *ResolvedEntry) int {
-		switch e.Kind {
-		case "Guess":
-			if n := len(e.AnsweredBy); n == 0 || e.AnsweredBy[n-1].Entry.Verdict == "not tested" {
-				return 0
-			}
-			return 3
-		case "Decline":
-			return 1
-		case "Decision":
-			return 2
-		}
-		return 3
-	}
-	var refs []PlaceRef
-	seen := map[*ResolvedEntry]bool{}
-	for _, r := range ra.Place.Refs {
-		if !seen[r.Entry] {
-			seen[r.Entry] = true
-			refs = append(refs, r)
-		}
-	}
+	refs := AlreadyHere(ra)
 	if len(refs) == 0 {
 		return ""
 	}
-	sort.SliceStable(refs, func(i, j int) bool { return rank(refs[i].Entry) < rank(refs[j].Entry) })
 	var items []string
 	for _, r := range refs {
 		items = append(items, fmt.Sprintf(`<a rel="already-here" itemprop="alreadyHere" href="%s#%s">%s</a> <span class="meta">in %s</span>`, Rel(here, r.Doc.Href), r.Entry.Slug, kindTitle(r.Entry), docName(EntryRef{Plan: r.Plan, Doc: r.Doc, Entry: r.Entry})))

@@ -75,7 +75,7 @@ type Hunk struct {
 
 type View struct {
 	SHA, Short, Role string // what this commit is to the entry: base, as-built head, generated
-	Status           string // found, not-found, no-quote, no-file, no-symbol, no-index
+	Status           string // found, not-found, no-quote, no-file, no-path, no-symbol, no-index, no-entry
 	File             string
 	StartLine        int // the symbol's range, for symbol anchors
 	EndLine          int
@@ -188,27 +188,63 @@ func ResolveAt(repo *Repo, t Target, quote string, hasQuote bool, c Commit, inde
 		view.Note = fmt.Sprintf("`%s` doesn't exist at `%s`", t.File, c.Short)
 		return view
 	}
+	lines := strings.Split(text, "\n")
+	// A › path narrows the file to a section (crepe): the quote is searched
+	// there, and a path that names nothing says so.
+	lo, hi, prefix := 1, len(lines), ""
+	if len(t.Path) > 0 {
+		sec, readable, why := FindSection(t.File, text, t.Path)
+		if !readable {
+			view.Status = "no-path"
+			view.Note = why
+			return view
+		}
+		if sec.Matches == 0 {
+			view.Status = "no-path"
+			view.Note = fmt.Sprintf("no `%s` in `%s` at `%s`", pathText(t.Path), t.File, c.Short)
+			return view
+		}
+		lo, hi = sec.Start, sec.End
+		view.StartLine, view.EndLine = sec.Start, sec.End
+		prefix = sectionNote(sec, t.Path) + "; "
+		if needle == "" {
+			end := min(hi, lo+declaration-1)
+			view.Hunks = []Hunk{{Start: lo, Lines: slice(lines, lo-1, end), Marked: []int{}}}
+			view.Note = prefix + "no quote, so this is where it starts"
+			return view
+		}
+	}
 	if needle == "" {
-		view.Note = "no quote, so nothing to search for"
+		view.Note = "the file is here; no quote, so nothing to search for"
 		return view
 	}
-	lines := strings.Split(text, "\n")
-	found := findQuote(lines, needle)
+	var found [][]int
+	for _, m := range findQuote(slice(lines, lo-1, hi), needle) {
+		var shifted []int
+		for _, n := range m {
+			shifted = append(shifted, n+lo-1)
+		}
+		found = append(found, shifted)
+	}
 	view.Matches, view.At = len(found), found
 	if len(found) == 0 {
 		view.Status = "not-found"
-		view.Note = fmt.Sprintf("quote not found at `%s`", c.Short)
+		if prefix != "" {
+			view.Note = fmt.Sprintf("%squote not found there at `%s`", prefix, c.Short)
+		} else {
+			view.Note = fmt.Sprintf("quote not found at `%s`", c.Short)
+		}
 		return view
 	}
 	view.Status = "found"
 	for _, m := range found {
-		view.Hunks = append(view.Hunks, around(lines, m, 1, len(lines)))
+		view.Hunks = append(view.Hunks, around(lines, m, lo, hi))
 	}
 	where := describeLines(flatten(found))
 	if len(found) == 1 {
-		view.Note = "quote at " + where
+		view.Note = prefix + "quote at " + where
 	} else {
-		view.Note = fmt.Sprintf("quote matches %d times, at %s", len(found), where)
+		view.Note = fmt.Sprintf("%squote matches %d times, at %s", prefix, len(found), where)
 	}
 	return view
 }
@@ -231,6 +267,7 @@ func ResolveInEntry(repo *Repo, file, title, quote string, c Commit) *View {
 		}
 	}
 	if heading == -1 {
+		view.Status = "no-entry"
 		view.Note = fmt.Sprintf("no entry titled this at `%s`", c.Short)
 		return view
 	}

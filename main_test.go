@@ -402,3 +402,67 @@ func TestVersionAndAPathThatIsntThere(t *testing.T) {
 		}
 	}
 }
+
+// crepe: check reads a plan, an as-built that isn't committed, or the draft
+// from the working tree, says each anchor's status, and fails when one names
+// something that isn't there. A draft also hears what's already been said.
+func TestCheckSaysEachAnchorsStatus(t *testing.T) {
+	exe := build(t)
+	root := t.TempDir()
+	git := func(args ...string) string {
+		cmd := exec.Command("git", append([]string{"-C", root, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	write := func(f, text string) {
+		os.MkdirAll(filepath.Dir(filepath.Join(root, f)), 0o755)
+		os.WriteFile(filepath.Join(root, f), []byte(text), 0o644)
+	}
+	git("init", "-q")
+	write("README.md", "# Thing\n\n## Setup\n\nRun `make`.\n")
+	git("add", ".")
+	git("commit", "-q", "-m", "one")
+	base := git("rev-parse", "--short", "HEAD")
+	write("plans/2026-01-01-alpha.md", "---\nbase: "+base+"\n---\n\n# Alpha\n\n## Decision: Setup says make\n- where: `README.md › Setup`\n- quote: `Run`\n\n**Because (t):** x.\n\n## Decline: Ninja\n- where: `README.md`\n\n**Because (t):** y.\n")
+	git("add", ".")
+	git("commit", "-q", "-m", "alpha")
+	run := func(args ...string) (string, int) {
+		cmd := exec.Command(exe, args...)
+		cmd.Dir = root
+		out, err := cmd.CombinedOutput()
+		code := 0
+		if e, ok := err.(*exec.ExitError); ok {
+			code = e.ExitCode()
+		}
+		return string(out), code
+	}
+	if out, code := run("check", "plans/2026-01-01-alpha.md"); code != 0 || !strings.Contains(out, "Every anchor resolved (2)") {
+		t.Errorf("plan: exit %d\n%s", code, out)
+	}
+	head := git("rev-parse", "--short", "HEAD")
+	write("plans/2026-01-01-alpha.as-built.md", "---\nhead: "+head+"\n---\n\n# As built\n\n## Chose: Setup\n- where: `README.md › Install`\n\n**Because (t):** z.\n")
+	out, code := run("check", "plans/2026-01-01-alpha.as-built.md")
+	if code != 1 || !strings.Contains(out, "no-path") || !strings.Contains(out, "(its head:)") {
+		t.Errorf("uncommitted as-built: exit %d\n%s", code, out)
+	}
+	write("drafts/plan.draft.md", "---\nbase: "+head+"\n---\n\n# Beta\n\n## Decision: More\n- where: `README.md`\n- where: `plans/2026-01-01-alpha.md › Nope`\n- where: `plans/2026-01-01-alpha.md › Ninja`\n\n**Because (t):** w.\n")
+	out, code = run("check", "drafts/plan.draft.md")
+	for _, want := range []string{"no-quote", "no-entry", "found", "already here: decline, `plans/2026-01-01-alpha.md › Ninja`", "1 of 3 anchors"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("draft: no %q\n%s", want, out)
+		}
+	}
+	if code != 1 {
+		t.Errorf("draft: exit %d", code)
+	}
+	// Declines come before decisions, as the draft page orders them.
+	if i, j := strings.Index(out, "decline, `plans/2026-01-01-alpha.md › Ninja`"), strings.Index(out, "decision, `plans/2026-01-01-alpha.md › Setup says make`"); i < 0 || j < 0 || i > j {
+		t.Errorf("already here isn't declines then decisions:\n%s", out)
+	}
+	if out, code := run("check", "README.md"); code == 0 || !strings.Contains(out, "isn't a plan") {
+		t.Errorf("README: exit %d\n%s", code, out)
+	}
+}

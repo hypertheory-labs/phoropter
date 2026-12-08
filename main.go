@@ -8,7 +8,8 @@
 //	phoropter index --check <program or indexer dir>     check an indexer against indexers/README.md
 //	phoropter symbols <file> [--scheme <scheme>]         list a file's symbols, for a plan's where:
 //	phoropter affected <file>… | --since <ref> [--out f]  the plan entries anchored there, as a lens
-//	phoropter url [path]                                 print where phoropter is serving this repository
+//	phoropter url [path | plan file]                     print where phoropter is serving this repository, or a plan's page there
+//	phoropter check <plan, as-built or draft>            each anchor's status, from the working tree; fails if one isn't there
 //	phoropter indexers                                   list the indexers this machine has
 //	phoropter guide                                      print the plan format's guide
 //	phoropter version                                    print this binary's version (also --version)
@@ -61,7 +62,8 @@ const usage = `usage:
   phoropter symbols <file> [--scheme <scheme>]         list a file's symbols, ready for a plan's where:
   phoropter affected <file>… [--out lens.md]           list the plan entries anchored in those files, as a lens
   phoropter affected --since <ref> [--out lens.md]     list the entries a change since <ref> touches, uncommitted edits included
-  phoropter url [path]                                 print the address phoropter is serving this repository at
+  phoropter url [path | plan file]                     print the address phoropter is serving this repository at, or that plan's page
+  phoropter check <plan, as-built or draft>            print each anchor's status, read from the working tree; exits 1 if any isn't there
   phoropter indexers                                   list the indexers this machine has, and where they were found
   phoropter guide                                      print the guide to writing plans (no server needed)
   phoropter version                                    print this binary's version (also --version)
@@ -73,7 +75,7 @@ func main() {
 	command := "serve"
 	if len(args) > 0 {
 		switch args[0] {
-		case "init", "doctor", "build", "index", "url", "symbols", "affected", "ui", "indexers", "guide", "version", "--version", "help", "-h", "--help":
+		case "init", "doctor", "build", "index", "url", "check", "symbols", "affected", "ui", "indexers", "guide", "version", "--version", "help", "-h", "--help":
 			command, args = args[0], args[1:]
 		}
 	}
@@ -122,6 +124,15 @@ func main() {
 		}
 		target, positionals = positionals[0], positionals[1:]
 	}
+	if command == "check" {
+		if len(positionals) == 0 {
+			fail("check needs a file: a plan, an as-built, or " + site.DraftFile)
+		}
+		target, positionals = positionals[0], positionals[1:]
+		if _, err := os.Stat(target); err != nil {
+			fail(fmt.Sprintf("there's no %s here to check", target))
+		}
+	}
 	var files []string
 	if command == "affected" {
 		// Every positional is a file; the repository is the one you're in.
@@ -164,6 +175,21 @@ func main() {
 		if url == "" {
 			fail(fmt.Sprintf("it isn't serving %s; run phoropter there", root))
 		}
+		// A plan's own file prints its page, so nobody guesses the URL (crepe).
+		if len(positionals) > 0 {
+			if fi, err := os.Stat(positionals[0]); err == nil && !fi.IsDir() {
+				repo := &site.Repo{Dir: root}
+				s, err := site.BuildSite(repo, "HEAD", site.NewStore(repo, "", nil))
+				if err != nil {
+					fail(err.Error())
+				}
+				href, ok, why := site.PageOf(s, relTo(root, positionals[0]))
+				if !ok {
+					fail(why)
+				}
+				url += href
+			}
+		}
 		fmt.Println(url)
 		return
 	}
@@ -200,6 +226,25 @@ func main() {
 		affected(repo, root, files, *since, *at, *out, store)
 	case command == "symbols":
 		symbols(repo, root, target, *at, *scheme)
+	case command == "check":
+		s, err := site.BuildSite(repo, *at, store)
+		if err != nil {
+			fail(err.Error())
+		}
+		rel := relTo(root, target)
+		c, err := site.CheckDoc(s, root, rel)
+		if err != nil {
+			fail(err.Error())
+		}
+		fmt.Print(c.Report())
+		if url := servingURL(root); url != "" {
+			if href, ok, _ := site.PageOf(s, rel); ok {
+				fmt.Println("Its page: " + url + href)
+			}
+		}
+		if c.Failed() > 0 {
+			os.Exit(1)
+		}
 	case command == "index" && *check != "":
 		// A directory with an indexer.json (indexers/go, or the one you're
 		// writing), or a command.
@@ -695,6 +740,15 @@ func parseInterleaved(fs *flag.FlagSet, args []string) []string {
 		}
 	}
 	return positionals
+}
+
+// relTo is a path as the repository names it: relative to its root, with /.
+func relTo(root, p string) string {
+	r, err := filepath.Rel(root, abs(p))
+	if err != nil {
+		return p
+	}
+	return filepath.ToSlash(r)
 }
 
 func abs(p string) string {

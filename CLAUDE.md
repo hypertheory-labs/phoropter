@@ -76,7 +76,10 @@ pace with the work, not coverage.
   doctor` says what's missing for a repository and the fix for each, running nothing
   (grosgrain; indexers report their own needs in `--describe`). `phoropter version`
   (or `--version`) prints the binary's version with no repository or server, and a path
-  argument that isn't there is an error, not the repository around you (georgette). `init`'s draft
+  argument that isn't there is an error, not the repository around you (georgette). `phoropter
+  check <plan, as-built or draft>` prints each anchor's status from the working tree and
+  exits 1 if one names nothing; run it before showing a draft or committing a plan or
+  as-built. `phoropter url <plan file>` prints that plan's page (crepe). `init`'s draft
   and committed indexes are the only writes into a repository, each only when run on
   purpose. Other indexes are cached in `~/.cache/phoropter/`.
   `go install github.com/hypertheory-labs/phoropter@latest` installs it; here,

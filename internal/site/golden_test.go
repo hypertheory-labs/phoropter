@@ -107,6 +107,7 @@ func compare(t *testing.T, golden, got map[string]string, skip func(line string)
 		}
 		gs, gp := dump(t, g, rel)
 		hs, hp := dump(t, h, rel)
+		gs, hs = statusAdded(gs, hs)
 		if d := diff(gs, hs, skip); d != "" {
 			t.Errorf("page %s: structure differs:\n%s", rel, d)
 		}
@@ -147,6 +148,40 @@ func homeMoved(t *testing.T, golden, got map[string]string) {
 	for _, rel := range lists {
 		delete(got, rel)
 	}
+}
+
+// statusAdded is crepe's deliberate change to the golden sites: an anchor
+// that had only a note (a file anchor with no quote, an entry anchor with no
+// quote, or a missing entry) now has views with a status, and the note moved
+// into them. For an anchor the golden page shows no views for, Go's views are
+// left out, and so is the golden note they replaced.
+func statusAdded(golden, got []string) ([]string, []string) {
+	anchorOf := func(l string) string {
+		if i := strings.Index(l, ".view["); i >= 0 {
+			return l[:i]
+		}
+		return ""
+	}
+	hadViews := map[string]bool{}
+	for _, l := range golden {
+		if a := anchorOf(l); a != "" {
+			hadViews[a] = true
+		}
+	}
+	var g, h []string
+	for _, l := range golden {
+		if strings.Contains(l, ".anchor[") && (strings.HasSuffix(l, ".note[0] = no quote, so nothing to search for") || strings.Contains(l, ".note[0] = no entry titled this in ")) {
+			continue
+		}
+		g = append(g, l)
+	}
+	for _, l := range got {
+		if a := anchorOf(l); a != "" && !hadViews[a] {
+			continue
+		}
+		h = append(h, l)
+	}
+	return g, h
 }
 
 // listed is each plan and place item on a page, flattened to one line.

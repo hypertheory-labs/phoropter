@@ -79,7 +79,13 @@ An entry can say what it's about, as a list under its heading:
 - `- where:` one of three things.
   - **A file path,** optionally narrowed with `›`: a heading path in markdown
     (`README.md › Setup › 1. Install`), or a key path in JSON (`package.json › version`).
-    It works in any language, with nothing installed.
+    It works in any language, with nothing installed. In markdown, the last part names
+    a heading, and the parts before it name some of its ancestors, in order; you can
+    skip levels, so `README.md › 1. Install` works too. A part matches a heading
+    trimmed, as written or with its formatting removed (`` `--describe` `` or
+    `--describe`, `*Notes*` or `Notes`), and case counts. If two headings match, the
+    first is used. In JSON, the parts are keys from the top. A quote is then searched
+    for only in that section.
   - **A symbol,** like a class or a method. Run `phoropter symbols <file>` and paste one
     of the lines it prints. You never choose an indexer or type a scheme: phoropter
     picks the indexer by the file's extension, and the symbol's first word records
@@ -89,12 +95,15 @@ An entry can say what it's about, as a list under its heading:
     an indexer, is in `indexers/README.md` in phoropter's repository.
   - **Another plan's entry:** `plans/<file>.md › <entry title>`.
 - `- quote:` exact text from the file at the base, so a reader can tell which lines you
-  meant. It's searched for only in the anchor's own file.
+  meant. It's searched for only in the anchor's own file, or the section its path names.
 - `- where (new):` something the work will create. No quote, since it doesn't exist
   yet.
 
 Values go in code spans. When a value contains a backtick, use a double-backtick span:
-`` `a `b` c` `` breaks; ``` `` a `b` c `` ``` doesn't.
+`` `a `b` c` `` breaks; ``` `` a `b` c `` ``` doesn't. Keep the spaces inside the double
+backticks on both sides. Markdown removes them only in pairs, so a value that ends with
+a backtick, like ``` `` plans/x.md › The `when:` field `` ```, keeps a stray space
+without the first one.
 
 Anchor at the code as it is when you decide. The plan's own work will move it, and
 that isn't drift: drift is measured from where the work landed.
@@ -103,8 +112,15 @@ Keep a plan small enough for one person to review in one sitting.
 
 ## 2. Commit it before the work
 
-That's how git shows the plan came first. From then on it's never edited. You don't
-revise what you believed; you write a new plan that links the old one.
+Run `phoropter check plans/<file>.md`. It prints each anchor's status, read from your
+working tree, and exits 1 if any names something that isn't there: a quote, a file, a
+heading, a symbol or an entry. Fix those first. For a draft, it also lists what earlier
+plans have already said at each anchor. Read those. If the plan changes something an
+earlier plan decided, say so in the entry and anchor that entry.
+
+Then commit the plan, before the work. That's how git shows the plan came first. From
+then on it's never edited. You don't revise what you believed; you write a new plan
+that links the old one.
 
 ## 3. Do the work, and depart from the plan when the code disagrees
 
@@ -131,6 +147,9 @@ is the comfortable label.
 
 Anything else worth knowing, like a finding that isn't an answer to a guess, goes in
 the as-built's opening prose, not in an entry.
+
+Before committing it, run `phoropter check` on it too. Its anchors resolve at its
+`head:`, which is already a commit, so you can fix them before anyone has read it.
 
 An as-built can say nothing changed. Nothing requires one, and nothing flags a missing
 one.
@@ -206,6 +225,9 @@ aren't kept: they're mostly the questions that lined up someone's understanding,
 what mattered from them is in the reasons now. An answer that turns down a question's
 premise, or creates work the draft didn't have, becomes an entry of its own, usually a
 Decision, not a clause in another entry's reason.
+
+Before anyone reads a draft, run `phoropter check drafts/plan.draft.md`, and read what
+it says is already there.
 
 Phoropter's dev server shows the draft at `draft/`, re-read on every request, with its
 anchors resolved, its prompts and their fallbacks and answers, and each annotation
@@ -293,5 +315,7 @@ why.
 - **Drafts:** phoropter's loden. `drafts/`: tarlatan. Notes on landed plans: tarlatan and
   organza.
 - **Squash merges and rebases:** phoropter's twill.
+- **Checking a plan's anchors before committing it,** and how a heading path matches:
+  phoropter's crepe.
 - **Answers that become their own decision, and these citations moving here:** phoropter's
   poplin, from the first repository outside phoropter to use it.

@@ -374,8 +374,13 @@ func ResolveEntries(cx *Context, p *Plan, d *Doc, commits []Commit, packages map
 						break
 					}
 				}
+				// An anchor at an entry has a status like any other (crepe): found,
+				// or no-entry, at the generated commit, since plans don't change.
 				if entry == nil {
-					ra.Note = "no entry titled this in " + where
+					v := newView(generated)
+					v.Status, v.File = "no-entry", t.File
+					v.Note = "no entry titled this in " + where
+					ra.Views = []*View{v}
 					continue
 				}
 				ra.Entry = &EntryRef{Plan: owner, Doc: doc, Entry: entry}
@@ -384,6 +389,11 @@ func ResolveEntries(cx *Context, p *Plan, d *Doc, commits []Commit, packages map
 				}
 				if anchor.HasQuote {
 					ra.Views = []*View{ResolveInEntry(repo, t.File, t.Title, anchor.Quote, generated)}
+				} else {
+					v := newView(generated)
+					v.Status, v.File = "found", t.File
+					v.Note = "the entry is in " + where + "; no quote, so nothing to search for"
+					ra.Views = []*View{v}
 				}
 				continue
 			}
@@ -399,10 +409,6 @@ func ResolveEntries(cx *Context, p *Plan, d *Doc, commits []Commit, packages map
 			}
 			if anchor.IsNew {
 				ra.Note = "made by the work, so there is nothing to resolve"
-				continue
-			}
-			if t.Kind == TFile && !anchor.HasQuote {
-				ra.Note = "no quote, so nothing to search for"
 				continue
 			}
 			for _, c := range commits {
