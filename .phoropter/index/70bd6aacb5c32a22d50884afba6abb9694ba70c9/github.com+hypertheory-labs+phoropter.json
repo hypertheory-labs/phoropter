@@ -1,0 +1,4428 @@
+{
+ "indexer": "phoropter-index-go",
+ "version": "0.1.0 (scip-go 0.2.10)",
+ "scheme": "scip-go",
+ "package": "github.com/hypertheory-labs/phoropter",
+ "definitions": {
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/": [
+   "internal/site/build.go",
+   1,
+   1
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Anchor#": [
+   "internal/site/plan.go",
+   17,
+   22
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Anchor#HasQuote.": [
+   "internal/site/plan.go",
+   21,
+   21
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Anchor#IsNew.": [
+   "internal/site/plan.go",
+   19,
+   19
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Anchor#Quote.": [
+   "internal/site/plan.go",
+   20,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Anchor#Where.": [
+   "internal/site/plan.go",
+   18,
+   18
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Annotation#": [
+   "internal/site/draft.go",
+   39,
+   46
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Annotation#At.": [
+   "internal/site/draft.go",
+   44,
+   44
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Annotation#Comment.": [
+   "internal/site/draft.go",
+   43,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Annotation#Found.": [
+   "internal/site/draft.go",
+   45,
+   45
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Annotation#HasQuote.": [
+   "internal/site/draft.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Annotation#Heading.": [
+   "internal/site/draft.go",
+   40,
+   40
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Annotation#Quote.": [
+   "internal/site/draft.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/AnnotationHTML().": [
+   "internal/site/render.go",
+   351,
+   367
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Build().": [
+   "internal/site/build.go",
+   13,
+   33
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/BuildSite().": [
+   "internal/site/site.go",
+   121,
+   297
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/CacheDir().": [
+   "internal/site/store.go",
+   42,
+   49
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/CheckIndexer().": [
+   "internal/site/check.go",
+   87,
+   226
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Collapse().": [
+   "internal/site/resolve.go",
+   95,
+   120
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Commit#": [
+   "internal/site/site.go",
+   19,
+   22
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Commit#Role.": [
+   "internal/site/site.go",
+   20,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Commit#SHA.": [
+   "internal/site/site.go",
+   20,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Commit#Short.": [
+   "internal/site/site.go",
+   20,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Commit#Time.": [
+   "internal/site/site.go",
+   21,
+   21
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#": [
+   "internal/site/site.go",
+   93,
+   104
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#Docs.": [
+   "internal/site/site.go",
+   99,
+   99
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#Generated.": [
+   "internal/site/site.go",
+   98,
+   98
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#IndexFor().": [
+   "internal/site/site.go",
+   106,
+   111
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#OnSite.": [
+   "internal/site/site.go",
+   101,
+   101
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#Places.": [
+   "internal/site/site.go",
+   102,
+   102
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#PlanOf.": [
+   "internal/site/site.go",
+   100,
+   100
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#Repo.": [
+   "internal/site/site.go",
+   96,
+   96
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#RepoName.": [
+   "internal/site/site.go",
+   97,
+   97
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Context#Store.": [
+   "internal/site/site.go",
+   103,
+   103
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DefaultIndexer().": [
+   "internal/site/store.go",
+   121,
+   142
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Definition#": [
+   "internal/site/scip.go",
+   12,
+   17
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Definition#EndLine.": [
+   "internal/site/scip.go",
+   16,
+   16
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Definition#File.": [
+   "internal/site/scip.go",
+   14,
+   14
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Definition#StartLine.": [
+   "internal/site/scip.go",
+   15,
+   15
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Definition#Symbol.": [
+   "internal/site/scip.go",
+   13,
+   13
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DefinitionsOf().": [
+   "internal/site/indexers.go",
+   212,
+   225
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Describe().": [
+   "internal/site/indexers.go",
+   73,
+   90
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Doc#": [
+   "internal/site/site.go",
+   48,
+   55
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Doc#Before.": [
+   "internal/site/site.go",
+   52,
+   52
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Doc#BeforeText.": [
+   "internal/site/site.go",
+   53,
+   53
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Doc#Doc.": [
+   "internal/site/site.go",
+   51,
+   51
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Doc#Entries.": [
+   "internal/site/site.go",
+   54,
+   54
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Doc#File.": [
+   "internal/site/site.go",
+   49,
+   49
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Doc#Href.": [
+   "internal/site/site.go",
+   50,
+   50
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Draft#": [
+   "internal/site/draft.go",
+   55,
+   61
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Draft#Notes.": [
+   "internal/site/draft.go",
+   60,
+   60
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Draft#Plan.": [
+   "internal/site/draft.go",
+   56,
+   56
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Draft#Prompts.": [
+   "internal/site/draft.go",
+   59,
+   59
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Draft#ReadAt.": [
+   "internal/site/draft.go",
+   57,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Draft#SHA256.": [
+   "internal/site/draft.go",
+   58,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftFile.": [
+   "internal/site/draft.go",
+   26,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftNotes.": [
+   "internal/site/draft.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftNotesInfo#": [
+   "internal/site/draft.go",
+   48,
+   53
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftNotesInfo#Annotates.": [
+   "internal/site/draft.go",
+   50,
+   50
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftNotesInfo#Annotations.": [
+   "internal/site/draft.go",
+   52,
+   52
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftNotesInfo#Current.": [
+   "internal/site/draft.go",
+   51,
+   51
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftNotesInfo#SHA256.": [
+   "internal/site/draft.go",
+   49,
+   49
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftPage().": [
+   "internal/site/render.go",
+   239,
+   307
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/DraftsDir.": [
+   "internal/site/draft.go",
+   25,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Entry#": [
+   "internal/site/plan.go",
+   24,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Entry#Anchors.": [
+   "internal/site/plan.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Entry#Body.": [
+   "internal/site/plan.go",
+   29,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Entry#Kind.": [
+   "internal/site/plan.go",
+   25,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Entry#Slug.": [
+   "internal/site/plan.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Entry#Source.": [
+   "internal/site/plan.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Entry#Title.": [
+   "internal/site/plan.go",
+   26,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Entry#Verdict.": [
+   "internal/site/plan.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/EntryRef#": [
+   "internal/site/site.go",
+   34,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/EntryRef#Doc.": [
+   "internal/site/site.go",
+   36,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/EntryRef#Entry.": [
+   "internal/site/site.go",
+   37,
+   37
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/EntryRef#Plan.": [
+   "internal/site/site.go",
+   35,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/FirstParty.": [
+   "internal/site/indexers.go",
+   47,
+   49
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Found#": [
+   "internal/site/store.go",
+   111,
+   116
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Found#Indexer.": [
+   "internal/site/store.go",
+   114,
+   114
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Found#Packages.": [
+   "internal/site/store.go",
+   115,
+   115
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Found#Scheme.": [
+   "internal/site/store.go",
+   114,
+   114
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Found#Version.": [
+   "internal/site/store.go",
+   114,
+   114
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Guide#": [
+   "internal/site/render.go",
+   26,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Guide#Markdown.": [
+   "internal/site/render.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Guide#Version.": [
+   "internal/site/render.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/HasDraft().": [
+   "internal/site/draft.go",
+   63,
+   66
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Hunk#": [
+   "internal/site/resolve.go",
+   70,
+   74
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Hunk#Lines.": [
+   "internal/site/resolve.go",
+   72,
+   72
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Hunk#Marked.": [
+   "internal/site/resolve.go",
+   73,
+   73
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Hunk#Start.": [
+   "internal/site/resolve.go",
+   71,
+   71
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexTimeout().": [
+   "internal/site/indexers.go",
+   171,
+   176
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Indexer#": [
+   "internal/site/store.go",
+   118,
+   118
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerFor().": [
+   "internal/site/indexers.go",
+   158,
+   166
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerInfo#": [
+   "internal/site/indexers.go",
+   28,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerInfo#Command.": [
+   "internal/site/indexers.go",
+   33,
+   33
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerInfo#Cwd.": [
+   "internal/site/indexers.go",
+   34,
+   34
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerInfo#Extensions.": [
+   "internal/site/indexers.go",
+   32,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerInfo#Indexer.": [
+   "internal/site/indexers.go",
+   29,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerInfo#Scheme.": [
+   "internal/site/indexers.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerInfo#Version.": [
+   "internal/site/indexers.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerOutput#": [
+   "internal/site/indexers.go",
+   37,
+   45
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerOutput#$anon_ec377641e70623ec#Definitions.": [
+   "internal/site/indexers.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerOutput#Indexer.": [
+   "internal/site/indexers.go",
+   38,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerOutput#Missing.": [
+   "internal/site/indexers.go",
+   44,
+   44
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerOutput#Packages.": [
+   "internal/site/indexers.go",
+   41,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerOutput#Scheme.": [
+   "internal/site/indexers.go",
+   40,
+   40
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IndexerOutput#Version.": [
+   "internal/site/indexers.go",
+   39,
+   39
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Indexers().": [
+   "internal/site/indexers.go",
+   98,
+   147
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/IsScipSymbol().": [
+   "internal/site/scip.go",
+   24,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/KV#": [
+   "internal/site/plan.go",
+   38,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/KV#Key.": [
+   "internal/site/plan.go",
+   38,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/KV#Value.": [
+   "internal/site/plan.go",
+   38,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/LastName().": [
+   "internal/site/check.go",
+   17,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Lookup#": [
+   "internal/site/store.go",
+   144,
+   149
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Lookup#Definitions.": [
+   "internal/site/store.go",
+   147,
+   147
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Lookup#Failed.": [
+   "internal/site/store.go",
+   148,
+   148
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/NewStore().": [
+   "internal/site/store.go",
+   167,
+   177
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PackageKey().": [
+   "internal/site/scip.go",
+   32,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PackagesOf().": [
+   "internal/site/site.go",
+   316,
+   329
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Page#": [
+   "internal/site/render.go",
+   22,
+   24
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Page#HTML.": [
+   "internal/site/render.go",
+   23,
+   23
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Page#Href.": [
+   "internal/site/render.go",
+   23,
+   23
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Page#Title.": [
+   "internal/site/render.go",
+   23,
+   23
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ParseNotes().": [
+   "internal/site/draft.go",
+   248,
+   282
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ParsePlan().": [
+   "internal/site/plan.go",
+   69,
+   166
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#": [
+   "internal/site/site.go",
+   74,
+   83
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#Code.": [
+   "internal/site/site.go",
+   81,
+   81
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#Definition.": [
+   "internal/site/site.go",
+   80,
+   80
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#Full.": [
+   "internal/site/site.go",
+   78,
+   78
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#Href.": [
+   "internal/site/site.go",
+   79,
+   79
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#Key.": [
+   "internal/site/site.go",
+   75,
+   75
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#Kind.": [
+   "internal/site/site.go",
+   76,
+   76
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#Label.": [
+   "internal/site/site.go",
+   77,
+   77
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Place#Refs.": [
+   "internal/site/site.go",
+   82,
+   82
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlaceRef#": [
+   "internal/site/site.go",
+   67,
+   72
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlaceRef#Anchor.": [
+   "internal/site/site.go",
+   71,
+   71
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlaceRef#Doc.": [
+   "internal/site/site.go",
+   69,
+   69
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlaceRef#Entry.": [
+   "internal/site/site.go",
+   70,
+   70
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlaceRef#Plan.": [
+   "internal/site/site.go",
+   68,
+   68
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Plan#": [
+   "internal/site/site.go",
+   57,
+   65
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Plan#Added.": [
+   "internal/site/site.go",
+   61,
+   61
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Plan#AsBuilt.": [
+   "internal/site/site.go",
+   62,
+   62
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Plan#Date.": [
+   "internal/site/site.go",
+   60,
+   60
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Plan#Doc.": [
+   "internal/site/site.go",
+   58,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Plan#Name.": [
+   "internal/site/site.go",
+   59,
+   59
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Plan#RevisitedBy.": [
+   "internal/site/site.go",
+   64,
+   64
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Plan#Revisits.": [
+   "internal/site/site.go",
+   63,
+   63
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlanDoc#": [
+   "internal/site/plan.go",
+   40,
+   45
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlanDoc#Entries.": [
+   "internal/site/plan.go",
+   44,
+   44
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlanDoc#FM().": [
+   "internal/site/plan.go",
+   47,
+   54
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlanDoc#Frontmatter.": [
+   "internal/site/plan.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlanDoc#Intro.": [
+   "internal/site/plan.go",
+   43,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlanDoc#Title.": [
+   "internal/site/plan.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/PlanNotesFile().": [
+   "internal/site/draft.go",
+   69,
+   71
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Prompt#": [
+   "internal/site/draft.go",
+   30,
+   37
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Prompt#Answer.": [
+   "internal/site/draft.go",
+   36,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Prompt#Body.": [
+   "internal/site/draft.go",
+   33,
+   33
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Prompt#Fallback.": [
+   "internal/site/draft.go",
+   35,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Prompt#Kind.": [
+   "internal/site/draft.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Prompt#Options.": [
+   "internal/site/draft.go",
+   34,
+   34
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Prompt#Text.": [
+   "internal/site/draft.go",
+   32,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ReadDraft().": [
+   "internal/site/draft.go",
+   91,
+   178
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ReadPlanNotes().": [
+   "internal/site/draft.go",
+   75,
+   86
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Rel().": [
+   "internal/site/render.go",
+   697,
+   709
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/RemoveDir().": [
+   "internal/site/git.go",
+   95,
+   95
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/RenderSite().": [
+   "internal/site/render.go",
+   30,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#": [
+   "internal/site/git.go",
+   14,
+   18
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#Added().": [
+   "internal/site/git.go",
+   60,
+   69
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#Checkout().": [
+   "internal/site/git.go",
+   82,
+   93
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#Dir.": [
+   "internal/site/git.go",
+   17,
+   17
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#Files().": [
+   "internal/site/git.go",
+   44,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#Resolve().": [
+   "internal/site/git.go",
+   30,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#Short().": [
+   "internal/site/git.go",
+   39,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#Show().": [
+   "internal/site/git.go",
+   72,
+   78
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Repo#git().": [
+   "internal/site/git.go",
+   20,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolveAt().": [
+   "internal/site/resolve.go",
+   122,
+   214
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolveEntries().": [
+   "internal/site/site.go",
+   335,
+   418
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolveInEntry().": [
+   "internal/site/resolve.go",
+   221,
+   264
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedAnchor#": [
+   "internal/site/site.go",
+   24,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedAnchor#Anchor.": [
+   "internal/site/site.go",
+   25,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedAnchor#Entry.": [
+   "internal/site/site.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedAnchor#Note.": [
+   "internal/site/site.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedAnchor#Place.": [
+   "internal/site/site.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedAnchor#Plan.": [
+   "internal/site/site.go",
+   29,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedAnchor#Target.": [
+   "internal/site/site.go",
+   26,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedAnchor#Views.": [
+   "internal/site/site.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedEntry#": [
+   "internal/site/site.go",
+   40,
+   46
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedEntry#AnchoredBy.": [
+   "internal/site/site.go",
+   45,
+   45
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedEntry#AnsweredBy.": [
+   "internal/site/site.go",
+   44,
+   44
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedEntry#Answers.": [
+   "internal/site/site.go",
+   43,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedEntry#Entry.": [
+   "internal/site/site.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ResolvedEntry#Resolved.": [
+   "internal/site/site.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/RunIndexer().": [
+   "internal/site/indexers.go",
+   181,
+   210
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/SchemeOf().": [
+   "internal/site/scip.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Serialize().": [
+   "internal/site/store.go",
+   61,
+   81
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Serve().": [
+   "internal/site/serve.go",
+   106,
+   131
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#": [
+   "internal/site/serve.go",
+   26,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#ExactPort.": [
+   "internal/site/serve.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#Guide.": [
+   "internal/site/serve.go",
+   33,
+   33
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#OnRebuild.": [
+   "internal/site/serve.go",
+   34,
+   34
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#Out.": [
+   "internal/site/serve.go",
+   29,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#Port.": [
+   "internal/site/serve.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#Ref.": [
+   "internal/site/serve.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#Repo.": [
+   "internal/site/serve.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/ServeOptions#Store.": [
+   "internal/site/serve.go",
+   32,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Served#": [
+   "internal/site/serve.go",
+   37,
+   44
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Served#Pages.": [
+   "internal/site/serve.go",
+   40,
+   40
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Served#Port.": [
+   "internal/site/serve.go",
+   38,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Served#Rebuild().": [
+   "internal/site/serve.go",
+   47,
+   50
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Served#Server.": [
+   "internal/site/serve.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Served#Site.": [
+   "internal/site/serve.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Served#URL.": [
+   "internal/site/serve.go",
+   39,
+   39
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Served#live.": [
+   "internal/site/serve.go",
+   43,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Site#": [
+   "internal/site/site.go",
+   85,
+   91
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Site#Context.": [
+   "internal/site/site.go",
+   90,
+   90
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Site#Generated.": [
+   "internal/site/site.go",
+   87,
+   87
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Site#Places.": [
+   "internal/site/site.go",
+   89,
+   89
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Site#Plans.": [
+   "internal/site/site.go",
+   88,
+   88
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Site#RepoName.": [
+   "internal/site/site.go",
+   86,
+   86
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Slugify().": [
+   "internal/site/plan.go",
+   250,
+   254
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/SplitPrompts().": [
+   "internal/site/draft.go",
+   189,
+   211
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#": [
+   "internal/site/store.go",
+   156,
+   165
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#Asked.": [
+   "internal/site/store.go",
+   161,
+   163
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#AskedSHAs.": [
+   "internal/site/store.go",
+   164,
+   164
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#Commit().": [
+   "internal/site/store.go",
+   287,
+   299
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#CommittedPath().": [
+   "internal/site/store.go",
+   179,
+   182
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#IsCommitted().": [
+   "internal/site/store.go",
+   189,
+   192
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#Lookup().": [
+   "internal/site/store.go",
+   197,
+   259
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#Repo.": [
+   "internal/site/store.go",
+   157,
+   157
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#cache.": [
+   "internal/site/store.go",
+   158,
+   158
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#cachedPath().": [
+   "internal/site/store.go",
+   184,
+   187
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#indexer.": [
+   "internal/site/store.go",
+   159,
+   159
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#memory.": [
+   "internal/site/store.go",
+   160,
+   160
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#read().": [
+   "internal/site/store.go",
+   274,
+   282
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#readAt().": [
+   "internal/site/store.go",
+   261,
+   272
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Store#write().": [
+   "internal/site/store.go",
+   301,
+   304
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/StoreDir.": [
+   "internal/site/store.go",
+   32,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/TCrossRepo.": [
+   "internal/site/resolve.go",
+   20,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/TFile.": [
+   "internal/site/resolve.go",
+   19,
+   19
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/TPlan.": [
+   "internal/site/resolve.go",
+   18,
+   18
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/TSymbol.": [
+   "internal/site/resolve.go",
+   17,
+   17
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#": [
+   "internal/site/resolve.go",
+   23,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#File.": [
+   "internal/site/resolve.go",
+   26,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#HasTitle.": [
+   "internal/site/resolve.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#Kind.": [
+   "internal/site/resolve.go",
+   24,
+   24
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#Path.": [
+   "internal/site/resolve.go",
+   29,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#Repo.": [
+   "internal/site/resolve.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#Rest.": [
+   "internal/site/resolve.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#Symbol.": [
+   "internal/site/resolve.go",
+   25,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/Target#Title.": [
+   "internal/site/resolve.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/TargetKind#": [
+   "internal/site/resolve.go",
+   14,
+   14
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/TargetOf().": [
+   "internal/site/resolve.go",
+   43,
+   68
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/UnwrapCodeSpan().": [
+   "internal/site/plan.go",
+   229,
+   246
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#": [
+   "internal/site/resolve.go",
+   76,
+   87
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#At.": [
+   "internal/site/resolve.go",
+   83,
+   83
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#EndLine.": [
+   "internal/site/resolve.go",
+   81,
+   81
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#File.": [
+   "internal/site/resolve.go",
+   79,
+   79
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#Hunks.": [
+   "internal/site/resolve.go",
+   84,
+   84
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#Matches.": [
+   "internal/site/resolve.go",
+   82,
+   82
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#Note.": [
+   "internal/site/resolve.go",
+   85,
+   85
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#Role.": [
+   "internal/site/resolve.go",
+   77,
+   77
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#SHA.": [
+   "internal/site/resolve.go",
+   77,
+   77
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#SameAs.": [
+   "internal/site/resolve.go",
+   86,
+   86
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#Short.": [
+   "internal/site/resolve.go",
+   77,
+   77
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#StartLine.": [
+   "internal/site/resolve.go",
+   80,
+   80
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/View#Status.": [
+   "internal/site/resolve.go",
+   78,
+   78
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/WithoutVersion().": [
+   "internal/site/scip.go",
+   40,
+   47
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/addedTime().": [
+   "internal/site/site.go",
+   299,
+   304
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/allowedMisses.": [
+   "internal/site/check.go",
+   65,
+   65
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/alreadyHereHTML().": [
+   "internal/site/render.go",
+   488,
+   523
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/anchorHTML().": [
+   "internal/site/render.go",
+   525,
+   561
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/anchorItemRE.": [
+   "internal/site/plan.go",
+   63,
+   63
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/anchoredByHTML().": [
+   "internal/site/render.go",
+   441,
+   450
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/annotatesRE.": [
+   "internal/site/draft.go",
+   89,
+   89
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/answerRE.": [
+   "internal/site/plan.go",
+   65,
+   65
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/anyHeadingRE.": [
+   "internal/site/draft.go",
+   182,
+   182
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/around().": [
+   "internal/site/resolve.go",
+   268,
+   272
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/asBuiltPage().": [
+   "internal/site/render.go",
+   131,
+   156
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/baseHTML().": [
+   "internal/site/render.go",
+   670,
+   679
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/block().": [
+   "internal/site/render.go",
+   740,
+   744
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/bracketsRE.": [
+   "internal/site/check.go",
+   68,
+   68
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/collator.": [
+   "internal/site/site.go",
+   113,
+   114
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/commitOf().": [
+   "internal/site/site.go",
+   420,
+   428
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/contextLines.": [
+   "internal/site/resolve.go",
+   35,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/crossRE.": [
+   "internal/site/resolve.go",
+   39,
+   39
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/datePrefixRE.": [
+   "internal/site/site.go",
+   118,
+   118
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/dateRE.": [
+   "internal/site/site.go",
+   119,
+   119
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/declaration.": [
+   "internal/site/resolve.go",
+   36,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/describeLines().": [
+   "internal/site/resolve.go",
+   305,
+   323
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/deserialize().": [
+   "internal/site/store.go",
+   92,
+   109
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/digitsRE.": [
+   "internal/site/check.go",
+   69,
+   69
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/docName().": [
+   "internal/site/render.go",
+   470,
+   475
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/encodeURI().": [
+   "internal/site/render.go",
+   713,
+   724
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/entries().": [
+   "internal/site/render.go",
+   158,
+   164
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/entryAnchorsHTML().": [
+   "internal/site/render.go",
+   377,
+   401
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/entryCount().": [
+   "internal/site/render.go",
+   754,
+   760
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/entryHTML().": [
+   "internal/site/render.go",
+   371,
+   373
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/entryHeadingRE.": [
+   "internal/site/resolve.go",
+   216,
+   216
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/entryRE.": [
+   "internal/site/plan.go",
+   60,
+   60
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/esc().": [
+   "internal/site/render.go",
+   762,
+   764
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/fallbackRE.": [
+   "internal/site/draft.go",
+   183,
+   183
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/fenceRE.": [
+   "internal/site/plan.go",
+   61,
+   61
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/fenceStartRE.": [
+   "internal/site/draft.go",
+   284,
+   284
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/fileOf().": [
+   "internal/site/store.go",
+   52,
+   52
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/findQuote().": [
+   "internal/site/resolve.go",
+   276,
+   303
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/firstLine().": [
+   "internal/site/indexers.go",
+   227,
+   227
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/firstPartyDir().": [
+   "internal/site/indexers.go",
+   51,
+   70
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/flatten().": [
+   "internal/site/resolve.go",
+   325,
+   331
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/frontmatterRE.": [
+   "internal/site/plan.go",
+   57,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/frontmatterRest().": [
+   "internal/site/render.go",
+   681,
+   693
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/guidePage().": [
+   "internal/site/render.go",
+   220,
+   234
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/h1RE.": [
+   "internal/site/render.go",
+   217,
+   217
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/handler#": [
+   "internal/site/serve.go",
+   133,
+   138
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/handler#ServeHTTP().": [
+   "internal/site/serve.go",
+   142,
+   200
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/handler#repoDir.": [
+   "internal/site/serve.go",
+   137,
+   137
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/handler#root.": [
+   "internal/site/serve.go",
+   136,
+   136
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/handler#site.": [
+   "internal/site/serve.go",
+   135,
+   135
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/handler#withDraftLink().": [
+   "internal/site/serve.go",
+   294,
+   303
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/handler#withPlanNotes().": [
+   "internal/site/serve.go",
+   221,
+   288
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/hasSHA().": [
+   "internal/site/site.go",
+   306,
+   313
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/hasScheme().": [
+   "internal/site/indexers.go",
+   149,
+   156
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/headingRE.": [
+   "internal/site/plan.go",
+   59,
+   59
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/home().": [
+   "internal/site/render.go",
+   46,
+   96
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/homeLinkRE.": [
+   "internal/site/serve.go",
+   290,
+   290
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/hunkHTML().": [
+   "internal/site/render.go",
+   603,
+   617
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/identifierRE.": [
+   "internal/site/check.go",
+   60,
+   63
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/inline().": [
+   "internal/site/render.go",
+   746,
+   752
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/inlineMD.": [
+   "internal/site/render.go",
+   731,
+   738
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/itemRE.": [
+   "internal/site/plan.go",
+   62,
+   62
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/jsonString().": [
+   "internal/site/store.go",
+   84,
+   90
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/kindTitle().": [
+   "internal/site/render.go",
+   477,
+   482
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/known.": [
+   "internal/site/indexers.go",
+   93,
+   93
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/knownOnce.": [
+   "internal/site/indexers.go",
+   94,
+   94
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/kvRE.": [
+   "internal/site/plan.go",
+   58,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/layout().": [
+   "internal/site/render.go",
+   619,
+   654
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/letterRE.": [
+   "internal/site/plan.go",
+   66,
+   66
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/listItems().": [
+   "internal/site/plan.go",
+   172,
+   201
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#": [
+   "internal/site/serve.go",
+   52,
+   61
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#ServeHTTP().": [
+   "internal/site/serve.go",
+   101,
+   104
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#checked.": [
+   "internal/site/serve.go",
+   58,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#current().": [
+   "internal/site/serve.go",
+   67,
+   82
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#failed.": [
+   "internal/site/serve.go",
+   59,
+   59
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#mu.": [
+   "internal/site/serve.go",
+   54,
+   54
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#n.": [
+   "internal/site/serve.go",
+   60,
+   60
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#o.": [
+   "internal/site/serve.go",
+   55,
+   55
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#rebuild().": [
+   "internal/site/serve.go",
+   84,
+   99
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#root.": [
+   "internal/site/serve.go",
+   57,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/live#site.": [
+   "internal/site/serve.go",
+   56,
+   56
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/localeLess().": [
+   "internal/site/site.go",
+   116,
+   116
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/matchHTML().": [
+   "internal/site/render.go",
+   596,
+   598
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/md.": [
+   "internal/site/render.go",
+   726,
+   729
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/memo#": [
+   "internal/site/store.go",
+   151,
+   154
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/memo#defs.": [
+   "internal/site/store.go",
+   152,
+   152
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/memo#err.": [
+   "internal/site/store.go",
+   153,
+   153
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/newView().": [
+   "internal/site/resolve.go",
+   89,
+   91
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/nonSlugRE.": [
+   "internal/site/plan.go",
+   248,
+   248
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/notesAnnotate().": [
+   "internal/site/render.go",
+   311,
+   320
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/notesHeadingRE.": [
+   "internal/site/draft.go",
+   243,
+   243
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/optionRE.": [
+   "internal/site/draft.go",
+   184,
+   184
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/pairHTML().": [
+   "internal/site/render.go",
+   411,
+   430
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/parseAnchors().": [
+   "internal/site/plan.go",
+   206,
+   224
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/placeFor().": [
+   "internal/site/site.go",
+   442,
+   477
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/placeKey().": [
+   "internal/site/site.go",
+   430,
+   438
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/placePage().": [
+   "internal/site/render.go",
+   166,
+   215
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/placed().": [
+   "internal/site/draft.go",
+   288,
+   319
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/planPage().": [
+   "internal/site/render.go",
+   98,
+   129
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/profile().": [
+   "internal/site/profile.go",
+   45,
+   66
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/profileProps.": [
+   "internal/site/profile.go",
+   29,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/profileRels.": [
+   "internal/site/profile.go",
+   12,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/promptHTML().": [
+   "internal/site/render.go",
+   322,
+   349
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/promptHeadingRE.": [
+   "internal/site/draft.go",
+   181,
+   181
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/promptOf().": [
+   "internal/site/draft.go",
+   213,
+   241
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/restatedRE.": [
+   "internal/site/draft.go",
+   88,
+   88
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/revisitsHTML().": [
+   "internal/site/render.go",
+   452,
+   468
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/segmentRE.": [
+   "internal/site/site.go",
+   440,
+   440
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/send().": [
+   "internal/site/serve.go",
+   208,
+   215
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/sha().": [
+   "internal/site/draft.go",
+   321,
+   324
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/slice().": [
+   "internal/site/resolve.go",
+   334,
+   338
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/sourceLeadRE.": [
+   "internal/site/render.go",
+   403,
+   403
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/sourceRE.": [
+   "internal/site/plan.go",
+   64,
+   64
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/spellings().": [
+   "internal/site/check.go",
+   75,
+   85
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/splitKey().": [
+   "internal/site/store.go",
+   54,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/stored#": [
+   "internal/site/store.go",
+   34,
+   40
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/stored#Definitions.": [
+   "internal/site/store.go",
+   39,
+   39
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/stored#Indexer.": [
+   "internal/site/store.go",
+   35,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/stored#Package.": [
+   "internal/site/store.go",
+   38,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/stored#Scheme.": [
+   "internal/site/store.go",
+   37,
+   37
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/stored#Version.": [
+   "internal/site/store.go",
+   36,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/styleCSS.": [
+   "internal/site/build.go",
+   9,
+   10
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/symbolRE.": [
+   "internal/site/scip.go",
+   19,
+   19
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/text().": [
+   "internal/site/serve.go",
+   202,
+   206
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/types.": [
+   "internal/site/serve.go",
+   140,
+   140
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/uniqueSlug().": [
+   "internal/site/plan.go",
+   256,
+   267
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/verdictHTML().": [
+   "internal/site/render.go",
+   434,
+   439
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/verdicts.": [
+   "internal/site/plan.go",
+   34,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/viewHTML().": [
+   "internal/site/render.go",
+   563,
+   592
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/whenHTML().": [
+   "internal/site/render.go",
+   658,
+   668
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/internal/site`/withSource().": [
+   "internal/site/render.go",
+   407,
+   409
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/": [
+   "tui/app/form.go",
+   1,
+   1
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#": [
+   "tui/app/tui.go",
+   27,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#Init().": [
+   "tui/app/tui.go",
+   61,
+   61
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#Update().": [
+   "tui/app/tui.go",
+   142,
+   208
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#View().": [
+   "tui/app/tui.go",
+   227,
+   274
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#author().": [
+   "tui/app/form.go",
+   317,
+   322
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#authorName.": [
+   "tui/app/tui.go",
+   39,
+   39
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#back().": [
+   "tui/app/tui.go",
+   221,
+   225
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#browse.": [
+   "tui/app/tui.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#c.": [
+   "tui/app/tui.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#clip.": [
+   "tui/app/tui.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#dir.": [
+   "tui/app/tui.go",
+   38,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#gapsView().": [
+   "tui/app/tui.go",
+   276,
+   290
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#h.": [
+   "tui/app/tui.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#ledger.": [
+   "tui/app/tui.go",
+   29,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#link().": [
+   "tui/app/links.go",
+   27,
+   50
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#loading.": [
+   "tui/app/tui.go",
+   33,
+   33
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#open().": [
+   "tui/app/tui.go",
+   64,
+   74
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#openDraft().": [
+   "tui/app/form.go",
+   254,
+   256
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#reload().": [
+   "tui/app/tui.go",
+   77,
+   91
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#scroll.": [
+   "tui/app/tui.go",
+   36,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#showGaps.": [
+   "tui/app/tui.go",
+   34,
+   34
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#showHelp.": [
+   "tui/app/tui.go",
+   35,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#stack.": [
+   "tui/app/tui.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#status.": [
+   "tui/app/tui.go",
+   32,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#top().": [
+   "tui/app/tui.go",
+   210,
+   210
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#topCapturing().": [
+   "tui/app/tui.go",
+   212,
+   218
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#w.": [
+   "tui/app/tui.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#workDir().": [
+   "tui/app/form.go",
+   245,
+   251
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Model#write().": [
+   "tui/app/form.go",
+   260,
+   306
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/New().": [
+   "tui/app/tui.go",
+   51,
+   53
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/Run().": [
+   "tui/app/run.go",
+   20,
+   44
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/accent.": [
+   "tui/app/styles.go",
+   10,
+   12
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/browser().": [
+   "tui/app/links.go",
+   105,
+   111
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/capturing#": [
+   "tui/app/tui.go",
+   45,
+   49
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/capturing#capture.": [
+   "tui/app/tui.go",
+   48,
+   48
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/capturing#capturing.": [
+   "tui/app/tui.go",
+   47,
+   47
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/clip().": [
+   "tui/app/tui.go",
+   322,
+   333
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/clipboard().": [
+   "tui/app/links.go",
+   74,
+   103
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/copied().": [
+   "tui/app/links.go",
+   52,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/detailWidth().": [
+   "tui/app/screens.go",
+   25,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#": [
+   "tui/app/screens.go",
+   260,
+   271
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#accent().": [
+   "tui/app/screens.go",
+   448,
+   448
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#anchor.": [
+   "tui/app/screens.go",
+   264,
+   264
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#annotate().": [
+   "tui/app/screens.go",
+   319,
+   344
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#asBuilt.": [
+   "tui/app/screens.go",
+   261,
+   261
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#capture().": [
+   "tui/app/screens.go",
+   275,
+   286
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#capturing().": [
+   "tui/app/screens.go",
+   273,
+   273
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#cur.": [
+   "tui/app/screens.go",
+   263,
+   263
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#currentAnchor().": [
+   "tui/app/screens.go",
+   423,
+   429
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#detail().": [
+   "tui/app/screens.go",
+   638,
+   714
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#form.": [
+   "tui/app/screens.go",
+   270,
+   270
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#help().": [
+   "tui/app/screens.go",
+   450,
+   461
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#here().": [
+   "tui/app/links.go",
+   137,
+   148
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#key().": [
+   "tui/app/screens.go",
+   482,
+   536
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#layer.": [
+   "tui/app/screens.go",
+   265,
+   265
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#lensBar().": [
+   "tui/app/screens.go",
+   755,
+   776
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#links().": [
+   "tui/app/screens.go",
+   540,
+   575
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#menu.": [
+   "tui/app/screens.go",
+   267,
+   267
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#menuCur.": [
+   "tui/app/screens.go",
+   269,
+   269
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#menuOpen.": [
+   "tui/app/screens.go",
+   268,
+   268
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#menuView().": [
+   "tui/app/screens.go",
+   625,
+   636
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#plan.": [
+   "tui/app/screens.go",
+   261,
+   261
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#planNote().": [
+   "tui/app/screens.go",
+   290,
+   315
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#refresh().": [
+   "tui/app/screens.go",
+   464,
+   480
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#rows.": [
+   "tui/app/screens.go",
+   262,
+   262
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#scroll.": [
+   "tui/app/screens.go",
+   266,
+   266
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#selectURL().": [
+   "tui/app/screens.go",
+   393,
+   405
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#settle().": [
+   "tui/app/screens.go",
+   409,
+   421
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#title().": [
+   "tui/app/screens.go",
+   440,
+   446
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/docScreen#view().": [
+   "tui/app/screens.go",
+   577,
+   623
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/draftRows().": [
+   "tui/app/screens.go",
+   375,
+   388
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/editedMsg#": [
+   "tui/app/form.go",
+   324,
+   328
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/editedMsg#err.": [
+   "tui/app/form.go",
+   327,
+   327
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/editedMsg#field.": [
+   "tui/app/form.go",
+   325,
+   325
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/editedMsg#text.": [
+   "tui/app/form.go",
+   326,
+   326
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/editor().": [
+   "tui/app/form.go",
+   332,
+   355
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/errMsg#": [
+   "tui/app/tui.go",
+   59,
+   59
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/errMsg#err.": [
+   "tui/app/tui.go",
+   59,
+   59
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/field().": [
+   "tui/app/screens.go",
+   746,
+   752
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#": [
+   "tui/app/form.go",
+   16,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#about.": [
+   "tui/app/form.go",
+   21,
+   21
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#checked.": [
+   "tui/app/form.go",
+   22,
+   22
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#dirty().": [
+   "tui/app/form.go",
+   123,
+   133
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#entry.": [
+   "tui/app/form.go",
+   20,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#err.": [
+   "tui/app/form.go",
+   31,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#field.": [
+   "tui/app/form.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#fields().": [
+   "tui/app/form.go",
+   42,
+   47
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#first.": [
+   "tui/app/form.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#help().": [
+   "tui/app/form.go",
+   59,
+   61
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#key().": [
+   "tui/app/form.go",
+   65,
+   120
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#landed.": [
+   "tui/app/form.go",
+   29,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#leaving.": [
+   "tui/app/form.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#lines().": [
+   "tui/app/form.go",
+   136,
+   169
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#note.": [
+   "tui/app/form.go",
+   26,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#optCur.": [
+   "tui/app/form.go",
+   23,
+   23
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#prompt.": [
+   "tui/app/form.go",
+   19,
+   19
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#text.": [
+   "tui/app/form.go",
+   25,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#textField().": [
+   "tui/app/form.go",
+   49,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#view().": [
+   "tui/app/form.go",
+   171,
+   241
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/form#yes.": [
+   "tui/app/form.go",
+   24,
+   24
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/helpText.": [
+   "tui/app/tui.go",
+   292,
+   319
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/kindColors.": [
+   "tui/app/styles.go",
+   38,
+   45
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/layerNames.": [
+   "tui/app/screens.go",
+   353,
+   353
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/layers.": [
+   "tui/app/screens.go",
+   352,
+   352
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/linkable().": [
+   "tui/app/links.go",
+   61,
+   68
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/linking#": [
+   "tui/app/links.go",
+   21,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/linking#here.": [
+   "tui/app/links.go",
+   24,
+   24
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#": [
+   "tui/app/screens.go",
+   57,
+   63
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#cur.": [
+   "tui/app/screens.go",
+   62,
+   62
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#draft.": [
+   "tui/app/screens.go",
+   59,
+   59
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#help().": [
+   "tui/app/screens.go",
+   85,
+   87
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#here().": [
+   "tui/app/links.go",
+   125,
+   135
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#home.": [
+   "tui/app/screens.go",
+   58,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#key().": [
+   "tui/app/screens.go",
+   93,
+   114
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#oldest.": [
+   "tui/app/screens.go",
+   61,
+   61
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#onDisk.": [
+   "tui/app/screens.go",
+   60,
+   60
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#plan().": [
+   "tui/app/screens.go",
+   74,
+   79
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#refresh().": [
+   "tui/app/screens.go",
+   89,
+   91
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#slot().": [
+   "tui/app/screens.go",
+   127,
+   155
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#title().": [
+   "tui/app/screens.go",
+   81,
+   83
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listScreen#view().": [
+   "tui/app/screens.go",
+   174,
+   242
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/listWindow().": [
+   "tui/app/screens.go",
+   28,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/load().": [
+   "tui/app/tui.go",
+   95,
+   140
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/loadedMsg#": [
+   "tui/app/tui.go",
+   55,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/loadedMsg#replace.": [
+   "tui/app/tui.go",
+   57,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/loadedMsg#s.": [
+   "tui/app/tui.go",
+   56,
+   56
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/menuItem#": [
+   "tui/app/screens.go",
+   346,
+   348
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/menuItem#label.": [
+   "tui/app/screens.go",
+   347,
+   347
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/menuItem#rel.": [
+   "tui/app/screens.go",
+   347,
+   347
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/menuItem#url.": [
+   "tui/app/screens.go",
+   347,
+   347
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/meta().": [
+   "tui/app/screens.go",
+   158,
+   172
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/move().": [
+   "tui/app/screens.go",
+   37,
+   53
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/newDocScreen().": [
+   "tui/app/screens.go",
+   356,
+   371
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/newListScreen().": [
+   "tui/app/screens.go",
+   65,
+   71
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/newNoteForm().": [
+   "tui/app/form.go",
+   38,
+   40
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/newPromptForm().": [
+   "tui/app/form.go",
+   34,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/noteDetail().": [
+   "tui/app/screens.go",
+   734,
+   742
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/openPrompts().": [
+   "tui/app/screens.go",
+   116,
+   124
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#": [
+   "tui/app/screens.go",
+   839,
+   843
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#cur.": [
+   "tui/app/screens.go",
+   841,
+   841
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#help().": [
+   "tui/app/screens.go",
+   847,
+   849
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#here().": [
+   "tui/app/links.go",
+   151,
+   156
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#key().": [
+   "tui/app/screens.go",
+   864,
+   883
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#place.": [
+   "tui/app/screens.go",
+   840,
+   840
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#refresh().": [
+   "tui/app/screens.go",
+   851,
+   851
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#scroll.": [
+   "tui/app/screens.go",
+   842,
+   842
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#targets().": [
+   "tui/app/screens.go",
+   853,
+   862
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#title().": [
+   "tui/app/screens.go",
+   845,
+   845
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/placeScreen#view().": [
+   "tui/app/screens.go",
+   885,
+   923
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/plural().": [
+   "tui/app/screens.go",
+   827,
+   835
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/promptDetail().": [
+   "tui/app/screens.go",
+   716,
+   732
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/quiet.": [
+   "tui/app/styles.go",
+   14,
+   16
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/readAt().": [
+   "tui/app/screens.go",
+   244,
+   249
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/reference().": [
+   "tui/app/links.go",
+   115,
+   123
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/renderCode().": [
+   "tui/app/screens.go",
+   814,
+   825
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/row#": [
+   "tui/app/screens.go",
+   253,
+   258
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/row#doc.": [
+   "tui/app/screens.go",
+   254,
+   254
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/row#entry.": [
+   "tui/app/screens.go",
+   255,
+   255
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/row#isAbout().": [
+   "tui/app/screens.go",
+   390,
+   390
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/row#note.": [
+   "tui/app/screens.go",
+   257,
+   257
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/row#prompt.": [
+   "tui/app/screens.go",
+   256,
+   256
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/sameEntry().": [
+   "tui/app/form.go",
+   310,
+   315
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/screen#": [
+   "tui/app/tui.go",
+   18,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/screen#help.": [
+   "tui/app/tui.go",
+   20,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/screen#key.": [
+   "tui/app/tui.go",
+   22,
+   22
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/screen#refresh.": [
+   "tui/app/tui.go",
+   23,
+   24
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/screen#title.": [
+   "tui/app/tui.go",
+   19,
+   19
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/screen#view.": [
+   "tui/app/tui.go",
+   21,
+   21
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/split().": [
+   "tui/app/screens.go",
+   18,
+   23
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/statusMarks.": [
+   "tui/app/styles.go",
+   65,
+   65
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#": [
+   "tui/app/styles.go",
+   5,
+   8
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#active.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#card.": [
+   "tui/app/styles.go",
+   7,
+   7
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#cardChosen.": [
+   "tui/app/styles.go",
+   7,
+   7
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#cursor.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#dim.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#draftHeader.": [
+   "tui/app/styles.go",
+   7,
+   7
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#err.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#footer.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#gutter.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#header.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#kind().": [
+   "tui/app/styles.go",
+   47,
+   53
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#marked.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#missing.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#rule.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#slot.": [
+   "tui/app/styles.go",
+   7,
+   7
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#slotEmpty.": [
+   "tui/app/styles.go",
+   7,
+   7
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#title.": [
+   "tui/app/styles.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styleSet#verdict().": [
+   "tui/app/styles.go",
+   57,
+   63
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/styles.": [
+   "tui/app/styles.go",
+   18,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/verdictColors.": [
+   "tui/app/styles.go",
+   55,
+   55
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/viewAt().": [
+   "tui/app/screens.go",
+   431,
+   438
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/viewBody().": [
+   "tui/app/screens.go",
+   778,
+   812
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/app`/wrap().": [
+   "tui/app/tui.go",
+   335,
+   340
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/": [
+   "tui/microdata/microdata.go",
+   4,
+   4
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Attr().": [
+   "tui/microdata/microdata.go",
+   163,
+   163
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Document#": [
+   "tui/microdata/microdata.go",
+   39,
+   45
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Document#Items.": [
+   "tui/microdata/microdata.go",
+   43,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Document#Links.": [
+   "tui/microdata/microdata.go",
+   44,
+   44
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Document#Root.": [
+   "tui/microdata/microdata.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Document#Title.": [
+   "tui/microdata/microdata.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/HasClass().": [
+   "tui/microdata/microdata.go",
+   165,
+   172
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Item#": [
+   "tui/microdata/microdata.go",
+   13,
+   19
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Item#Get().": [
+   "tui/microdata/microdata.go",
+   107,
+   112
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Item#ID.": [
+   "tui/microdata/microdata.go",
+   17,
+   17
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Item#Items().": [
+   "tui/microdata/microdata.go",
+   123,
+   134
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Item#Node.": [
+   "tui/microdata/microdata.go",
+   16,
+   16
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Item#Props.": [
+   "tui/microdata/microdata.go",
+   18,
+   18
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Item#Str().": [
+   "tui/microdata/microdata.go",
+   115,
+   120
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Link#": [
+   "tui/microdata/microdata.go",
+   31,
+   37
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Link#Href.": [
+   "tui/microdata/microdata.go",
+   35,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Link#Node.": [
+   "tui/microdata/microdata.go",
+   33,
+   33
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Link#Rel.": [
+   "tui/microdata/microdata.go",
+   34,
+   34
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Link#Text.": [
+   "tui/microdata/microdata.go",
+   36,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Parse().": [
+   "tui/microdata/microdata.go",
+   47,
+   84
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Squash().": [
+   "tui/microdata/microdata.go",
+   161,
+   161
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/TextContent().": [
+   "tui/microdata/microdata.go",
+   146,
+   159
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Value#": [
+   "tui/microdata/microdata.go",
+   21,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Value#Item.": [
+   "tui/microdata/microdata.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Value#Node.": [
+   "tui/microdata/microdata.go",
+   25,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Value#Rel.": [
+   "tui/microdata/microdata.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Value#Text.": [
+   "tui/microdata/microdata.go",
+   26,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/Within().": [
+   "tui/microdata/microdata.go",
+   137,
+   144
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/attr().": [
+   "tui/microdata/microdata.go",
+   174,
+   181
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/hasAttr().": [
+   "tui/microdata/microdata.go",
+   183,
+   190
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/resolve().": [
+   "tui/microdata/microdata.go",
+   192,
+   201
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/microdata`/valueOf().": [
+   "tui/microdata/microdata.go",
+   86,
+   104
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/": [
+   "tui/notes/notes.go",
+   6,
+   6
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Author().": [
+   "tui/notes/notes.go",
+   315,
+   325
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#": [
+   "tui/notes/notes.go",
+   222,
+   230
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#HasNotes.": [
+   "tui/notes/notes.go",
+   228,
+   228
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#Landed.": [
+   "tui/notes/notes.go",
+   229,
+   229
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#Name.": [
+   "tui/notes/notes.go",
+   225,
+   225
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#Notes.": [
+   "tui/notes/notes.go",
+   227,
+   227
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#NotesPath.": [
+   "tui/notes/notes.go",
+   224,
+   224
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#Path.": [
+   "tui/notes/notes.go",
+   224,
+   224
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#Save().": [
+   "tui/notes/notes.go",
+   279,
+   285
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#Source.": [
+   "tui/notes/notes.go",
+   226,
+   226
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Draft#readNotes().": [
+   "tui/notes/notes.go",
+   272,
+   276
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/DraftOnDisk().": [
+   "tui/notes/notes.go",
+   288,
+   295
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/ErrMoved.": [
+   "tui/notes/notes.go",
+   232,
+   232
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/File#": [
+   "tui/notes/notes.go",
+   84,
+   88
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/File#Answer().": [
+   "tui/notes/notes.go",
+   182,
+   191
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/File#Comment().": [
+   "tui/notes/notes.go",
+   195,
+   202
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/File#Notes.": [
+   "tui/notes/notes.go",
+   87,
+   87
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/File#Preamble.": [
+   "tui/notes/notes.go",
+   86,
+   86
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/File#SetAnnotates().": [
+   "tui/notes/notes.go",
+   205,
+   218
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/File#String().": [
+   "tui/notes/notes.go",
+   117,
+   131
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/File#put().": [
+   "tui/notes/notes.go",
+   169,
+   177
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Heading#": [
+   "tui/notes/notes.go",
+   27,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Heading#Kind.": [
+   "tui/notes/notes.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Heading#Line.": [
+   "tui/notes/notes.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Heading#Raw.": [
+   "tui/notes/notes.go",
+   29,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Heading#Text.": [
+   "tui/notes/notes.go",
+   30,
+   30
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Note#": [
+   "tui/notes/notes.go",
+   90,
+   94
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Note#Body.": [
+   "tui/notes/notes.go",
+   93,
+   93
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Note#Heading.": [
+   "tui/notes/notes.go",
+   92,
+   92
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Note#at().": [
+   "tui/notes/notes.go",
+   148,
+   165
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Note#quote().": [
+   "tui/notes/notes.go",
+   134,
+   144
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Open().": [
+   "tui/notes/notes.go",
+   236,
+   253
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/OpenPlanNotes().": [
+   "tui/notes/notes.go",
+   257,
+   270
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Parse().": [
+   "tui/notes/notes.go",
+   96,
+   115
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/ParseSource().": [
+   "tui/notes/notes.go",
+   35,
+   52
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Source#": [
+   "tui/notes/notes.go",
+   20,
+   25
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Source#Entries.": [
+   "tui/notes/notes.go",
+   24,
+   24
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Source#Prompt().": [
+   "tui/notes/notes.go",
+   60,
+   67
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Source#Prompts.": [
+   "tui/notes/notes.go",
+   23,
+   23
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Source#Text.": [
+   "tui/notes/notes.go",
+   22,
+   22
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/Source#line().": [
+   "tui/notes/notes.go",
+   74,
+   82
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/canonical().": [
+   "tui/notes/notes.go",
+   54,
+   56
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/plain().": [
+   "tui/notes/notes.go",
+   69,
+   71
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/promptRE.": [
+   "tui/notes/notes.go",
+   33,
+   33
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/notes`/repoRoot().": [
+   "tui/notes/notes.go",
+   297,
+   312
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/": [
+   "tui/substrate/crawl.go",
+   1,
+   1
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Anchor#": [
+   "tui/substrate/model.go",
+   107,
+   113
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Anchor#New.": [
+   "tui/substrate/model.go",
+   109,
+   109
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Anchor#Note.": [
+   "tui/substrate/model.go",
+   108,
+   108
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Anchor#Place.": [
+   "tui/substrate/model.go",
+   110,
+   110
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Anchor#Quote.": [
+   "tui/substrate/model.go",
+   108,
+   108
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Anchor#Target.": [
+   "tui/substrate/model.go",
+   111,
+   111
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Anchor#Views.": [
+   "tui/substrate/model.go",
+   112,
+   112
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Anchor#Where.": [
+   "tui/substrate/model.go",
+   108,
+   108
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Annotation#": [
+   "tui/substrate/model.go",
+   93,
+   95
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Annotation#After.": [
+   "tui/substrate/model.go",
+   94,
+   94
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Annotation#Comment.": [
+   "tui/substrate/model.go",
+   94,
+   94
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Annotation#Heading.": [
+   "tui/substrate/model.go",
+   94,
+   94
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Annotation#Quote.": [
+   "tui/substrate/model.go",
+   94,
+   94
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#": [
+   "tui/substrate/source.go",
+   18,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Crawl().": [
+   "tui/substrate/crawl.go",
+   14,
+   52
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Doc().": [
+   "tui/substrate/model.go",
+   230,
+   277
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Fetch().": [
+   "tui/substrate/source.go",
+   59,
+   87
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Forget().": [
+   "tui/substrate/source.go",
+   90,
+   99
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#HTTP.": [
+   "tui/substrate/source.go",
+   24,
+   24
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Home().": [
+   "tui/substrate/model.go",
+   200,
+   227
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Ledger.": [
+   "tui/substrate/source.go",
+   23,
+   23
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Page().": [
+   "tui/substrate/model.go",
+   168,
+   198
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Place().": [
+   "tui/substrate/model.go",
+   449,
+   486
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Resolve().": [
+   "tui/substrate/source.go",
+   50,
+   56
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#Root.": [
+   "tui/substrate/source.go",
+   22,
+   22
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#anchor().": [
+   "tui/substrate/model.go",
+   351,
+   395
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#codes().": [
+   "tui/substrate/model.go",
+   432,
+   446
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#draftExtras().": [
+   "tui/substrate/model.go",
+   281,
+   325
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#entry().": [
+   "tui/substrate/model.go",
+   327,
+   349
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#get().": [
+   "tui/substrate/source.go",
+   101,
+   127
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#mu.": [
+   "tui/substrate/source.go",
+   26,
+   26
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#pages.": [
+   "tui/substrate/source.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Client#view().": [
+   "tui/substrate/model.go",
+   397,
+   428
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#": [
+   "tui/substrate/model.go",
+   54,
+   77
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Added.": [
+   "tui/substrate/model.go",
+   65,
+   65
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#AnchorsAt.": [
+   "tui/substrate/model.go",
+   59,
+   59
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Annotations.": [
+   "tui/substrate/model.go",
+   76,
+   76
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#AsBuiltURL.": [
+   "tui/substrate/model.go",
+   68,
+   68
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Base.": [
+   "tui/substrate/model.go",
+   66,
+   66
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Cart.": [
+   "tui/substrate/model.go",
+   62,
+   62
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Date.": [
+   "tui/substrate/model.go",
+   63,
+   63
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Draft.": [
+   "tui/substrate/model.go",
+   58,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Entries.": [
+   "tui/substrate/model.go",
+   74,
+   74
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Facts.": [
+   "tui/substrate/model.go",
+   73,
+   73
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#File.": [
+   "tui/substrate/model.go",
+   64,
+   64
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Head.": [
+   "tui/substrate/model.go",
+   67,
+   67
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Intro.": [
+   "tui/substrate/model.go",
+   72,
+   72
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#IsAsBuilt.": [
+   "tui/substrate/model.go",
+   57,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Name.": [
+   "tui/substrate/model.go",
+   61,
+   61
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#PlanURL.": [
+   "tui/substrate/model.go",
+   69,
+   69
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Prompts.": [
+   "tui/substrate/model.go",
+   75,
+   75
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#RevisitedBy.": [
+   "tui/substrate/model.go",
+   71,
+   71
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Revisits.": [
+   "tui/substrate/model.go",
+   70,
+   70
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#Title.": [
+   "tui/substrate/model.go",
+   60,
+   60
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Doc#URL.": [
+   "tui/substrate/model.go",
+   56,
+   56
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Draft#": [
+   "tui/substrate/model.go",
+   79,
+   83
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Draft#File.": [
+   "tui/substrate/model.go",
+   82,
+   82
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Draft#ReadAt.": [
+   "tui/substrate/model.go",
+   82,
+   82
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Draft#SHA256.": [
+   "tui/substrate/model.go",
+   82,
+   82
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#": [
+   "tui/substrate/model.go",
+   97,
+   105
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#AnchoredBy.": [
+   "tui/substrate/model.go",
+   104,
+   104
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#Anchors.": [
+   "tui/substrate/model.go",
+   101,
+   101
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#AnsweredBy.": [
+   "tui/substrate/model.go",
+   103,
+   103
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#Answers.": [
+   "tui/substrate/model.go",
+   102,
+   102
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#ID.": [
+   "tui/substrate/model.go",
+   98,
+   98
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#Kind.": [
+   "tui/substrate/model.go",
+   98,
+   98
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#Reason.": [
+   "tui/substrate/model.go",
+   100,
+   100
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#Source.": [
+   "tui/substrate/model.go",
+   99,
+   99
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#Title.": [
+   "tui/substrate/model.go",
+   98,
+   98
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Entry#Verdict.": [
+   "tui/substrate/model.go",
+   99,
+   99
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Excerpt#": [
+   "tui/substrate/model.go",
+   129,
+   132
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Excerpt#Lines.": [
+   "tui/substrate/model.go",
+   131,
+   131
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Excerpt#Start.": [
+   "tui/substrate/model.go",
+   130,
+   130
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Fragment().": [
+   "tui/substrate/model.go",
+   616,
+   621
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Gap#": [
+   "tui/substrate/gaps.go",
+   10,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Gap#Count.": [
+   "tui/substrate/gaps.go",
+   17,
+   17
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Gap#Detail.": [
+   "tui/substrate/gaps.go",
+   19,
+   19
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Gap#Example.": [
+   "tui/substrate/gaps.go",
+   18,
+   18
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Gap#ID.": [
+   "tui/substrate/gaps.go",
+   15,
+   15
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Gap#Summary.": [
+   "tui/substrate/gaps.go",
+   16,
+   16
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Home#": [
+   "tui/substrate/model.go",
+   31,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Home#Commit.": [
+   "tui/substrate/model.go",
+   34,
+   34
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Home#DraftURL.": [
+   "tui/substrate/model.go",
+   35,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Home#Places.": [
+   "tui/substrate/model.go",
+   37,
+   37
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Home#Plans.": [
+   "tui/substrate/model.go",
+   36,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Home#Repository.": [
+   "tui/substrate/model.go",
+   33,
+   33
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Home#URL.": [
+   "tui/substrate/model.go",
+   32,
+   32
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ledger#": [
+   "tui/substrate/gaps.go",
+   33,
+   36
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ledger#Gaps().": [
+   "tui/substrate/gaps.go",
+   60,
+   74
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ledger#Note().": [
+   "tui/substrate/gaps.go",
+   41,
+   57
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ledger#Report().": [
+   "tui/substrate/gaps.go",
+   76,
+   86
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ledger#gaps.": [
+   "tui/substrate/gaps.go",
+   35,
+   35
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ledger#mu.": [
+   "tui/substrate/gaps.go",
+   34,
+   34
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Line#": [
+   "tui/substrate/model.go",
+   134,
+   138
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Line#Marked.": [
+   "tui/substrate/model.go",
+   137,
+   137
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Line#N.": [
+   "tui/substrate/model.go",
+   135,
+   135
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Line#Text.": [
+   "tui/substrate/model.go",
+   136,
+   136
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Link#": [
+   "tui/substrate/model.go",
+   26,
+   29
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Link#Label.": [
+   "tui/substrate/model.go",
+   28,
+   28
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Link#URL.": [
+   "tui/substrate/model.go",
+   27,
+   27
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/NewClient().": [
+   "tui/substrate/source.go",
+   31,
+   47
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/NewLedger().": [
+   "tui/substrate/gaps.go",
+   38,
+   38
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#": [
+   "tui/substrate/model.go",
+   154,
+   166
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#AnchorsAt.": [
+   "tui/substrate/model.go",
+   163,
+   163
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#Commit.": [
+   "tui/substrate/model.go",
+   161,
+   161
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#Doc.": [
+   "tui/substrate/model.go",
+   159,
+   159
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#Draft.": [
+   "tui/substrate/model.go",
+   162,
+   162
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#DraftURL.": [
+   "tui/substrate/model.go",
+   164,
+   164
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#Main.": [
+   "tui/substrate/model.go",
+   165,
+   165
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#Repository.": [
+   "tui/substrate/model.go",
+   160,
+   160
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Page#URL.": [
+   "tui/substrate/model.go",
+   158,
+   158
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#": [
+   "tui/substrate/model.go",
+   140,
+   146
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#AnchoredBy.": [
+   "tui/substrate/model.go",
+   145,
+   145
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#Code.": [
+   "tui/substrate/model.go",
+   143,
+   143
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#EndLine.": [
+   "tui/substrate/model.go",
+   142,
+   142
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#File.": [
+   "tui/substrate/model.go",
+   141,
+   141
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#FileURL.": [
+   "tui/substrate/model.go",
+   144,
+   144
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#Kind.": [
+   "tui/substrate/model.go",
+   141,
+   141
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#Name.": [
+   "tui/substrate/model.go",
+   141,
+   141
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#StartLine.": [
+   "tui/substrate/model.go",
+   142,
+   142
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#Symbol.": [
+   "tui/substrate/model.go",
+   141,
+   141
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Place#URL.": [
+   "tui/substrate/model.go",
+   141,
+   141
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#": [
+   "tui/substrate/model.go",
+   148,
+   152
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#Added.": [
+   "tui/substrate/model.go",
+   150,
+   150
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#Date.": [
+   "tui/substrate/model.go",
+   149,
+   149
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#Kind.": [
+   "tui/substrate/model.go",
+   149,
+   149
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#New.": [
+   "tui/substrate/model.go",
+   151,
+   151
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#Plan.": [
+   "tui/substrate/model.go",
+   149,
+   149
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#Title.": [
+   "tui/substrate/model.go",
+   149,
+   149
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#URL.": [
+   "tui/substrate/model.go",
+   149,
+   149
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceRef#Where.": [
+   "tui/substrate/model.go",
+   149,
+   149
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceSummary#": [
+   "tui/substrate/model.go",
+   49,
+   52
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceSummary#Entries.": [
+   "tui/substrate/model.go",
+   51,
+   51
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceSummary#Kind.": [
+   "tui/substrate/model.go",
+   50,
+   50
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceSummary#Name.": [
+   "tui/substrate/model.go",
+   50,
+   50
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlaceSummary#URL.": [
+   "tui/substrate/model.go",
+   50,
+   50
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#": [
+   "tui/substrate/model.go",
+   40,
+   47
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#Added.": [
+   "tui/substrate/model.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#AsBuiltURL.": [
+   "tui/substrate/model.go",
+   45,
+   45
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#Base.": [
+   "tui/substrate/model.go",
+   42,
+   42
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#Date.": [
+   "tui/substrate/model.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#Entries.": [
+   "tui/substrate/model.go",
+   43,
+   43
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#Name.": [
+   "tui/substrate/model.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#NoteCount.": [
+   "tui/substrate/model.go",
+   44,
+   44
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#RevisitsURL.": [
+   "tui/substrate/model.go",
+   46,
+   46
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#Title.": [
+   "tui/substrate/model.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/PlanSummary#URL.": [
+   "tui/substrate/model.go",
+   41,
+   41
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Prompt#": [
+   "tui/substrate/model.go",
+   85,
+   91
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Prompt#After.": [
+   "tui/substrate/model.go",
+   88,
+   88
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Prompt#Answer.": [
+   "tui/substrate/model.go",
+   90,
+   90
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Prompt#Fallback.": [
+   "tui/substrate/model.go",
+   90,
+   90
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Prompt#Kind.": [
+   "tui/substrate/model.go",
+   88,
+   88
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Prompt#Options.": [
+   "tui/substrate/model.go",
+   89,
+   89
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Prompt#Text.": [
+   "tui/substrate/model.go",
+   88,
+   88
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Range#": [
+   "tui/substrate/model.go",
+   127,
+   127
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Range#End.": [
+   "tui/substrate/model.go",
+   127,
+   127
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Range#Start.": [
+   "tui/substrate/model.go",
+   127,
+   127
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ref#": [
+   "tui/substrate/model.go",
+   17,
+   22
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ref#Label.": [
+   "tui/substrate/model.go",
+   21,
+   21
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ref#SHA.": [
+   "tui/substrate/model.go",
+   20,
+   20
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Ref#String().": [
+   "tui/substrate/model.go",
+   24,
+   24
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Site#": [
+   "tui/substrate/crawl.go",
+   5,
+   10
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Site#Docs.": [
+   "tui/substrate/crawl.go",
+   8,
+   8
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Site#Entry().": [
+   "tui/substrate/crawl.go",
+   55,
+   67
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Site#Home.": [
+   "tui/substrate/crawl.go",
+   7,
+   7
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Site#Places.": [
+   "tui/substrate/crawl.go",
+   9,
+   9
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/Unfragment().": [
+   "tui/substrate/model.go",
+   624,
+   624
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#": [
+   "tui/substrate/model.go",
+   115,
+   125
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#Code.": [
+   "tui/substrate/model.go",
+   123,
+   123
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#CodeFrom.": [
+   "tui/substrate/model.go",
+   124,
+   124
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#Commit.": [
+   "tui/substrate/model.go",
+   117,
+   117
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#EndLine.": [
+   "tui/substrate/model.go",
+   119,
+   119
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#File.": [
+   "tui/substrate/model.go",
+   116,
+   116
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#Match.": [
+   "tui/substrate/model.go",
+   120,
+   120
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#MatchLine.": [
+   "tui/substrate/model.go",
+   121,
+   121
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#Matches.": [
+   "tui/substrate/model.go",
+   118,
+   118
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#Note.": [
+   "tui/substrate/model.go",
+   116,
+   116
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#Role.": [
+   "tui/substrate/model.go",
+   116,
+   116
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#SameAs.": [
+   "tui/substrate/model.go",
+   122,
+   122
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#StartLine.": [
+   "tui/substrate/model.go",
+   119,
+   119
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/View#Status.": [
+   "tui/substrate/model.go",
+   116,
+   116
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/atoi().": [
+   "tui/substrate/model.go",
+   488,
+   491
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/catalog.": [
+   "tui/substrate/gaps.go",
+   22,
+   31
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/facts().": [
+   "tui/substrate/model.go",
+   581,
+   606
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/hasAttr().": [
+   "tui/substrate/model.go",
+   552,
+   559
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/hasCheckbox().": [
+   "tui/substrate/model.go",
+   561,
+   571
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/linkSentence().": [
+   "tui/substrate/model.go",
+   573,
+   578
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/prose().": [
+   "tui/substrate/model.go",
+   508,
+   548
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/refOf().": [
+   "tui/substrate/model.go",
+   495,
+   504
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter/tui/substrate`/stripFragment().": [
+   "tui/substrate/model.go",
+   608,
+   613
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/": [
+   "main.go",
+   18,
+   18
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/abs().": [
+   "main.go",
+   590,
+   596
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/copyOf().": [
+   "main.go",
+   363,
+   380
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/fail().": [
+   "main.go",
+   598,
+   601
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/guideMarkdown.": [
+   "main.go",
+   45,
+   46
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/id().": [
+   "main.go",
+   501,
+   504
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/indexers().": [
+   "main.go",
+   384,
+   406
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/main().": [
+   "main.go",
+   60,
+   228
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/menu().": [
+   "main.go",
+   416,
+   442
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/menuHelp.": [
+   "main.go",
+   408,
+   412
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/nothingDefined().": [
+   "main.go",
+   347,
+   358
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/parseInterleaved().": [
+   "main.go",
+   577,
+   588
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/remind().": [
+   "main.go",
+   475,
+   483
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/repoRoot().": [
+   "main.go",
+   487,
+   499
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/runUI().": [
+   "main.go",
+   232,
+   245
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/servingFile().": [
+   "main.go",
+   511,
+   513
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/servingURL().": [
+   "main.go",
+   517,
+   545
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/symbols().": [
+   "main.go",
+   247,
+   342
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/uncommitted().": [
+   "main.go",
+   446,
+   473
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/usage.": [
+   "main.go",
+   48,
+   58
+  ],
+  "scip-go gomod github.com/hypertheory-labs/phoropter . `github.com/hypertheory-labs/phoropter`/version().": [
+   "main.go",
+   549,
+   573
+  ]
+ }
+}
