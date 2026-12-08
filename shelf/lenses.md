@@ -4,6 +4,10 @@ Percale and lawn landed lenses: `drafts/lenses/<name>.md`, served at `lenses/`, 
 filtered and collected (`+`) in the TUI, with notes, and opened in your editor (`e`). The
 reasoning is in those plans. What's still open, from Jeff:
 
+- **A deeper round on lenses** (Jeff, 2026-12-08, annotating the anchor-checking draft):
+  in his own work so far they've been under-used, and he has thoughts, not yet enough
+  for an issue. Start the round by asking for them, before anything below.
+
 - **A durable home.** A lens starts in `drafts/` (Jeff's choice in percale). Saving one
   to personal config outside the repository, keyed by its first commit, so it outlasts a
   fresh clone, is a step someone takes on purpose. Not built.
