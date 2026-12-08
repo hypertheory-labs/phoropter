@@ -153,7 +153,11 @@ func AlreadyHere(ra *ResolvedAnchor) []PlaceRef {
 // where:, then its note, and for a draft what's already been said there.
 func (c *Checked) Report() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s, a %s, its anchors at %s (%s)\n", c.File, c.Kind, c.At.Short, c.AtWhy)
+	article := "a"
+	if c.Kind == "as-built" {
+		article = "an"
+	}
+	fmt.Fprintf(&b, "%s, %s %s, its anchors at %s (%s)\n", c.File, article, c.Kind, c.At.Short, c.AtWhy)
 	if len(c.Anchors) == 0 {
 		b.WriteString("\nIt has no anchors.\n")
 		return b.String()
