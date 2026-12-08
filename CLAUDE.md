@@ -74,7 +74,9 @@ pace with the work, not coverage.
   `init.md` (muslin), in a new repository's form when it has few commits and files (gingham). `phoropter guide` prints the guide with no server, `phoropter
   indexers` lists what this machine can index and where each was found, and `phoropter
   doctor` says what's missing for a repository and the fix for each, running nothing
-  (grosgrain; indexers report their own needs in `--describe`). `init`'s draft
+  (grosgrain; indexers report their own needs in `--describe`). `phoropter version`
+  (or `--version`) prints the binary's version with no repository or server, and a path
+  argument that isn't there is an error, not the repository around you (georgette). `init`'s draft
   and committed indexes are the only writes into a repository, each only when run on
   purpose. Other indexes are cached in `~/.cache/phoropter/`.
   `go install github.com/hypertheory-labs/phoropter@latest` installs it; here,

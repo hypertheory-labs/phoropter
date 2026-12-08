@@ -11,6 +11,7 @@
 //	phoropter url [path]                                 print where phoropter is serving this repository
 //	phoropter indexers                                   list the indexers this machine has
 //	phoropter guide                                      print the plan format's guide
+//	phoropter version                                    print this binary's version (also --version)
 //	phoropter ui [site]                                  read the site in the terminal
 //	phoropter ui gaps [site]                             crawl it, and print where it read past the profile
 //
@@ -63,6 +64,7 @@ const usage = `usage:
   phoropter url [path]                                 print the address phoropter is serving this repository at
   phoropter indexers                                   list the indexers this machine has, and where they were found
   phoropter guide                                      print the guide to writing plans (no server needed)
+  phoropter version                                    print this binary's version (also --version)
   phoropter ui [site]                                  read the site in the terminal (default: the one phoropter url finds)
   phoropter ui gaps [site]                             crawl the site and print where it read past the profile`
 
@@ -71,7 +73,7 @@ func main() {
 	command := "serve"
 	if len(args) > 0 {
 		switch args[0] {
-		case "init", "doctor", "build", "index", "url", "symbols", "affected", "ui", "indexers", "guide", "help", "-h", "--help":
+		case "init", "doctor", "build", "index", "url", "symbols", "affected", "ui", "indexers", "guide", "version", "--version", "help", "-h", "--help":
 			command, args = args[0], args[1:]
 		}
 	}
@@ -85,6 +87,11 @@ func main() {
 	}
 	if command == "guide" {
 		fmt.Print(guideMarkdown)
+		return
+	}
+	if command == "version" || command == "--version" {
+		// No repository and no server: an agent asks this before anything else (georgette).
+		fmt.Println("phoropter", version())
 		return
 	}
 	if command == "indexers" {
@@ -126,6 +133,11 @@ func main() {
 	start, _ := os.Getwd()
 	if len(positionals) > 0 {
 		start = positionals[0]
+		// Walking up from a path that isn't there would serve whatever repository
+		// is around you; a typo or a command phoropter doesn't have says so instead (georgette).
+		if _, err := os.Stat(start); err != nil {
+			fail(fmt.Sprintf("%s isn't a command, or a path here; phoropter help lists the commands", start))
+		}
 	} else if target != "" {
 		start = filepath.Dir(abs(target))
 	}

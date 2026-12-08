@@ -379,3 +379,26 @@ func TestABadAnchorDoesntStopTheSite(t *testing.T) {
 		t.Errorf("no page showing the anchor as written: %v", err)
 	}
 }
+
+// georgette: version answers without a repository or a server, and a first
+// word that's neither a command nor a path is an error, not a second server.
+func TestVersionAndAPathThatIsntThere(t *testing.T) {
+	exe := build(t)
+	outside := t.TempDir()
+	for _, arg := range []string{"version", "--version"} {
+		cmd := exec.Command(exe, arg)
+		cmd.Dir = outside
+		out, err := cmd.CombinedOutput()
+		if err != nil || !strings.HasPrefix(string(out), "phoropter ") || strings.Contains(string(out), "unknown") {
+			t.Errorf("%s: %v\n%s", arg, err, out)
+		}
+	}
+	for _, args := range [][]string{{"vesion"}, {"build", "nope", "--out", t.TempDir()}, {"url", "nope"}} {
+		cmd := exec.Command(exe, args...)
+		cmd.Dir, _ = os.Getwd()
+		out, err := cmd.CombinedOutput()
+		if err == nil || !strings.Contains(string(out), "isn't a command, or a path here") {
+			t.Errorf("%v: %v\n%s", args, err, out)
+		}
+	}
+}
