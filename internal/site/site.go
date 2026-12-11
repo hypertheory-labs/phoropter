@@ -302,6 +302,34 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 		}
 	}
 
+	// A guess restated in a later plan, anchored at the original, passes its
+	// answers back (lisle). Newest plan first, so a restatement of a
+	// restatement reaches the first guess; then each guess's answers in the
+	// order their plans were added, so the latest decides whether it's open.
+	for i := len(plans) - 1; i >= 0; i-- {
+		for _, e := range plans[i].Doc.Entries {
+			if e.Kind != "Guess" || len(e.AnsweredBy) == 0 {
+				continue
+			}
+			for _, ra := range e.Resolved {
+				if ra.Entry == nil || ra.Entry.Entry.Kind != "Guess" || ra.Entry.Doc != &ra.Entry.Plan.Doc {
+					continue
+				}
+				original := ra.Entry.Entry
+				for _, a := range e.AnsweredBy {
+					if !hasAnswer(original.AnsweredBy, a.Entry) {
+						original.AnsweredBy = append(original.AnsweredBy, a)
+					}
+				}
+			}
+		}
+	}
+	for _, p := range plans {
+		for _, e := range p.Doc.Entries {
+			sort.SliceStable(e.AnsweredBy, func(i, j int) bool { return addedTime(e.AnsweredBy[i].Plan) < addedTime(e.AnsweredBy[j].Plan) })
+		}
+	}
+
 	for _, place := range cx.Places {
 		if place.Definition == nil {
 			continue
@@ -323,6 +351,15 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 	}
 	sort.SliceStable(places, func(i, j int) bool { return localeLess(places[i].Href, places[j].Href) })
 	return &Site{RepoName: repoName, Generated: generated, Plans: plans, Places: places, Context: cx}, nil
+}
+
+func hasAnswer(refs []EntryRef, e *ResolvedEntry) bool {
+	for _, r := range refs {
+		if r.Entry == e {
+			return true
+		}
+	}
+	return false
 }
 
 func addedTime(p *Plan) int64 {

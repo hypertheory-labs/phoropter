@@ -80,3 +80,76 @@ func TestTwoPlansWithOneName(t *testing.T) {
 		t.Errorf("a new name: %s", got)
 	}
 }
+
+// lisle: a later plan's guess, anchored at an earlier guess, passes its
+// answers back, through a chain, in the order the plans were added.
+func TestARestatedGuessAnswersTheOriginal(t *testing.T) {
+	root := t.TempDir()
+	when := "2026-01-01T00:00:00Z"
+	git := func(args ...string) {
+		cmd := exec.Command("git", append([]string{"-C", root, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_COMMITTER_DATE="+when, "GIT_AUTHOR_DATE="+when)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	write := func(f, text string) {
+		os.MkdirAll(filepath.Dir(filepath.Join(root, f)), 0o755)
+		os.WriteFile(filepath.Join(root, f), []byte(text), 0o644)
+	}
+	commit := func(at string) {
+		when = at
+		git("add", ".")
+		git("commit", "-q", "-m", at)
+	}
+	guess := func(title, where string) string {
+		g := "## Guess: " + title + "\n"
+		if where != "" {
+			g += "- where: `" + where + "`\n"
+		}
+		return g + "\n**Disproved if:** x.\n"
+	}
+	git("init", "-q")
+	write("plans/2026-01-01-alpha.md", "---\nbase: none\n---\n\n# Alpha\n\n"+guess("It works", "")+"\n"+guess("Still open", ""))
+	commit("2026-01-01T00:00:00Z")
+	write("plans/2026-01-02-beta.md", "---\nbase: none\n---\n\n# Beta\n\n"+guess("Does it work", "plans/2026-01-01-alpha.md › It works"))
+	write("plans/2026-01-02-beta.as-built.md", "---\nhead: none\n---\n\n# As built\n\n## Answered: Does it work\n**Answer (t):** not tested.\n")
+	commit("2026-01-02T00:00:00Z")
+	write("plans/2026-01-03-gamma.md", "---\nbase: none\n---\n\n# Gamma\n\n"+guess("Does it really work", "plans/2026-01-02-beta.md › Does it work"))
+	write("plans/2026-01-03-gamma.as-built.md", "---\nhead: none\n---\n\n# As built\n\n## Answered: Does it really work\n**Answer (t):** held, on one run.\n")
+	commit("2026-01-03T00:00:00Z")
+
+	repo := &Repo{Dir: root}
+	s, err := BuildSite(repo, "HEAD", NewStore(repo, t.TempDir(), nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry := func(plan, title string) *ResolvedEntry {
+		for _, p := range s.Plans {
+			for _, e := range p.Doc.Entries {
+				if p.Name == plan && e.Title == title {
+					return e
+				}
+			}
+		}
+		t.Fatalf("no %s › %s", plan, title)
+		return nil
+	}
+	original := entry("alpha", "It works")
+	var from []string
+	for _, a := range original.AnsweredBy {
+		from = append(from, a.Plan.Name+" "+a.Entry.Verdict)
+	}
+	if strings.Join(from, ", ") != "beta not tested, gamma held" {
+		t.Errorf("alpha's answers: %v", from)
+	}
+	if openGuess(original) || !openGuess(entry("alpha", "Still open")) {
+		t.Error("open guesses are wrong")
+	}
+	if got := pairHTML("plans/alpha/", original); !strings.Contains(got, ">gamma’s as-built</a>") {
+		t.Errorf("alpha's page: %s", got)
+	}
+	if got := pairHTML("plans/gamma/", entry("gamma", "Does it really work")); !strings.Contains(got, ">the as-built</a>") {
+		t.Errorf("gamma's page: %s", got)
+	}
+}

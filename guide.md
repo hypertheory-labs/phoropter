@@ -182,7 +182,9 @@ where the assumption shows, in the code or the docs, and says it wasn't in the p
 That records a gap in the old plan, which is worth knowing too.
 
 To answer a guess from an earlier plan, restate it as a `## Guess:` in your plan,
-anchored at the original, and answer it in your as-built.
+anchored at the original, and answer it in your as-built. The anchor is what connects
+them: the original's page shows your answer, and once it isn't `not tested`, the guess
+is no longer open.
 
 ## Drafts (optional)
 

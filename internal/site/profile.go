@@ -26,7 +26,7 @@ var profileRels = [][3]string{
 	{`revisits`, `phoropter`, `Whose ground is this plan standing on? From a plan to the one plan its <code>revisits:</code> names (bodkin).`},
 	{`revisited-by`, `phoropter`, `Has this plan’s ground been revisited? From a plan to each plan that revisits it.`},
 	{`answers`, `phoropter`, `Which guess does this answer? From an as-built’s <code>Answered:</code> entry to the plan’s <code>Guess:</code> with the same title.`},
-	{`answered-by`, `phoropter`, `Has this guess been answered? From a plan’s <code>Guess:</code> to the <code>Answered:</code> entry in its as-built.`},
+	{`answered-by`, `phoropter`, `Has this guess been answered? From a plan’s <code>Guess:</code> to an <code>Answered:</code> entry: in its own as-built, or in the as-built of a later plan whose guess restates it, anchored at it (lisle). Several are in the order their plans were added; the last decides whether the guess is still open.`},
 }
 
 var profileProps = [][2]string{

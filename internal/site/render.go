@@ -528,7 +528,13 @@ func pairHTML(here string, e *ResolvedEntry) string {
 	if len(e.AnsweredBy) > 0 {
 		var parts []string
 		for _, a := range e.AnsweredBy {
-			parts = append(parts, fmt.Sprintf("%s: %s", link("answered-by", "answeredBy", a, "the as-built"), verdictHTML(a.Entry)))
+			// An answer from a later plan that restated this guess names that
+			// plan (lisle).
+			text := "the as-built"
+			if a.Entry.Answers == nil || a.Entry.Answers.Entry != e {
+				text = a.Plan.Name + "’s as-built"
+			}
+			parts = append(parts, fmt.Sprintf("%s: %s", link("answered-by", "answeredBy", a, text), verdictHTML(a.Entry)))
 		}
 		return fmt.Sprintf(`<p class="pair">Answered in %s.</p>`, strings.Join(parts, ", "))
 	}

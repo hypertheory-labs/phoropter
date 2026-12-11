@@ -108,6 +108,7 @@ func compare(t *testing.T, golden, got map[string]string, skip func(line string)
 		gs, gp := dump(t, g, rel)
 		hs, hp := dump(t, h, rel)
 		gs, hs = statusAdded(gs, hs)
+		hs = restatedAnswers(rel, gs, hs)
 		if d := diff(gs, hs, skip); d != "" {
 			t.Errorf("page %s: structure differs:\n%s", rel, d)
 		}
@@ -182,6 +183,44 @@ func statusAdded(golden, got []string) ([]string, []string) {
 		h = append(h, l)
 	}
 	return g, h
+}
+
+// restatedAnswers leaves out what lisle added on purpose: an answer to a
+// guess from another plan's as-built, which restated it. On a plan's page,
+// an answeredBy link to a different plan's as-built, its verdict, and its
+// answered-by rel are new; anything else still has to match.
+func restatedAnswers(rel string, golden, got []string) []string {
+	had := map[string]bool{}
+	for _, l := range golden {
+		had[l] = true
+	}
+	own := "http://site/" + strings.TrimSuffix(rel, "index.html") + "as-built/"
+	drop := map[string]bool{}
+	for _, l := range got {
+		i := strings.Index(l, ".answeredBy[")
+		if had[l] || i < 0 {
+			continue
+		}
+		url := l[strings.Index(l, " = ")+3:]
+		if strings.HasPrefix(url, own) || !strings.Contains(url, "/as-built/") {
+			continue
+		}
+		k := l[i+len(".answeredBy") : strings.Index(l[i:], "]")+i+1]
+		drop[l] = true
+		drop[l[:i]+".verdict"+k] = true
+		drop["link answered-by -> "+url] = true
+	}
+	var out []string
+	for _, l := range got {
+		if drop[l] && !had[l] {
+			continue
+		}
+		if i := strings.Index(l, ".verdict["); i >= 0 && !had[l] && drop[l[:strings.Index(l, " = ")]] {
+			continue
+		}
+		out = append(out, l)
+	}
+	return out
 }
 
 // listed is each plan and place item on a page, flattened to one line.
