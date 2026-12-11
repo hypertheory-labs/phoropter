@@ -160,3 +160,39 @@ func TestUncommittedSplitsCachedFromFailed(t *testing.T) {
 		t.Errorf("committed, still cached: %v", cached)
 	}
 }
+
+// jacquard: a store that built an older HEAD doesn't carry what that build
+// asked for into the next. Built here at habutai's as-built, which indexes
+// itself for its file pages, then at ikat's plan, whose base that commit is
+// and which anchors no symbols.
+func TestARebuildCountsOnlyWhatItAsked(t *testing.T) {
+	repo := &Repo{Dir: "../.."}
+	if repo.Resolve("ceb0605") == "" {
+		t.Skip("no ceb0605 in this clone")
+	}
+	broken := func(*Repo, string, string, []string) (Found, error) {
+		return Found{}, errors.New("no indexer here")
+	}
+	store := NewStore(repo, t.TempDir(), broken)
+	if _, err := BuildSite(repo, "81501be", store); err != nil {
+		t.Fatal(err)
+	}
+	s, err := BuildSite(repo, "ceb0605", store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plans := map[string]bool{}
+	for _, p := range s.Plans {
+		if p.Before != nil {
+			plans[p.Before.SHA] = true
+		}
+	}
+	old := repo.Resolve("81501be")
+	if !plans[old] {
+		t.Fatal("81501be isn't a plan's base at ceb0605")
+	}
+	cached, failed := store.Uncommitted(map[string]bool{old: true})
+	if len(cached)+len(failed) != 0 {
+		t.Errorf("81501be, asked for only as an earlier HEAD: cached %v, failed %v", cached, failed)
+	}
+}

@@ -126,6 +126,10 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 	if store == nil {
 		store = NewStore(repo, "", nil)
 	}
+	// Asked is this build's, not the store's life's: a server rebuilds with one
+	// store, and what an earlier HEAD asked for isn't what plans need now
+	// (jacquard).
+	store.Asked, store.AskedSHAs = map[string]map[string]bool{}, nil
 	// The repository is named for its directory, resolved first, so "." and
 	// "../.." name it as an absolute path would.
 	abs, err := filepath.Abs(repo.Dir)
