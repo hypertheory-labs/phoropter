@@ -287,6 +287,12 @@ and `files/` and `symbols/` every place plans anchor. Each place lists the plans
 touch it, newest first. The [profile](../profile/) defines every link relation and microdata
 property, so an agent can read the same pages a person does.
 
+An agent should read the HTML itself, with `curl` or anything else that doesn't convert
+it. A fetch tool that turns the page into markdown keeps the words and drops the link
+relations and microdata, and those are most of what a page says: every full commit, an
+anchor's status, which entry answers which. Every page's header says so, because that
+sentence is the one part that survives.
+
 The same question works without a server. `phoropter affected <file>` lists every entry
 anchored in a file, symbol anchors included, which a search of `plans/` for its name
 misses. `phoropter affected --since <ref>` lists the entries a change touches,

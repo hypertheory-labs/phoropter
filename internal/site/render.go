@@ -697,6 +697,8 @@ func hunkHTML(h Hunk) string {
 	return fmt.Sprintf(`<meta itemprop="codeStart" content="%d"><pre itemprop="code" data-start="%d"><code style="counter-reset: line %d">%s</code></pre>`, h.Start, h.Start, h.Start-1, strings.Join(lines, "\n"))
 }
 
+// Every page's header says, in words, that a markdown copy has lost the rels
+// and microdata (ikat): a converting fetch tool keeps only the text.
 func layout(s *Site, here, title, main, header string) Page {
 	// The home page's title already is the provenance, so it isn't said twice.
 	provenance := fmt.Sprintf("%s at %s", s.RepoName, s.Generated.Short)
@@ -725,13 +727,14 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 <span class="links"><a class="home-link" href="%s">home</a>
 <a rel="help" href="%s">guide</a>
 <a class="profile-link" href="%s">profile</a></span>
+<p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="%s">profile</a> says what they mean.</p>
 </header>
 <main>
 %s
 </main>
 </body>
 </html>
-`, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "profile/"), main)}
+`, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "profile/"), Rel(here, "profile/"), main)}
 }
 
 // whenHTML is the filename's date, and the commit that added the plan, which
