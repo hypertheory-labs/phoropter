@@ -95,7 +95,7 @@ func compare(t *testing.T, golden, got map[string]string, skip func(line string)
 		}
 	}
 	for rel := range got {
-		if _, ok := golden[rel]; !ok {
+		if _, ok := golden[rel]; !ok && !pagesAdded[rel] {
 			t.Errorf("page %s: in Go's site, not in the golden one", rel)
 		}
 	}
@@ -183,6 +183,12 @@ func statusAdded(golden, got []string) ([]string, []string) {
 		h = append(h, l)
 	}
 	return g, h
+}
+
+// pagesAdded is the pages added on purpose since the golden sites were built,
+// each with the plan that added it.
+var pagesAdded = map[string]bool{
+	"guesses/index.html": true, // moire
 }
 
 // restatedAnswers leaves out what lisle added on purpose: an answer to a

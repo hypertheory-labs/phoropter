@@ -186,6 +186,13 @@ anchored at the original, and answer it in your as-built. The anchor is what con
 them: the original's page shows your answer, and once it isn't `not tested`, the guess
 is no longer open.
 
+The original guess and everything anchored at it make one stream, listed at `guesses/`:
+what was guessed, each restatement, and each answer, in the order the plans were added.
+The latest answer is where it stands. So to correct an answer that turned out wrong,
+don't argue with the old as-built: restate the guess again and answer it again. When you
+find that two earlier guesses were really the same question, anchor your guess at both.
+It joins their streams, and its answer reaches both.
+
 ## Drafts (optional)
 
 Most plans are never drafts: they go straight to `plans/`. A draft is for when the

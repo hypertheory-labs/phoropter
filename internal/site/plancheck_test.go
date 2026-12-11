@@ -153,3 +153,68 @@ func TestARestatedGuessAnswersTheOriginal(t *testing.T) {
 		t.Errorf("gamma's page: %s", got)
 	}
 }
+
+// moire: a guess anchored at two earlier guesses joins both streams, and
+// isn't a stream of its own; the home page lists each open stream once.
+func TestStreamsJoinAndListOnce(t *testing.T) {
+	root := t.TempDir()
+	when := ""
+	git := func(args ...string) {
+		cmd := exec.Command("git", append([]string{"-C", root, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_COMMITTER_DATE="+when, "GIT_AUTHOR_DATE="+when)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	write := func(f, text string) {
+		os.MkdirAll(filepath.Dir(filepath.Join(root, f)), 0o755)
+		os.WriteFile(filepath.Join(root, f), []byte(text), 0o644)
+	}
+	commit := func(at string) {
+		when = at
+		git("add", ".")
+		git("commit", "-q", "-m", at)
+	}
+	plan := func(title, body string) string { return "---\nbase: none\n---\n\n# " + title + "\n\n" + body }
+	git("init", "-q")
+	write("plans/2026-01-01-alpha.md", plan("Alpha", "## Guess: A\n\n**Disproved if:** x.\n"))
+	commit("2026-01-01T00:00:00Z")
+	write("plans/2026-01-02-beta.md", plan("Beta", "## Guess: B\n\n**Disproved if:** x.\n\n## Guess: C\n\n**Disproved if:** x.\n"))
+	commit("2026-01-02T00:00:00Z")
+	write("plans/2026-01-03-gamma.md", plan("Gamma", "## Guess: A and B are one\n- where: `plans/2026-01-01-alpha.md › A`\n- where: `plans/2026-01-02-beta.md › B`\n\n**Disproved if:** x.\n\n## Guess: C again\n- where: `plans/2026-01-02-beta.md › C`\n\n**Disproved if:** x.\n"))
+	write("plans/2026-01-03-gamma.as-built.md", "---\nhead: none\n---\n\n# As built\n\n## Answered: A and B are one\n**Answer (t):** held.\n\n## Answered: C again\n**Answer (t):** not tested.\n")
+	commit("2026-01-03T00:00:00Z")
+
+	repo := &Repo{Dir: root}
+	s, err := BuildSite(repo, "HEAD", NewStore(repo, t.TempDir(), nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, st := range Streams(s) {
+		line := st.First.Entry.Title + " (" + st.Verdict + "):"
+		for _, ev := range st.Events {
+			line += " " + ev.Kind + " " + ev.Ref.Plan.Name
+			for _, j := range ev.Joins {
+				line += " +" + j.Entry.Title
+			}
+		}
+		got = append(got, line)
+	}
+	want := []string{
+		"B (held): guessed beta restated gamma +A answered gamma",
+		"C (not tested): guessed beta restated gamma answered gamma",
+		"A (held): guessed alpha restated gamma +B answered gamma",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("streams:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	homePage := home(s).HTML
+	if n := strings.Count(homePage, `itemprop="openGuess"`); n != 1 || !strings.Contains(homePage, `#c"`) {
+		t.Errorf("home lists %d open guesses, want C's stream once", n)
+	}
+	page := guessesPage(s).HTML
+	if strings.Count(page, `itemprop="guessStream"`) != 3 || !strings.Contains(page, "; it also restates ") {
+		t.Errorf("guesses page:\n%s", page)
+	}
+}

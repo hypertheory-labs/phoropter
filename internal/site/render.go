@@ -28,7 +28,7 @@ type Guide struct {
 }
 
 func RenderSite(s *Site, guide Guide) []Page {
-	pages := []Page{home(s), profile(s), guidePage(s, guide), plansPage(s),
+	pages := []Page{home(s), profile(s), guidePage(s, guide), plansPage(s), guessesPage(s),
 		placesPage(s, "files/", "file", "Files", "Every file a plan points at, each with a page listing the entries anchored there.", "No plan points at a file."),
 		placesPage(s, "symbols/", "symbol", "Symbols", "Every symbol a plan points at, each with a page listing the entries anchored there.", "No plan points at a symbol.")}
 	for _, p := range s.Plans {
@@ -118,13 +118,13 @@ func home(s *Site) Page {
 	for _, p := range recentPlans(s) {
 		recent = append(recent, planItem(here, p))
 	}
+	// Each open stream once, by its first guess, whose page shows the rest
+	// (moire).
 	var open []string
-	for i := len(s.Plans) - 1; i >= 0; i-- {
-		p := s.Plans[i]
-		for _, e := range p.Doc.Entries {
-			if openGuess(e) {
-				open = append(open, fmt.Sprintf(`<li itemprop="openGuess" itemscope><a itemprop="url" href="%s#%s"><span itemprop="title">%s</span></a> <span class="meta">in <span itemprop="plan">%s</span></span></li>`, Rel(here, p.Href), e.Slug, inline(e.Title), esc(p.Name)))
-			}
+	for _, st := range Streams(s) {
+		f := st.First
+		if openGuess(f.Entry) {
+			open = append(open, fmt.Sprintf(`<li itemprop="openGuess" itemscope><a itemprop="url" href="%s#%s"><span itemprop="title">%s</span></a> <span class="meta">in <span itemprop="plan">%s</span></span></li>`, Rel(here, f.Doc.Href), f.Entry.Slug, inline(f.Entry.Title), esc(f.Plan.Name)))
 		}
 	}
 	openList := `<p>None: every guess here has been answered with a verdict.</p>`
@@ -152,8 +152,9 @@ func home(s *Site) Page {
 </section>
 <section>
 <h2>Open guesses</h2>
-<p>Unanswered, or answered “not tested”: what later work might test. Newest plan first.</p>
+<p>Unanswered, or answered “not tested”: what later work might test. Newest plan first, each once, by the guess that started it.</p>
 %s
+<p>Every guess, answered or not, with what followed it: <a rel="index" href="%s">guesses</a>.</p>
 </section>
 <section>
 <h2>Ways in</h2>
@@ -163,7 +164,7 @@ func home(s *Site) Page {
 <li>From a topic: a lens, a reader’s own list of entries in <code>drafts/lenses/</code>, which an agent makes by meaning when asked. While <code>phoropter</code> is serving, they’re at <code>lenses/</code>.</li>
 </ul>
 </section>
-</div>`, esc(title), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "files/"), files, Rel(here, "symbols/"), symbols), "")
+</div>`, esc(title), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"), Rel(here, "files/"), files, Rel(here, "symbols/"), symbols), "")
 }
 
 // listPage is one of the full lists the home page links with rel="index":
@@ -189,6 +190,49 @@ func plansPage(s *Site) Page {
 		items = append(items, planItem(here, p))
 	}
 	return listPage(s, here, "Plans", "Every plan here, oldest first, in the order they were added.", items, "No plans here yet.")
+}
+
+// guessesPage is every guess as a stream (moire): what was guessed, each
+// later guess that restated it, and each answer, oldest first within a
+// stream, newest first guess first. No ages: it's history, not a backlog.
+func guessesPage(s *Site) Page {
+	here := "guesses/"
+	var items []string
+	for _, st := range Streams(s) {
+		f := st.First
+		where := `<span class="note">no answer yet</span>`
+		if st.Verdict != "" {
+			where = fmt.Sprintf(`<strong class="verdict verdict-%s" itemprop="verdict">%s</strong>`, strings.Replace(st.Verdict, " ", "-", 1), st.Verdict)
+		}
+		var events []string
+		for _, ev := range st.Events {
+			r := ev.Ref
+			url := fmt.Sprintf(`%s#%s`, Rel(here, r.Doc.Href), r.Entry.Slug)
+			date := ""
+			if r.Plan.Date != "" && ev.Kind != "answered" {
+				date = fmt.Sprintf(` <time itemprop="date" datetime="%s">%s</time>`, r.Plan.Date, r.Plan.Date)
+			}
+			var line string
+			switch ev.Kind {
+			case "guessed":
+				line = fmt.Sprintf(`<span itemprop="kind">guessed</span> in <a itemprop="url" href="%s"><span itemprop="plan">%s</span></a>%s`, url, esc(r.Plan.Name), date)
+			case "restated":
+				line = fmt.Sprintf(`<span itemprop="kind">restated</span> in <a itemprop="url" href="%s"><span itemprop="plan">%s</span></a>%s`, url, esc(r.Plan.Name), date)
+				if r.Entry.Title != f.Entry.Title {
+					line += fmt.Sprintf(`, as “%s”`, inline(r.Entry.Title))
+				}
+				for _, j := range ev.Joins {
+					line += fmt.Sprintf(`; it also restates <a href="%s#%s">%s</a> <span class="meta">in %s</span>`, Rel(here, j.Doc.Href), j.Entry.Slug, inline(j.Entry.Title), esc(j.Plan.Name))
+				}
+			case "answered":
+				line = fmt.Sprintf(`<span itemprop="kind">answered</span> in <a itemprop="url" href="%s"><span itemprop="plan">%s</span>’s as-built</a>: %s`, url, esc(r.Plan.Name), verdictHTML(r.Entry))
+			}
+			events = append(events, `<li itemprop="event" itemscope>`+line+`</li>`)
+		}
+		items = append(items, fmt.Sprintf(`<li itemprop="guessStream" itemscope><p><a itemprop="url" href="%s#%s"><span itemprop="title">%s</span></a> <span class="meta">in <span itemprop="plan">%s</span></span>: %s</p>
+<ol class="events">%s</ol></li>`, Rel(here, f.Doc.Href), f.Entry.Slug, inline(f.Entry.Title), esc(f.Plan.Name), where, strings.Join(events, "\n")))
+	}
+	return listPage(s, here, "Guesses", "Every guess, answered or not. Each is a stream: the guess, each later guess that restated it (anchored at it), and each answer, in the order the plans were added. The last answer is where it stands. Newest first guess first.", items, "No plan here has a guess yet.")
 }
 
 func placesPage(s *Site, here, kind, title, intro, none string) Page {
