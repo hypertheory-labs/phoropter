@@ -19,5 +19,5 @@ annotating tool for a draft from anywhere, and on the page-writes question.
 
 Related, Jeff's digression: "Claude" as every source is odd. A plan roughly marks a
 session, but when two agents meet in one plan (the dev's, Lee's), a source like "(Dev's
-Claude)" works as a convention today; a generated per-session identity would make it
+Claude)" works as a convention today; a DID per agent session (a decentralized identifier, as atproto uses) would make it
 checkable (Chad Fowler's IRC for agents does something like it).
