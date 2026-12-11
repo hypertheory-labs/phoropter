@@ -1,10 +1,10 @@
 ---
-at: 49786b2
+at: ff72c2c
 ---
 
 # Writing
 
-**View (Claude, not yet read by Jeff):** nothing writes plans or git, and every other write is named: which file, who writes it, and the guard that makes it safe. The site was never a place to write because truth stays in git and markdown, and every write since has kept to that by naming itself: the TUI writes only a draft's notes, and only when the draft on disk is the draft it read; `+` appends a line to a lens and never edits one; `index` and `init` write into the repository only because someone ran them to.
+**View (Jeff and Claude):** nothing writes plans or git, and every other write is named: which file, who writes it, and the guard that makes it safe. The site was never a place to write because truth stays in git and markdown, and every write since has kept to that by naming itself: the TUI writes only a draft's notes, and only when the draft on disk is the draft it read; `+` appends a line to a lens and never edits one; `index` and `init` write into the repository only because someone ran them to.
 
 Taken from the lens "How phoropter thinks about writing", gathered when Jeff asked "bring me up to speed on our write story" before deciding whether the page may write. The first entry has no anchor, so `affected` can't find it: it was found with `git log -S` on the home page's "Nothing here is written to".
 
