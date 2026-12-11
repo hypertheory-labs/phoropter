@@ -32,6 +32,10 @@ shows both versions side by side.
 Name it `plans/YYYY-MM-DD-<name>.md`. The date is the day you say "we're implementing
 this," and it's written only in the filename, so it can't disagree with a second copy.
 The name is any unique word that means nothing, so it can't turn into a category.
+Look in `plans/` before choosing; `phoropter check` says when a name is taken. If two
+plans do end up sharing a name, the first keeps `plans/<name>/` on the site, and the
+later one's page is `plans/<date>-<name>/`. Each page links to the other. Neither file
+is renamed, since plans aren't edited once committed.
 
 The frontmatter has `base:`, the commit you're deciding against. Then a `# Title`, and a
 short opening paragraph saying what the work is and why now, before any entries:

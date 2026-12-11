@@ -570,6 +570,15 @@ func revisitsHTML(here string, p *Plan) string {
 		}
 		out = append(out, fmt.Sprintf(`<dt>Revisited by</dt><dd>%s</dd>`, strings.Join(links, "<br>")))
 	}
+	// A name two plans share (kersey): plain links, since it's an accident,
+	// not a relation the profile defines.
+	if len(p.SharesName) > 0 {
+		var links []string
+		for _, q := range p.SharesName {
+			links = append(links, fmt.Sprintf(`<a href="%s">%s</a> <span class="meta">%s</span>`, Rel(here, q.Href), inline(q.Doc.Doc.Title), esc(q.File)))
+		}
+		out = append(out, fmt.Sprintf(`<dt>Shares its name with</dt><dd>%s</dd>`, strings.Join(links, "<br>")))
+	}
 	return strings.Join(out, "\n")
 }
 

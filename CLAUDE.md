@@ -8,7 +8,8 @@ pace with the work, not coverage.
 - **Premises:** `premises.md` is the ground this project lives in (Jeff's word, both
   senses). Read it at the start of a session; changing one is a conversation first.
 - **Plans:** `plans/YYYY-MM-DD-<name>.md`, committed before the work and never edited
-  after. Phoropter owns the format, and `guide.md` states it; every site serves it at
+  after. The name must be new: `ls plans | grep -- -<name>.md` first (habutai was used
+  twice; kersey). Phoropter owns the format, and `guide.md` states it; every site serves it at
   `guide/`. Read it before writing a plan or changing how phoropter reads them. A
   format change is a phoropter plan, and the guide changes in the same work. Aide's
   format plans (lanyard, grommet, bodkin, awl) are history, not the rules.

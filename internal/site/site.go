@@ -62,6 +62,7 @@ type Plan struct {
 	AsBuilt     *Doc
 	Revisits    *Plan // bodkin's revisits:, when it names a plan on this site
 	RevisitedBy []*Plan
+	SharesName  []*Plan // other plans with this name (kersey); the first has plans/<name>/
 }
 
 type PlaceRef struct {
@@ -161,10 +162,9 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 		// The filename, not the cart: a cart is optional (lanyard), and plans
 		// without one would share a page.
 		name := datePrefixRE.ReplaceAllString(strings.TrimSuffix(path.Base(file), ".md"), "")
-		href := "plans/" + Slugify(name) + "/"
 		base, _ := doc.FM("base")
 		_, hasBase := doc.FM("base")
-		p := &Plan{Doc: Doc{File: file, Href: href, Doc: doc}, Name: name}
+		p := &Plan{Doc: Doc{File: file, Doc: doc}, Name: name}
 		p.Before, p.BeforeText = commitOf(repo, base, hasBase, "base")
 		if m := dateRE.FindStringSubmatch(path.Base(file)); m != nil {
 			p.Date = m[1]
@@ -177,7 +177,7 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 			abText, _ := repo.Show(sha, abFile)
 			abDoc := ParsePlan(abText)
 			head, hasHead := abDoc.FM("head")
-			ab := &Doc{File: abFile, Href: href + "as-built/", Doc: abDoc}
+			ab := &Doc{File: abFile, Doc: abDoc}
 			ab.Before, ab.BeforeText = commitOf(repo, head, hasHead, "as-built head")
 			p.AsBuilt = ab
 		}
@@ -193,6 +193,31 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 		}
 		return localeLess(plans[i].File, plans[j].File)
 	})
+
+	// Hrefs once plans are in order (kersey): a name's first plan keeps
+	// plans/<name>/, so adding a later plan with the name never moves it, and
+	// a later one gets its file's stem, which is unique.
+	byName := map[string][]*Plan{}
+	for _, p := range plans {
+		slug := Slugify(p.Name)
+		p.Href = "plans/" + slug + "/"
+		if len(byName[slug]) > 0 {
+			p.Href = "plans/" + Slugify(strings.TrimSuffix(path.Base(p.File), ".md")) + "/"
+		}
+		byName[slug] = append(byName[slug], p)
+		if p.AsBuilt != nil {
+			p.AsBuilt.Href = p.Href + "as-built/"
+		}
+	}
+	for _, same := range byName {
+		for _, p := range same {
+			for _, q := range same {
+				if q != p {
+					p.SharesName = append(p.SharesName, q)
+				}
+			}
+		}
+	}
 
 	for _, p := range plans {
 		rv, _ := p.Doc.Doc.FM("revisits")

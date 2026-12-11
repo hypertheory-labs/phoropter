@@ -29,6 +29,7 @@ type Checked struct {
 	Kind    string // draft, as-built, or plan
 	At      Commit
 	AtWhy   string // why that commit: HEAD, its head:, its base:
+	Name    string // for a plan whose name another plan has: what that means (kersey)
 	Anchors []CheckedAnchor
 }
 
@@ -85,6 +86,9 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 		}
 	}
 	p := &Plan{Doc: Doc{File: rel, Doc: doc}, Name: strings.TrimSuffix(filepath.Base(rel), ".md")}
+	if kind == "plan" {
+		out.Name = nameTaken(s, rel)
+	}
 	for _, e := range doc.Entries {
 		p.Doc.Entries = append(p.Doc.Entries, &ResolvedEntry{Entry: e})
 	}
@@ -114,6 +118,34 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 		}
 	}
 	return out, nil
+}
+
+// nameTaken says, for a plan file, which other plans already have its name
+// and what that does to its page; "" when the name is its own. A committed
+// plan keeps working with a shared name, so this never fails a check.
+func nameTaken(s *Site, rel string) string {
+	name := datePrefixRE.ReplaceAllString(strings.TrimSuffix(filepath.Base(rel), ".md"), "")
+	var others []string
+	var mine *Plan
+	for _, q := range s.Plans {
+		switch {
+		case q.File == rel:
+			mine = q
+		case q.Name == name:
+			others = append(others, q.File)
+		}
+	}
+	if len(others) == 0 {
+		return ""
+	}
+	taken := fmt.Sprintf("The name %s is also %s's.", name, strings.Join(others, "'s and "))
+	if mine != nil && mine.Href == "plans/"+Slugify(name)+"/" {
+		return taken + " Its page is " + mine.Href + ", since it came first."
+	}
+	if mine != nil {
+		return taken + " Its page is " + mine.Href + ", since the first plan with a name keeps plans/" + Slugify(name) + "/."
+	}
+	return taken + " Names are unique: choose another before committing. Committed as it is, its page would be plans/" + Slugify(strings.TrimSuffix(filepath.Base(rel), ".md")) + "/."
 }
 
 // AlreadyHere is the landed entries at an anchor's place, in the order a
@@ -158,6 +190,9 @@ func (c *Checked) Report() string {
 		article = "an"
 	}
 	fmt.Fprintf(&b, "%s, %s %s, its anchors at %s (%s)\n", c.File, article, c.Kind, c.At.Short, c.AtWhy)
+	if c.Name != "" {
+		b.WriteString(c.Name + "\n")
+	}
 	if len(c.Anchors) == 0 {
 		b.WriteString("\nIt has no anchors.\n")
 		return b.String()
