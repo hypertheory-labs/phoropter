@@ -14,7 +14,7 @@ import (
 
 // Failing is the statuses that say the plan names something that isn't
 // there. no-index isn't one: it's this machine, not the plan.
-var Failing = map[string]bool{"not-found": true, "no-file": true, "no-path": true, "no-symbol": true, "no-entry": true}
+var Failing = map[string]bool{"not-found": true, "no-file": true, "no-path": true, "no-symbol": true, "no-entry": true, "no-plan": true}
 
 type CheckedAnchor struct {
 	Entry   *ResolvedEntry
@@ -53,6 +53,10 @@ func DocKind(rel string) string {
 		return "as-built"
 	case strings.HasPrefix(rel, "plans/") && strings.HasSuffix(rel, ".md") && !strings.HasSuffix(rel, ".notes.md"):
 		return "plan"
+	case snapshotFileRE.MatchString(rel):
+		return "snapshot"
+	case strings.HasPrefix(rel, LensDir+"/") && strings.HasSuffix(rel, ".md") && !strings.Contains(strings.TrimPrefix(rel, LensDir+"/"), "/"):
+		return "lens"
 	}
 	return ""
 }
@@ -64,13 +68,16 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 	rel = filepath.ToSlash(rel)
 	kind := DocKind(rel)
 	if kind == "" {
-		return nil, fmt.Errorf("%s isn't a plan, an as-built or a draft: check reads plans/*.md and drafts/*.draft.md", rel)
+		return nil, fmt.Errorf("%s isn't a plan, an as-built, a draft, a snapshot or a lens: check reads plans/*.md, drafts/*.draft.md, snapshots/*.md and drafts/lenses/*.md", rel)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, rel))
 	if err != nil {
 		return nil, err
 	}
 	cx := s.Context
+	if kind == "snapshot" || kind == "lens" {
+		return checkItems(s, rel, kind, string(b)), nil
+	}
 	doc := ParsePlan(string(b))
 	out := &Checked{File: rel, Kind: kind, At: cx.Generated, AtWhy: "HEAD"}
 	field := map[string]string{"plan": "base", "as-built": "head"}[kind]
@@ -118,6 +125,61 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 		}
 	}
 	return out, nil
+}
+
+// checkItems checks a snapshot's or a lens's references at HEAD (tabby), each
+// as an anchor would resolve. A lens names only plans and entries, so code in
+// one is no-plan.
+func checkItems(s *Site, rel, kind, text string) *Checked {
+	cx := s.Context
+	out := &Checked{File: rel, Kind: kind, At: cx.Generated, AtWhy: "HEAD"}
+	var refs []string
+	var anchors []Anchor
+	if kind == "snapshot" {
+		for _, it := range ParseSnapshot(text).Items {
+			refs = append(refs, it.Ref)
+			anchors = append(anchors, Anchor{Quote: it.Quote, HasQuote: it.HasQuote})
+		}
+	} else {
+		for _, it := range ParseLens(text).Items {
+			refs = append(refs, it.Ref)
+			anchors = append(anchors, Anchor{})
+		}
+	}
+	// A reference whose code span is followed at once by more text was cut
+	// short by a backtick in it, the commonest way one fails.
+	var broken []bool
+	for _, line := range strings.Split(text, "\n") {
+		t := strings.TrimSpace(line)
+		if line == "" || line[0] == ' ' || line[0] == '\t' || !(strings.HasPrefix(t, "- ") || strings.HasPrefix(t, "* ")) {
+			continue
+		}
+		_, rest, ok := codeSpan(strings.TrimSpace(t[2:]))
+		broken = append(broken, ok && rest != "" && rest[0] != ' ')
+	}
+	for len(broken) < len(refs) {
+		broken = append(broken, false)
+	}
+	p := itemDoc(cx, rel, refs, anchors)
+	for _, e := range p.Doc.Entries {
+		ra := e.Resolved[0]
+		ca := CheckedAnchor{Entry: e, Anchor: ra}
+		switch {
+		case broken[len(out.Anchors)]:
+			ca.Status, ca.Note = "no-entry", "the reference stops at a backtick in the title: wrap one whose title has backticks in a double-backtick span, `` like this ``"
+		case kind == "lens" && ra.Entry == nil && ra.Plan == nil && ra.Target.Kind != TPlan:
+			ca.Status, ca.Note = "no-plan", "a lens names plans and their entries, and this isn't a plan on this site"
+		case len(ra.Views) > 0:
+			v := ra.Views[len(ra.Views)-1]
+			ca.Status, ca.Note = v.Status, v.Note
+		case ra.Plan != nil:
+			ca.Status, ca.Note = "found", "the plan is here"
+		default:
+			ca.Status, ca.Note = "not-read", ra.Note
+		}
+		out.Anchors = append(out.Anchors, ca)
+	}
+	return out
 }
 
 // nameTaken says, for a plan file, which other plans already have its name
@@ -186,6 +248,11 @@ func AlreadyHere(ra *ResolvedAnchor) []PlaceRef {
 func (c *Checked) Report() string {
 	var b strings.Builder
 	article := "a"
+	if c.Kind == "snapshot" || c.Kind == "lens" {
+		fmt.Fprintf(&b, "%s, a %s, its references at %s (%s)\n", c.File, c.Kind, c.At.Short, c.AtWhy)
+		c.items(&b)
+		return b.String()
+	}
 	if c.Kind == "as-built" {
 		article = "an"
 	}
@@ -221,6 +288,29 @@ func (c *Checked) Report() string {
 		fmt.Fprintf(&b, "\nEvery anchor resolved (%d).\n", len(c.Anchors))
 	}
 	return b.String()
+}
+
+func (c *Checked) items(b *strings.Builder) {
+	if len(c.Anchors) == 0 {
+		b.WriteString("\nIt has no references.\n")
+		return
+	}
+	width := 0
+	for _, a := range c.Anchors {
+		width = max(width, len(a.Status))
+	}
+	b.WriteString("\n")
+	for _, a := range c.Anchors {
+		fmt.Fprintf(b, "%3s. %-*s  %s\n", a.Entry.Title, width, a.Status, wrapSpan(a.Anchor.Anchor.Where))
+		if a.Note != "" {
+			fmt.Fprintf(b, "     %-*s  %s\n", width, "", a.Note)
+		}
+	}
+	if n := c.Failed(); n > 0 {
+		fmt.Fprintf(b, "\n%d of %d references name something that isn't there.\n", n, len(c.Anchors))
+	} else {
+		fmt.Fprintf(b, "\nEvery reference resolved (%d).\n", len(c.Anchors))
+	}
 }
 
 // PageOf is the page a file has on the site: the draft's, a plan's, an

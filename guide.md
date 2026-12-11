@@ -275,6 +275,57 @@ work. That's a way of working, not a rule. Phoropter's dev server shows a plan's
 on its page, after the entries they quote, and counts them in the lists of plans. A built
 site never shows them.
 
+## Snapshots
+
+A plan says what was decided, and nobody reads plans as a list. A snapshot is the
+pair's current view on one topic, as of one commit, with the entries and code it rests
+on: "here's how we actually think about writing around here, and here's why." It lives
+in `snapshots/<topic>.md`, committed, one per topic. It's a view, not testimony, so it
+isn't in `plans/`.
+
+```markdown
+---
+at: 49786b2
+---
+
+# Writing
+
+**View (Jeff and Claude):** nothing writes plans or git, and every other write is
+named: which file, who writes it, and the guard that makes it safe.
+
+- `plans/2026-10-30-gimlet.md › Read-only`
+    The origin. Its reason is narrower than its title.
+- `tui/notes/notes.go`
+    quote: `if hex.EncodeToString(sum[:]) != pageSHA256 {`
+    The guard itself, in code.
+```
+
+`at:` is the commit the view was taken at. The first paragraph is the view, with its
+source the way a reason has one; a view only the agent holds says so, like `(Claude,
+from the code, not yet read by Jeff)`. Then the evidence, one reference per line, each
+with a note under it if you like: an entry, a whole plan, or code (a file, a heading
+path, a symbol, or a file with a `quote:` line under it). Code in a snapshot is code
+the view rests on that no plan explains yet. In a repository with no plans, all of it is.
+
+The view is what makes a snapshot worth keeping: a list of entries can only grow, but a
+claim can be contradicted. So a snapshot is retaken, not maintained. Read its view
+against what's landed since, and rewrite the file: say we moved on, and what we think
+now, or that we strayed. Only the latest is the view; git keeps the earlier ones, and
+the snapshot's page lists them. Changing your mind is always a retake, even to "we don't
+do this anymore." Deleting a snapshot says only that the topic isn't one you keep a view
+on.
+
+The snapshot's page states facts and no verdict: the entries in plans added since `at:`
+that anchor at its evidence, and for each piece of code, the entries anchored there now.
+When a plan explains code a snapshot cites, retaking it can cite the entry instead,
+since the entry carries the reason.
+
+**Start a change from a snapshot.** "Move this app from ngrx/store to ngrx/signals"
+starts with a snapshot of state management as it is, and the draft's opening says what
+it changes relative to that view. In a repository that was just `init`ed, that snapshot
+is read from the code, and its source says so. Run `phoropter check snapshots/<topic>.md`
+before committing one; it checks a lens in `drafts/lenses/` the same way.
+
 ## Older plans
 
 Plans are read as written. Plans from before a rule here existed may use earlier forms,

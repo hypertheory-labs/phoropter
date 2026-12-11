@@ -40,6 +40,10 @@ func RenderSite(s *Site, guide Guide) []Page {
 	for _, pl := range s.Places {
 		pages = append(pages, placePage(s, pl))
 	}
+	pages = append(pages, SnapshotsPage(s))
+	for _, sn := range s.Snapshots {
+		pages = append(pages, SnapshotPage(s, sn))
+	}
 	return pages
 }
 
@@ -162,9 +166,17 @@ func home(s *Site) Page {
 <li>From a place: <code>phoropter affected &lt;file&gt;</code> lists every entry anchored in a file, symbols included. Each of the <a rel="index" href="%s">%d files</a> and <a rel="index" href="%s">%d symbols</a> plans point at has a page listing them.</li>
 <li>From a change: <code>phoropter affected --since &lt;ref&gt;</code> lists the entries a change touches.</li>
 <li>From a topic: a lens, a reader’s own list of entries in <code>drafts/lenses/</code>, which an agent makes by meaning when asked. While <code>phoropter</code> is serving, they’re at <code>lenses/</code>.</li>
+<li>From a view: a snapshot, the pair’s current view on one topic, with the entries and code it rests on and what’s landed since it was taken. <a rel="index" href="%s">%s</a>.</li>
 </ul>
 </section>
-</div>`, esc(title), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"), Rel(here, "files/"), files, Rel(here, "symbols/"), symbols), "")
+</div>`, esc(title), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"), Rel(here, "files/"), files, Rel(here, "symbols/"), symbols, Rel(here, "snapshots/"), snapshotCount(len(s.Snapshots))), "")
+}
+
+func snapshotCount(n int) string {
+	if n == 1 {
+		return "1 snapshot"
+	}
+	return fmt.Sprintf("%d snapshots", n)
 }
 
 // listPage is one of the full lists the home page links with rel="index":

@@ -78,9 +78,12 @@ conversation, not an edit.
   server's pages, an editor extension: each reads the published pages and can be
   rewritten from scratch, starting from its plans and the gaps it found, not its code.
 - **Change your mind in a new plan.** What was believed then stays readable.
-- **Specimens are ephemeral.** Drafts, lenses, polads and carts gather and propose, then
-  get thrown away once something durable holds what mattered. Drift in them is age, not
-  a defect.
+- **Specimens are ephemeral; snapshots are current.** Drafts, lenses, polads and carts
+  gather and propose, then get thrown away once something durable holds what mattered;
+  drift in them is age, not a defect. A snapshot is the pair's view on one topic as of one
+  commit, with what supports it, kept on purpose; only the latest is the view, and git
+  has the rest. Drift from it is the question worth asking: have we moved on, or strayed?
+  Changing our mind retakes it; deleting it says the topic no longer matters (tabby).
 - **What a plan says is fixed; what it's about stays open.** A plan is testimony and
   never changes, but which topics it bears on is decided each time a lens finds it
   useful. No tags, no "this file is about X": write that down and it's about X forever,

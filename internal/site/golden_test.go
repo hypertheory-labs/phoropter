@@ -188,7 +188,8 @@ func statusAdded(golden, got []string) ([]string, []string) {
 // pagesAdded is the pages added on purpose since the golden sites were built,
 // each with the plan that added it.
 var pagesAdded = map[string]bool{
-	"guesses/index.html": true, // moire
+	"guesses/index.html":   true, // moire
+	"snapshots/index.html": true, // tabby
 }
 
 // restatedAnswers leaves out what lisle added on purpose: an answer to a

@@ -126,7 +126,7 @@ func main() {
 	}
 	if command == "check" {
 		if len(positionals) == 0 {
-			fail("check needs a file: a plan, an as-built, or " + site.DraftFile)
+			fail("check needs a file: a plan, an as-built, " + site.DraftFile + ", a snapshot, or a lens")
 		}
 		target, positionals = positionals[0], positionals[1:]
 		if _, err := os.Stat(target); err != nil {

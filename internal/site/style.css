@@ -137,3 +137,6 @@ h2 { font-size: 1.15rem; line-height: 1.3; }
 .annotation blockquote { margin: 0.3rem 0; padding-left: 0.6rem; border-left: 2px solid var(--rule); color: var(--muted); white-space: pre-wrap; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; }
 .events { margin: 0.25rem 0 0.75rem; padding-left: 1.25rem; font-size: 0.875rem; color: var(--muted); }
 .events li { margin: 0.1rem 0; }
+.snapshot-view { border-left: 3px solid var(--guess); padding: 0.25rem 0 0.25rem 1rem; margin: 0 0 1.25rem; }
+.snapshot-view p { margin: 0 0 0.25rem; }
+.evidence > li { margin: 0 0 1.25rem; }

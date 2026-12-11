@@ -88,7 +88,8 @@ type Site struct {
 	Generated Commit
 	Plans     []*Plan
 	Places    []*Place
-	Context   *Context // what resolving one more document needs, for the draft
+	Snapshots []*Snapshot // tabby
+	Context   *Context    // what resolving one more document needs, for the draft
 }
 
 // Context is everything an anchor resolves against. Kept after the build so
@@ -350,7 +351,9 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 		places = append(places, pl)
 	}
 	sort.SliceStable(places, func(i, j int) bool { return localeLess(places[i].Href, places[j].Href) })
-	return &Site{RepoName: repoName, Generated: generated, Plans: plans, Places: places, Context: cx}, nil
+	site := &Site{RepoName: repoName, Generated: generated, Plans: plans, Places: places, Context: cx}
+	site.Snapshots = ReadSnapshots(site)
+	return site, nil
 }
 
 func hasAnswer(refs []EntryRef, e *ResolvedEntry) bool {

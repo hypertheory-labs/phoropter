@@ -142,6 +142,25 @@ func (r *Repo) Added(sha, path string) (string, int64, bool) {
 	return parts[0], t, true
 }
 
+// IsAncestor says whether a is b or an ancestor of it.
+func (r *Repo) IsAncestor(a, b string) bool {
+	_, err := r.git("merge-base", "--is-ancestor", a, b)
+	return err == nil
+}
+
+// Log is the commits that changed path, as seen from sha, newest first, each
+// with its committer date as YYYY-MM-DD.
+func (r *Repo) Log(sha, path string) [][2]string {
+	out, _ := r.git("log", "--format=%H %cs", sha, "--", path)
+	var commits [][2]string
+	for _, line := range strings.Split(out, "\n") {
+		if h, d, ok := strings.Cut(line, " "); ok {
+			commits = append(commits, [2]string{h, d})
+		}
+	}
+	return commits
+}
+
 // Show is a file's text at a commit, and whether it exists there.
 func (r *Repo) Show(sha, path string) (string, bool) {
 	if _, kind, content, ok, used := r.object(sha + ":" + path); used {
