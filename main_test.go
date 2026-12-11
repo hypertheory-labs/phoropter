@@ -466,3 +466,26 @@ func TestCheckSaysEachAnchorsStatus(t *testing.T) {
 		t.Errorf("README: exit %d\n%s", code, out)
 	}
 }
+
+// habutai: indexes that couldn't be built are counted by reason, and point at
+// doctor.
+func TestUnbuiltGroupsByReason(t *testing.T) {
+	if unbuilt(nil) != "" {
+		t.Error("nothing failed, and it said something")
+	}
+	var failed []site.Failure
+	for i := 0; i < 17; i++ {
+		failed = append(failed, site.Failure{Reason: "no indexer for scip-go here"})
+	}
+	failed = append(failed, site.Failure{Reason: "phoropter-index-go found no package x"})
+	want := "18 indexes that plans need couldn't be built here, so their anchors show no-index:\n" +
+		"  17  no indexer for scip-go here\n" +
+		"   1  phoropter-index-go found no package x\n" +
+		"phoropter doctor says what this machine is missing.\n"
+	if got := unbuilt(failed); got != want {
+		t.Errorf("got:\n%s\nwant:\n%s", got, want)
+	}
+	if got := unbuilt(failed[:1]); !strings.HasPrefix(got, "1 index that plans need couldn't be built here, so its anchors") {
+		t.Errorf("one: %s", got)
+	}
+}

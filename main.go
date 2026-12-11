@@ -267,16 +267,22 @@ func main() {
 		if err != nil {
 			fail(err.Error())
 		}
+		cached, failed := uncommitted(s, store)
 		var written []string
-		for _, pair := range uncommitted(s, store) {
+		for _, pair := range cached {
 			if p := store.Commit(pair[0], pair[1]); p != "" {
 				written = append(written, "  "+short(p))
 			}
 		}
-		if len(written) == 0 {
-			fmt.Println("Nothing to write: every index the plans need is already in .phoropter/index/.")
-		} else {
+		switch {
+		case len(written) > 0:
 			fmt.Printf("Wrote %d to commit:\n%s\n", len(written), strings.Join(written, "\n"))
+		case len(failed) == 0:
+			fmt.Println("Nothing to write: every index the plans need is already in .phoropter/index/.")
+		}
+		if len(failed) > 0 {
+			fmt.Print(unbuilt(failed))
+			os.Exit(1)
 		}
 	case command == "build":
 		dir := *out
@@ -567,9 +573,10 @@ func menu(served *site.Served, stop chan<- os.Signal) {
 	}
 }
 
-// uncommitted is the plan commits whose indexes a build needed but found only
-// in the cache.
-func uncommitted(s *site.Site, store *site.Store) [][2]string {
+// uncommitted is what the plans' commits need that isn't committed: the
+// indexes only in this machine's cache, and the ones that couldn't be built
+// (habutai).
+func uncommitted(s *site.Site, store *site.Store) ([][2]string, []site.Failure) {
 	planCommits := map[string]bool{}
 	for _, p := range s.Plans {
 		if p.Before != nil {
@@ -579,33 +586,46 @@ func uncommitted(s *site.Site, store *site.Store) [][2]string {
 			planCommits[p.AsBuilt.Before.SHA] = true
 		}
 	}
-	var out [][2]string
-	for _, sha := range store.AskedSHAs {
-		if !planCommits[sha] {
-			continue
-		}
-		var keys []string
-		for k := range store.Asked[sha] {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-		for _, k := range keys {
-			if !store.IsCommitted(sha, k) {
-				out = append(out, [2]string{sha, k})
-			}
-		}
+	return store.Uncommitted(planCommits)
+}
+
+// unbuilt says which indexes couldn't be built, grouped by why, and where to
+// look next. Empty when none failed.
+func unbuilt(failed []site.Failure) string {
+	if len(failed) == 0 {
+		return ""
 	}
-	return out
+	var b strings.Builder
+	if len(failed) == 1 {
+		b.WriteString("1 index that plans need couldn't be built here, so its anchors show no-index:\n")
+	} else {
+		fmt.Fprintf(&b, "%d indexes that plans need couldn't be built here, so their anchors show no-index:\n", len(failed))
+	}
+	count := map[string]int{}
+	var reasons []string
+	for _, f := range failed {
+		if count[f.Reason] == 0 {
+			reasons = append(reasons, f.Reason)
+		}
+		count[f.Reason]++
+	}
+	width := len(fmt.Sprint(len(failed)))
+	for _, r := range reasons {
+		fmt.Fprintf(&b, "  %*d  %s\n", width, count[r], r)
+	}
+	b.WriteString("phoropter doctor says what this machine is missing.\n")
+	return b.String()
 }
 
 func remind(s *site.Site, store *site.Store) {
-	n := len(uncommitted(s, store))
-	switch {
+	cached, failed := uncommitted(s, store)
+	switch n := len(cached); {
 	case n == 1:
 		fmt.Println("1 index that plans need is only in this machine's cache; phoropter index commits it.")
 	case n > 1:
 		fmt.Printf("%d indexes that plans need are only in this machine's cache; phoropter index commits them.\n", n)
 	}
+	fmt.Print(unbuilt(failed))
 }
 
 // repoRoot is the repository holding a path: its root, found by walking up

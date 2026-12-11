@@ -281,6 +281,41 @@ func (s *Store) read(sha, key string) (map[string]Definition, bool) {
 	return nil, false
 }
 
+// Failure is an index a build needed that couldn't be built here, and why.
+type Failure struct {
+	SHA, Key, Reason string
+}
+
+// Uncommitted is what a build asked for at these commits that isn't in
+// .phoropter/index/: the (sha, package key) pairs in this machine's cache, which
+// `phoropter index` can commit, and the ones that couldn't be built at all
+// (habutai). A pair neither cached nor failed isn't listed.
+func (s *Store) Uncommitted(shas map[string]bool) (cached [][2]string, failed []Failure) {
+	for _, sha := range s.AskedSHAs {
+		if !shas[sha] {
+			continue
+		}
+		var keys []string
+		for k := range s.Asked[sha] {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			if s.IsCommitted(sha, k) {
+				continue
+			}
+			if m, ok := s.memory[sha+" "+k]; ok && m.err != "" {
+				failed = append(failed, Failure{SHA: sha, Key: k, Reason: m.err})
+				continue
+			}
+			if _, ok := s.readAt(s.cachedPath(sha, k), k); ok {
+				cached = append(cached, [2]string{sha, k})
+			}
+		}
+	}
+	return cached, failed
+}
+
 // Commit is `phoropter index`: it commits the index of one (sha, package key)
 // into the repository, from the cache or by indexing. It returns the path
 // written, or "" when it was already there or couldn't be indexed.

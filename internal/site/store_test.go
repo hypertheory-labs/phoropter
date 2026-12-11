@@ -118,3 +118,45 @@ func TestFailingIndexerIsNoIndex(t *testing.T) {
 		t.Errorf("views = %v", got)
 	}
 }
+
+// habutai: an index that couldn't be built is a failure with its reason, not
+// "only in this machine's cache"; one that was built is cached until committed.
+func TestUncommittedSplitsCachedFromFailed(t *testing.T) {
+	repo := &Repo{Dir: t.TempDir()}
+	indexer := func(_ *Repo, _, scheme string, packages []string) (Found, error) {
+		if scheme == "missing" {
+			return Found{}, errors.New("no indexer for missing here\nmore detail")
+		}
+		found := Found{Indexer: "fake", Version: "0", Scheme: scheme, Packages: map[string]map[string]Definition{}}
+		for _, p := range packages {
+			if p != "absent" {
+				found.Packages[p] = map[string]Definition{scheme + " " + p + " x#": {File: "x.go", StartLine: 1, EndLine: 2}}
+			}
+		}
+		return found, nil
+	}
+	store := NewStore(repo, t.TempDir(), indexer)
+	sha := strings.Repeat("a", 40)
+	other := strings.Repeat("b", 40)
+	store.Lookup(sha, map[string]bool{"fake good": true, "fake absent": true, "missing p": true, "missing q": true})
+	store.Lookup(other, map[string]bool{"fake good": true})
+
+	cached, failed := store.Uncommitted(map[string]bool{sha: true})
+	if !reflect.DeepEqual(cached, [][2]string{{sha, "fake good"}}) {
+		t.Errorf("cached = %v", cached)
+	}
+	want := []Failure{
+		{sha, "fake absent", "fake found no package absent"},
+		{sha, "missing p", "no indexer for missing here"},
+		{sha, "missing q", "no indexer for missing here"},
+	}
+	if !reflect.DeepEqual(failed, want) {
+		t.Errorf("failed = %v", failed)
+	}
+	if store.Commit(sha, "fake good") == "" {
+		t.Fatal("the cached index wasn't committed")
+	}
+	if cached, _ := store.Uncommitted(map[string]bool{sha: true}); len(cached) != 0 {
+		t.Errorf("committed, still cached: %v", cached)
+	}
+}
