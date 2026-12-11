@@ -51,6 +51,16 @@ conversation, not an edit.
   says what something means gets taken at face value and closes off other readings. The
   intelligence at the point of contact, a person or an agent, may ask things nobody here
   imagined, if the output hands it commits and plans, not conclusions.
+- **Partners are present where it's used.** Most software exists because a person can't
+  do the work alone, fast enough, so it has to anticipate every use and encode the
+  workflow. Phoropter is read by a person and an agent together, both there at the point
+  of use, so it doesn't have to. It stays small and literal. It keeps what the pair
+  writes even when it means nothing to phoropter (a `## NeedsQa:` is recorded, not
+  refused), and the pair makes the meaning. It's open where meaning is made and closed
+  where trust rests: plans frozen, anchors exact, commits named. Both partners are
+  fallible in their own ways, so the ground under them can't move. A plan name used
+  twice was caught because a dumb, exact mapping from name to page made the mistake
+  visible to both (Jeff and Claude, 2026-12-11).
 - **Altitude needs material at that altitude.** With only code, an honest answer stays
   at the code: every call site, accurate and beside the point, Borges's map the size of
   the empire ("too right isn't helpful", Jeff). Anything higher is invented from the
