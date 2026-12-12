@@ -44,3 +44,21 @@ intent.
 follows a branch switch; a worktree has its own, and phoropter finds a worktree's root
 (it accepts `.git` as a file). One draft per line of work is loden's WIP limit, kept.
 Parked drafts are a fact the home page could list.
+
+## After the trial (2026-12-12, tobralco)
+
+- **Jeff's Guess: "developers", not AI developers and human developers.** Telling them
+  apart matters in some places, but not in this process. #42 could go to another agent in
+  a worktree just as well as to a person: answer its questions and say "have at it". The
+  trial is one case for it. The same draft, notes, stated understanding and as-built
+  worked with a contributor Jeff never steered.
+- **Where notes live when the conversation is on a forge.** The guide's dissolve step
+  deletes `drafts/plan.draft.notes.md` beside the draft. On #21 the notes only ever
+  existed as a comment, so there was nothing to delete, and it worked fine. The
+  contributor raised it: either the guide says notes can live where the conversation
+  is (a comment, at a linked draft), or the notes come down beside the draft. A
+  phoropter plan, when it comes up again.
+- **Subtle or plain.** The contributor saved a memory to "say plainly when an issue is
+  older than our current thinking", after Jeff said the first draft was too subtle.
+  But the subtle version is the one Jeff praised as the bookshop move. Which one Jeff
+  wants is worth settling, because a memory makes it stick.
