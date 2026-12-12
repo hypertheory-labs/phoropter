@@ -27,6 +27,10 @@ pace with the work, not coverage.
   (and the next context) starts from a decision in progress, like a failing test left
   before stepping away (Jeff). An invitation, not a quota: a day with nothing open ends
   without one.
+- **Redecorating:** at the start of a session, look at commits since the last one with a
+  `Plan:` trailer. Unplanned ones that `affected --since` says touch anchored ground are
+  worth one friendly line ("you redecorated: these entries"), and an offer to write the
+  plan afterwards, sourced as reconstructed. Shelf and notes commits don't count.
 - **Notes on landed plans: check `drafts/` at the start of a session.** A note on a
   landed plan (`drafts/<plan's file name>.notes.md`) says the plan matters to something
   now. Raise any you find before other work, and answer in kind: a revisit if its ground
