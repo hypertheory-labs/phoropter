@@ -449,7 +449,7 @@ func SnapshotsPage(s *Site) Page {
 		}
 		items = append(items, fmt.Sprintf(`<li itemprop="snapshot" itemscope><a rel="item" itemprop="url" href="%s"><span itemprop="title">%s</span></a> <span class="meta">at <code itemprop="at">%s</code></span>: %s</li>`, Rel(here, sn.Href), inline(sn.Title), at, view))
 	}
-	return listPage(s, here, "Snapshots", "The pair’s current view on each topic, as of one commit, with the entries and code it rests on: <code>snapshots/&lt;topic&gt;.md</code>. A view, not testimony. Only the latest is the view; retaking one rewrites the file, and git keeps the earlier ones. Changing our mind retakes a snapshot; deleting one says the topic no longer matters.", items, "No snapshots yet. A snapshot is a file in <code>snapshots/</code>; the guide says how to take one.")
+	return listPage(s, here, "Snapshots", "The pair’s current view of each facet, kept as a snapshot as of one commit, with the entries and code it rests on: <code>snapshots/&lt;topic&gt;.md</code>. A view, not testimony. Only the latest is the view; retaking one rewrites the file, and git keeps the earlier ones. Changing our mind retakes the view; deleting one says the facet no longer matters.", items, "No snapshots yet. A snapshot is a file in <code>snapshots/</code>; the guide says how to take one.")
 }
 
 // firstSentence is a view's opening, for a list.
@@ -544,7 +544,7 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 	return layout(s, here, sn.Title, fmt.Sprintf(`
 <nav><a rel="collection" href="%s">%s at %s</a> · <a rel="up" href="../">snapshots</a></nav>
 <article class="snapshot" itemscope>
-<p class="draft-label">A snapshot: the pair’s view on one topic, as of one commit. A view, not testimony.</p>
+<p class="draft-label">A view, kept as a snapshot: what the pair thinks now about one topic, as of one commit. A view, not testimony.</p>
 <h1 itemprop="title">%s</h1>
 <dl class="facts">
 <dt>File</dt><dd><code itemprop="file">%s</code></dd>

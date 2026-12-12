@@ -280,9 +280,9 @@ site never shows them.
 Plans say what was decided, one change at a time, and nobody reads them as a list. Code
 says what's there now, and not why. Neither says *how we think about this*, which lives
 in people's heads until someone leaves or forgets. A snapshot writes it down: the
-pair's current view on one topic, as of one commit, with the entries and code it rests
+pair's current view of one facet, as of one commit, with the entries and code it rests
 on. "Nothing writes plans or git, and every other write is named." "Pages state facts,
-never verdicts." One topic, one claim, signed with whose view it is.
+never verdicts." One facet, one claim, signed with whose view it is.
 
 That's what makes drift mean something. With no view written down, change is just
 change. Against a view, it's a question: have we moved on, or strayed? A view can judge
@@ -290,6 +290,13 @@ the present, good or bad. "Our accessibility is poor right now" is as much a vie
 "we handle personal data correctly here", and moving away from the first is progress
 while moving away from the second is straying. Phoropter can't tell those apart; the
 view's sentence can, so write it so that it does.
+
+**Three words, each for one thing.** A *view* is what we think now about one facet: it's
+what a reader comes for, what drifts, and what gets retaken. A *snapshot* is how a view
+is kept: a file, at a commit, signed. A *facet* is the topic, one side of the code. Code
+has many facets, so one file can sit under several views at once, but each facet has
+one view at a time. The goal is one snapshot per facet, and two that say nearly the same
+thing are usually only noticed once both exist.
 
 **A reference, not a record.** An artist keeps a reference photo beside the canvas and
 glances between them while painting. A snapshot is that photo for the code: you don't
