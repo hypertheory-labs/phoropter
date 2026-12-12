@@ -97,3 +97,10 @@ trial). This comes back to "a shelf home for lenses", now with a reason a trial 
   to keep, not work to do", Claude makes it a seed or magnet itself, without asking.
 - **Where it ends up.** The shelf should eventually leave this repository. Some seeds
   are really issues (gaps), and things pile up there. Audit it first.
+- **The audit is turning compost** (Jeff). The shelf is notes from discussions, each
+  written at its own point on the project's timeline. Like #21, a seed can be out of
+  step with where the project is now. In the cart's terms, seeds are specimens that
+  travelled silently, building up standing nobody re-affirmed. To turn one: ask what
+  moved since it was written. Then either restate it now as a magnet, with a fresh reason
+  and today's references, so later work shows whether it has legs; or name it as a gap
+  (an issue); or let it go. Either way the seed file goes. Compost becomes soil.

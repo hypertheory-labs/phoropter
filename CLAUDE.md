@@ -64,7 +64,7 @@ pace with the work, not coverage.
 - **Before editing a file, run `phoropter affected <file>`** (chambray), not grep: it
   finds symbol anchors too, and prints the entries as a lens. Before committing,
   `phoropter affected --since HEAD` lists the entries the change touches.
-- **Claude commits; Jeff pushes.** This file is Claude's: Jeff doesn't edit it. Keep it
+- **Claude commits; Jeff pushes.** This file is Claude's: Jeff doesn't edit it, and Claude edits it without asking. Keep it
   short and true for the next session.
 - **The command** (batik): `phoropter` in any repository serves it (port 4173, or the
   next free one; `phoropter url` prints where), `phoropter build` writes the static
