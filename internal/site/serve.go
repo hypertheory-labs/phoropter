@@ -212,9 +212,52 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(typ, "text/html") {
 		rel := strings.TrimPrefix(p, "/")
 		here := strings.TrimSuffix(rel, "index.html")
-		body = []byte(h.withDraftLink(h.withPlanNotes(string(body), here), rel))
+		page := h.withPlanNotes(string(body), here)
+		if here == "" {
+			page = h.withNow(page)
+		}
+		body = []byte(h.withDraftLink(page, rel))
 	}
 	send(w, r, typ, body)
+}
+
+// withNow fills the home page's markers with what's only in drafts/: the
+// draft, notes on landed plans, and lenses (chintz). A built site never has
+// them.
+func (h *handler) withNow(page string) string {
+	var items []string
+	if d, err := ReadDraft(h.site, h.repoDir); err == nil && d != nil {
+		items = append(items, fmt.Sprintf(`<li>The draft: <a rel="draft" href="draft/">%s</a></li>`, inline(d.Plan.Doc.Doc.Title)))
+	}
+	for _, p := range h.site.Plans {
+		notes, ok := ReadPlanNotes(h.repoDir, p)
+		if !ok {
+			continue
+		}
+		word := fmt.Sprintf("%d notes", len(notes))
+		if len(notes) == 1 {
+			word = "1 note"
+		}
+		items = append(items, fmt.Sprintf(`<li>Notes on a landed plan: <a href="%s">%s</a> <span class="meta">%s, <data itemprop="noteCount" value="%d">%s</data></span></li>`, p.Href, inline(p.Doc.Doc.Title), esc(p.Name), len(notes), word))
+	}
+	lenses := ReadLenses(h.site, h.repoDir)
+	for _, l := range lenses {
+		items = append(items, fmt.Sprintf(`<li itemprop="lens" itemscope>A lens: <a itemprop="url" href="lenses/%s/"><span itemprop="title">%s</span></a> <span class="meta"><span itemprop="itemCount">%d</span> items</span></li>`, esc(l.Name), inline(l.Title), len(l.Items)))
+	}
+	now := `<p>Nothing open: no draft, no notes on landed plans, and no lenses.</p>`
+	if len(items) > 0 {
+		now = `<ul class="list">` + strings.Join(items, "\n") + `</ul>`
+	}
+	page = strings.Replace(page, NowMarker, `<section class="now">
+<h2>Now</h2>
+<p>What’s only in <code>drafts/</code>, so only here, while <code>phoropter</code> is serving: a built site never shows it.</p>
+`+now+`
+</section>`, 1)
+	word := "lenses"
+	if len(lenses) == 1 {
+		word = "lens"
+	}
+	return strings.Replace(page, LensesListMarker, fmt.Sprintf(`<li itemprop="list" itemscope><a rel="lenses" itemprop="url" href="lenses/"><span itemprop="title">lenses</span></a>: A reader’s own lists of entries, in <code>drafts/lenses/</code>, only while serving <span class="meta">(<data itemprop="count" value="%d">%d %s</data>)</span></li>`, len(lenses), len(lenses), word), 1)
 }
 
 func text(w http.ResponseWriter, code int, msg string) {

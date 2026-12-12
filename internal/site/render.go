@@ -143,12 +143,18 @@ func home(s *Site) Page {
 			files++
 		}
 	}
+	guesses := len(Streams(s))
 	return layout(s, here, title, fmt.Sprintf(`
 <h1>%s</h1>
 <div class="orientation">
-<p>This is <strong>%s</strong> read through its plans: the plans and their as-built files in <code>plans/</code>, each anchored to the code it was about, at commit <code>%s</code>. Nothing here is written to; it’s generated from git. The <a rel="help" href="%s">guide</a> says how plans are written, and the <a href="%s">profile</a> defines every link relation and microdata property on these pages.</p>
+%s<p>This is <strong>%s</strong> read through its plans: the plans and their as-built files in <code>plans/</code>, each anchored to the code it was about, at commit <code>%s</code>. Nothing here is written to; it’s generated from git. The <a rel="help" href="%s">guide</a> says how plans are written, and the <a href="%s">profile</a> defines every link relation and microdata property on these pages.</p>
 </div>
 <div itemscope>
+%s
+<section>
+<h2>Views</h2>
+%s
+</section>
 <section>
 <h2>Recent plans</h2>
 <ul class="list">%s</ul>
@@ -161,15 +167,127 @@ func home(s *Site) Page {
 <p>Every guess, answered or not, with what followed it: <a rel="index" href="%s">guesses</a>.</p>
 </section>
 <section>
-<h2>Ways in</h2>
+<h2>Everything, listed</h2>
 <ul>
-<li>From a place: <code>phoropter affected &lt;file&gt;</code> lists every entry anchored in a file, symbols included. Each of the <a rel="index" href="%s">%d files</a> and <a rel="index" href="%s">%d symbols</a> plans point at has a page listing them.</li>
-<li>From a change: <code>phoropter affected --since &lt;ref&gt;</code> lists the entries a change touches.</li>
-<li>From a topic: a lens, a reader’s own list of entries in <code>drafts/lenses/</code>, which an agent makes by meaning when asked. While <code>phoropter</code> is serving, they’re at <code>lenses/</code>.</li>
-<li>From a view: a snapshot, the pair’s current view on one topic, with the entries and code it rests on and what’s landed since it was taken. <a rel="index" href="%s">%s</a>.</li>
+%s
+%s
+%s
+%s
+%s
+%s</ul>
+<h3>From a terminal</h3>
+<ul>
+<li><code>phoropter affected &lt;file&gt;</code> lists every entry anchored in a file, symbols included.</li>
+<li><code>phoropter affected --since &lt;ref&gt;</code> lists the entries a change touches.</li>
 </ul>
 </section>
-</div>`, esc(title), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"), Rel(here, "files/"), files, Rel(here, "symbols/"), symbols, Rel(here, "snapshots/"), snapshotCount(len(s.Snapshots))), "")
+</div>`, esc(title), readmeHTML(s), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"),
+		NowMarker, homeViews(s, here), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"),
+		listItem(here, "plans/", "plans", "Every plan, oldest first, in the order they were added", len(s.Plans), "plan", "plans"),
+		listItem(here, "snapshots/", "snapshots", "The current view on each topic", len(s.Snapshots), "snapshot", "snapshots"),
+		listItem(here, "guesses/", "guesses", "Every guess as a stream: what was guessed, restated and answered", guesses, "stream", "streams"),
+		listItem(here, "files/", "files", "Each file plans point at, with the entries anchored in it", files, "file", "files"),
+		listItem(here, "symbols/", "symbols", "Each symbol plans point at, with the entries anchored at it", symbols, "symbol", "symbols"),
+		LensesListMarker), "")
+}
+
+// NowMarker and LensesListMarker are where the dev server puts what's only in
+// drafts/: the "Now" section, and lenses in the list of lists (chintz). A built
+// site leaves them as comments.
+const (
+	NowMarker        = "<!-- now: the dev server adds the draft, notes on landed plans, and lenses here -->"
+	LensesListMarker = "<!-- lenses: the dev server lists them here -->"
+)
+
+// listItem is one of the full lists, with how many it holds (chintz).
+func listItem(here, href, name, what string, n int, one, many string) string {
+	word := many
+	if n == 1 {
+		word = one
+	}
+	return fmt.Sprintf(`<li itemprop="list" itemscope><a rel="index" itemprop="url" href="%s"><span itemprop="title">%s</span></a>: %s <span class="meta">(<data itemprop="count" value="%d">%d %s</data>)</span></li>`, Rel(here, href), name, what, n, n, word)
+}
+
+// homeViews lists each snapshot with its view's first sentence and how much
+// has landed since that touches it (chintz). The count is a fact, not a
+// warning.
+func homeViews(s *Site, here string) string {
+	if len(s.Snapshots) == 0 {
+		return fmt.Sprintf(`<p>No snapshots yet. A snapshot is the current view on one topic, signed, with the entries and code it rests on; it says which plans you don’t have to reread. <a href="%s">The guide</a> says how to take one.</p>`, Rel(here, "guide/")+"#snapshots")
+	}
+	var items []string
+	for _, sn := range s.Snapshots {
+		at := esc(sn.At)
+		if sn.AtCommit != nil {
+			at = sn.AtCommit.Short
+		}
+		view := `<span class="note">no view</span>`
+		if sn.View != "" {
+			view = fmt.Sprintf(`<span itemprop="snapshotView">%s</span>`, inline(firstSentence(sn.View)))
+		}
+		n := len(sn.Since)
+		since := "nothing added since touches it"
+		switch {
+		case n == 1:
+			since = fmt.Sprintf(`<a href="%s#since"><data itemprop="sinceCount" value="1">1 entry</data> added since</a> touches it`, Rel(here, sn.Href))
+		case n > 1:
+			since = fmt.Sprintf(`<a href="%s#since"><data itemprop="sinceCount" value="%d">%d entries</data> added since</a> touch it`, Rel(here, sn.Href), n, n)
+		}
+		items = append(items, fmt.Sprintf(`<li itemprop="snapshot" itemscope><a itemprop="url" href="%s"><span itemprop="title">%s</span></a> <span class="meta">at <code itemprop="at">%s</code>; %s</span>: %s</li>`, Rel(here, sn.Href), inline(sn.Title), at, since, view))
+	}
+	return `<p>What’s thought now, one topic each: a view says which plans you don’t have to reread. Below the views, what happened.</p>
+<ul class="list">` + strings.Join(items, "\n") + `</ul>`
+}
+
+var (
+	mdLinkRE  = regexp.MustCompile(`\[([^\]]+)\]\(([^)\s]+)\)`)
+	readmeRE  = regexp.MustCompile(`(?i)^readme(\.md|\.markdown)?$`)
+	proseOpen = regexp.MustCompile("^[\\p{L}`*_\"“‘(]")
+)
+
+// readmeHTML is the project in its own words: the first paragraph of the
+// README at the root, as GitHub finds it, quoted (chintz). Links to
+// anything but a URL keep only their text, since the README's relative
+// links mean nothing on these pages. A README that opens with something
+// other than prose after its headings (a badge, HTML, a list) gives nothing.
+func readmeHTML(s *Site) string {
+	cx := s.Context
+	out, _ := cx.Repo.git("ls-tree", "--name-only", cx.Generated.SHA)
+	file := ""
+	for _, f := range strings.Split(out, "\n") {
+		if readmeRE.MatchString(f) && (file == "" || strings.HasSuffix(strings.ToLower(f), ".md")) {
+			file = f
+		}
+	}
+	if file == "" {
+		return ""
+	}
+	text, ok := cx.Repo.Show(cx.Generated.SHA, file)
+	if !ok {
+		return ""
+	}
+	var para []string
+	for _, line := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
+		t := strings.TrimSpace(line)
+		if len(para) == 0 && (t == "" || strings.HasPrefix(t, "#")) {
+			continue
+		}
+		if t == "" {
+			break
+		}
+		para = append(para, t)
+	}
+	if len(para) == 0 || !proseOpen.MatchString(para[0]) {
+		return ""
+	}
+	p := mdLinkRE.ReplaceAllStringFunc(strings.Join(para, " "), func(m string) string {
+		sm := mdLinkRE.FindStringSubmatch(m)
+		if strings.HasPrefix(sm[2], "http://") || strings.HasPrefix(sm[2], "https://") {
+			return m
+		}
+		return sm[1]
+	})
+	return fmt.Sprintf("<blockquote class=\"readme\"><p>%s</p></blockquote>\n<p class=\"meta\">From <code>%s</code>, its first paragraph.</p>\n", inline(p), esc(file))
 }
 
 func snapshotCount(n int) string {

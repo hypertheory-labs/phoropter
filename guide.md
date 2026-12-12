@@ -403,9 +403,12 @@ merged, not squashed. Not yet seen in a real repository.
 ## Reading the site
 
 Every page says which repository and commit it was generated from. Served by
-`phoropter`, the site follows HEAD as commits land. The home page has the
-recent plans, the open guesses, and the ways in; `plans/` lists every plan oldest first,
-and `files/` and `symbols/` every place plans anchor. Each place lists the plans that
+`phoropter`, the site follows HEAD as commits land. The home page opens
+with the first paragraph of the repository's README, then the views (each snapshot, and
+how many entries added since touch it), the recent plans, the open guesses, and every
+full list with its count: `plans/` lists every plan oldest first, and `files/` and
+`symbols/` every place plans anchor. Served, it also has "Now": the draft, notes on
+landed plans, and lenses, which a built site never shows. Each place lists the plans that
 touch it, newest first. The [profile](../profile/) defines every link relation and microdata
 property, so an agent can read the same pages a person does.
 

@@ -518,7 +518,7 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 			sinceHTML = fmt.Sprintf(`<p>Entries in plans and as-builts added since <code>%s</code> that anchor at its evidence (an entry or plan it names, or its code), at this snapshot itself, or at the code its evidence entries are anchored at. Whether we moved on or strayed is said in the view, when it’s retaken.</p>
 <ul class="list">%s</ul>`, esc(sn.AtCommit.Short), strings.Join(sinceItems, "\n"))
 		}
-		sinceHTML = "<section>\n<h2>Since it was taken</h2>\n" + sinceHTML + "\n</section>"
+		sinceHTML = "<section id=\"since\">\n<h2>Since it was taken</h2>\n" + sinceHTML + "\n</section>"
 	}
 
 	var earlier []string
