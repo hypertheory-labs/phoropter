@@ -22,6 +22,7 @@ type CheckedAnchor struct {
 	Status  string
 	Note    string
 	Already []PlaceRef // for a draft: the landed entries at the same place
+	Touches []Touch    // for a draft: the snapshots the anchor reaches (cheviot)
 }
 
 type Checked struct {
@@ -120,6 +121,7 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 			}
 			if kind == "draft" {
 				ca.Already = AlreadyHere(ra)
+				ca.Touches = SnapshotsTouched(s, ra)
 			}
 			out.Anchors = append(out.Anchors, ca)
 		}
@@ -280,6 +282,13 @@ func (c *Checked) Report() string {
 		}
 		for _, r := range a.Already {
 			fmt.Fprintf(&b, "  %-*s  already here: %s, %s\n", width, "", strings.ToLower(r.Entry.Kind), wrapSpan(r.Doc.File+" › "+r.Entry.Title))
+		}
+		for _, t := range a.Touches {
+			view := "no view"
+			if t.Snapshot.View != "" {
+				view = firstSentence(t.Snapshot.View)
+			}
+			fmt.Fprintf(&b, "  %-*s  a snapshot rests on this: %s (%s, %s): %s\n", width, "", t.Snapshot.Title, t.Snapshot.File, t.Why(), view)
 		}
 	}
 	if n := c.Failed(); n > 0 {

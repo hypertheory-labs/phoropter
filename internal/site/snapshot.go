@@ -27,7 +27,7 @@ type Snapshot struct {
 	Intro, Closing   string  // the intro after the view, and the prose after the list
 	Items            []*SnapshotItem
 	Taken            [2]string // the commit that last wrote the file, and its date
-	Since            []EntryRef
+	Since            []SinceRef
 	Earlier          []SnapshotVersion
 }
 
@@ -37,11 +37,113 @@ type SnapshotItem struct {
 	HasQuote    bool
 	Anchor      *ResolvedAnchor
 	ExplainedBy []EntryRef // for code: the entries anchored at it
+	Snapshot    *Snapshot  // when the evidence is another snapshot (cheviot)
 }
 
-// IsCode: evidence that points at code, not at a plan or an entry.
+// IsCode: evidence that points at code, not at a plan, an entry, or another
+// snapshot.
 func (it *SnapshotItem) IsCode() bool {
-	return it.Anchor != nil && (it.Anchor.Target.Kind == TFile || it.Anchor.Target.Kind == TSymbol)
+	return it.Anchor != nil && (it.Anchor.Target.Kind == TFile || it.Anchor.Target.Kind == TSymbol) && !it.IsSnapshot()
+}
+
+// IsSnapshot: evidence at another snapshot's file, a smaller view this one
+// grows from (cheviot).
+func (it *SnapshotItem) IsSnapshot() bool {
+	return it.Anchor != nil && it.Anchor.Target.Kind == TFile && snapshotFileRE.MatchString(it.Anchor.Target.File)
+}
+
+// A Touch is how an anchor reaches a snapshot (cheviot): at a piece of its
+// evidence, at the snapshot's own file, or at the code one of its evidence
+// entries is anchored at (Ground).
+type Touch struct {
+	Snapshot *Snapshot
+	Item     *SnapshotItem // nil when the anchor is at the snapshot itself
+	Ground   bool          // reached through Item's entry's own anchors
+}
+
+// Why says how, for a reader of check or of a page.
+func (t Touch) Why() string {
+	switch {
+	case t.Item == nil:
+		return "anchors at the snapshot itself"
+	case t.Ground:
+		return "anchors where evidence " + t.Item.Ref + " is anchored"
+	}
+	return "anchors at evidence " + t.Item.Ref
+}
+
+type SinceRef struct {
+	EntryRef
+	Touch Touch
+}
+
+// Touches says whether an anchor reaches the snapshot, and how: its evidence
+// first, then its own file, then the ground its entries stand on, one step
+// and no further.
+func (sn *Snapshot) Touches(ra *ResolvedAnchor) (Touch, bool) {
+	for _, it := range sn.Items {
+		e := it.Anchor
+		switch {
+		case e.Entry != nil && ra.Entry != nil && ra.Entry.Entry == e.Entry.Entry,
+			e.Plan != nil && ra.Plan == e.Plan,
+			it.IsCode() && samePlace(ra, e):
+			return Touch{sn, it, false}, true
+		}
+	}
+	if ra.Target.Kind == TFile && ra.Target.File == sn.File {
+		return Touch{Snapshot: sn}, true
+	}
+	for _, it := range sn.Items {
+		if it.Anchor.Entry == nil {
+			continue
+		}
+		for _, theirs := range it.Anchor.Entry.Entry.Resolved {
+			if samePlace(ra, theirs) {
+				return Touch{sn, it, true}, true
+			}
+		}
+	}
+	return Touch{}, false
+}
+
+// samePlace: two anchors at the same file or symbol, in the same section
+// when both name a heading path, and sharing a line when both quote one, as
+// explainedBy reads it. By key, since code no plan
+// anchors at yet has no Place.
+func samePlace(a, b *ResolvedAnchor) bool {
+	code := func(ra *ResolvedAnchor) bool { return ra.Target.Kind == TFile || ra.Target.Kind == TSymbol }
+	if !code(a) || !code(b) || placeKey(a.Target) != placeKey(b.Target) {
+		return false
+	}
+	// Two heading paths in one file are one place only when one is inside
+	// the other.
+	pa, pb := a.Target.Path, b.Target.Path
+	for i := 0; i < len(pa) && i < len(pb); i++ {
+		if pa[i] != pb[i] {
+			return false
+		}
+	}
+	la, lb := lines(a), lines(b)
+	if la == nil || lb == nil {
+		return true
+	}
+	for n := range la {
+		if lb[n] {
+			return true
+		}
+	}
+	return false
+}
+
+// SnapshotsTouched is every snapshot an anchor reaches, for a draft (cheviot).
+func SnapshotsTouched(s *Site, ra *ResolvedAnchor) []Touch {
+	var out []Touch
+	for _, sn := range s.Snapshots {
+		if t, ok := sn.Touches(ra); ok {
+			out = append(out, t)
+		}
+	}
+	return out
 }
 
 type SnapshotVersion struct {
@@ -153,6 +255,17 @@ func ReadSnapshots(s *Site) []*Snapshot {
 		out = append(out, sn)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return localeLess(out[i].Title, out[j].Title) })
+	byFile := map[string]*Snapshot{}
+	for _, sn := range out {
+		byFile[sn.File] = sn
+	}
+	for _, sn := range out {
+		for _, it := range sn.Items {
+			if it.IsSnapshot() {
+				it.Snapshot = byFile[it.Anchor.Target.File]
+			}
+		}
+	}
 	return out
 }
 
@@ -237,10 +350,11 @@ func explainedBy(ra *ResolvedAnchor) []EntryRef {
 	return out
 }
 
-// since is every entry in a plan added after `at:` that anchors at the
-// snapshot's evidence: one of its entries or plans, or a file or symbol it
-// names. Newest plan first. Nothing when `at:` isn't a commit here.
-func since(s *Site, sn *Snapshot) []EntryRef {
+// since is every entry in a plan or as-built added after `at:` that touches
+// the snapshot: its evidence, its own file, or the code its evidence entries
+// are anchored at (cheviot). Each document counts from its own added commit.
+// Newest first. Nothing when `at:` isn't a commit here.
+func since(s *Site, sn *Snapshot) []SinceRef {
 	if sn.AtCommit == nil {
 		return nil
 	}
@@ -249,39 +363,27 @@ func since(s *Site, sn *Snapshot) []EntryRef {
 	for _, h := range strings.Fields(out) {
 		after[h] = true
 	}
-	entries, plans, places := map[*ResolvedEntry]bool{}, map[*Plan]bool{}, map[*Place]bool{}
-	for _, it := range sn.Items {
-		ra := it.Anchor
-		switch {
-		case ra.Entry != nil:
-			entries[ra.Entry.Entry] = true
-		case ra.Plan != nil:
-			plans[ra.Plan] = true
-		case ra.Place != nil:
-			places[ra.Place] = true
-		}
-	}
-	var refs []EntryRef
+	var refs []SinceRef
 	for _, p := range s.Plans {
-		if p.Added == nil || !after[p.Added.SHA] {
-			continue
-		}
 		docs := []*Doc{&p.Doc}
 		if p.AsBuilt != nil {
 			docs = append(docs, p.AsBuilt)
 		}
 		for _, d := range docs {
+			if d.Added == nil || !after[d.Added.SHA] {
+				continue
+			}
 			for _, e := range d.Entries {
 				for _, ra := range e.Resolved {
-					if (ra.Entry != nil && entries[ra.Entry.Entry]) || (ra.Plan != nil && plans[ra.Plan]) || (ra.Place != nil && places[ra.Place]) {
-						refs = append(refs, EntryRef{Plan: p, Doc: d, Entry: e})
+					if t, ok := sn.Touches(ra); ok {
+						refs = append(refs, SinceRef{EntryRef{Plan: p, Doc: d, Entry: e}, t})
 						break
 					}
 				}
 			}
 		}
 	}
-	sort.SliceStable(refs, func(i, j int) bool { return addedTime(refs[i].Plan) > addedTime(refs[j].Plan) })
+	sort.SliceStable(refs, func(i, j int) bool { return refs[i].Doc.Added.Time > refs[j].Doc.Added.Time })
 	return refs
 }
 
@@ -380,6 +482,16 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 		if it.Note != "" {
 			note = fmt.Sprintf(`<div class="note-text" itemprop="note">%s</div>`, block(it.Note))
 		}
+		if it.IsSnapshot() {
+			explained = `<p class="pair">A snapshot, but not one on this site.</p>`
+			if o := it.Snapshot; o != nil {
+				view := "no view"
+				if o.View != "" {
+					view = inline(firstSentence(o.View))
+				}
+				explained = fmt.Sprintf(`<p class="pair">A snapshot: <a itemprop="snapshotEvidence" href="%s">%s</a>, whose view is: %s</p>`, Rel(here, o.Href), inline(o.Title), view)
+			}
+		}
 		if it.IsCode() {
 			if len(it.ExplainedBy) == 0 {
 				explained = `<p class="pair">No plan explains this code yet.</p>`
@@ -397,13 +509,13 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 
 	var sinceItems []string
 	for _, r := range sn.Since {
-		sinceItems = append(sinceItems, `<li>`+entryLink(here, "since", "", r)+`</li>`)
+		sinceItems = append(sinceItems, fmt.Sprintf(`<li>%s <span class="meta">(%s)</span></li>`, entryLink(here, "since", "", r.EntryRef), inline(r.Touch.Why())))
 	}
 	sinceHTML := ""
 	if sn.AtCommit != nil {
-		sinceHTML = `<p>No plan added since it was taken anchors at its evidence.</p>`
+		sinceHTML = `<p>Nothing added since it was taken touches it: no entry anchors at its evidence, at this snapshot, or at the code its evidence entries are anchored at.</p>`
 		if len(sinceItems) > 0 {
-			sinceHTML = fmt.Sprintf(`<p>Entries in plans added since <code>%s</code> that anchor at its evidence: an entry or plan it names, or its code. Whether we moved on or strayed is said in the view, when it’s retaken.</p>
+			sinceHTML = fmt.Sprintf(`<p>Entries in plans and as-builts added since <code>%s</code> that anchor at its evidence (an entry or plan it names, or its code), at this snapshot itself, or at the code its evidence entries are anchored at. Whether we moved on or strayed is said in the view, when it’s retaken.</p>
 <ul class="list">%s</ul>`, esc(sn.AtCommit.Short), strings.Join(sinceItems, "\n"))
 		}
 		sinceHTML = "<section>\n<h2>Since it was taken</h2>\n" + sinceHTML + "\n</section>"

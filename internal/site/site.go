@@ -51,14 +51,14 @@ type Doc struct {
 	Doc        *PlanDoc
 	Before     *Commit // base for a plan, head for an as-built
 	BeforeText string  // as written, in case it isn't a commit
+	Added      *Commit // the commit that added the file; for a plan, what orders plans
 	Entries    []*ResolvedEntry
 }
 
 type Plan struct {
 	Doc
-	Name        string  // from the filename: 2026-10-29-pumice.md is pumice
-	Date        string  // from the filename too, the only place it's written
-	Added       *Commit // the commit that added the file; what orders plans
+	Name        string // from the filename: 2026-10-29-pumice.md is pumice
+	Date        string // from the filename too, the only place it's written
 	AsBuilt     *Doc
 	Revisits    *Plan // bodkin's revisits:, when it names a plan on this site
 	RevisitedBy []*Plan
@@ -180,6 +180,9 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 			head, hasHead := abDoc.FM("head")
 			ab := &Doc{File: abFile, Doc: abDoc}
 			ab.Before, ab.BeforeText = commitOf(repo, head, hasHead, "as-built head")
+			if a, t, ok := repo.Added(sha, abFile); ok {
+				ab.Added = &Commit{SHA: a, Short: repo.Short(a), Role: "added", Time: t} // cheviot
+			}
 			p.AsBuilt = ab
 		}
 		plans = append(plans, p)

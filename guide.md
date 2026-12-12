@@ -315,10 +315,26 @@ the snapshot's page lists them. Changing your mind is always a retake, even to "
 do this anymore." Deleting a snapshot says only that the topic isn't one you keep a view
 on.
 
-The snapshot's page states facts and no verdict: the entries in plans added since `at:`
-that anchor at its evidence, and for each piece of code, the entries anchored there now.
-When a plan explains code a snapshot cites, retaking it can cite the entry instead,
-since the entry carries the reason.
+The snapshot's page states facts and no verdict: the entries in plans and as-builts
+added since `at:` that touch it, and for each piece of code, the entries anchored there
+now. An entry touches a snapshot when it anchors at its evidence, at the snapshot's own
+file, or at the code its evidence entries are anchored at, one step and no further; the
+page says which. When a plan explains code a snapshot cites, retaking it can cite the
+entry instead, since the entry carries the reason.
+
+**A snapshot can answer a draft.** A reader of a draft who says "look at how this
+affects how we handle auth" can say it with a snapshot: take one, with their own name as
+its source, or point at one that exists. The draft answers by anchoring at it,
+`where: snapshots/auth.md` with a quote from the view, and weighing it; once the plan
+lands, the snapshot lists it. Citing a snapshot is testimony of what a plan weighed, not
+a tag, and a plan that cites none is missing nothing. `phoropter check` on a draft says
+when an anchor reaches a snapshot ("a snapshot rests on this"), and so does the draft's
+page; whether a view is needed that doesn't exist yet is still a person's call.
+
+**Larger views grow from smaller ones.** A snapshot's evidence can be another snapshot,
+and its page links to it with its view. A view over several topics ("how we think about
+user experience") is a snapshot citing theirs, taken when the shape is there, not
+written first.
 
 **Start a change from a snapshot.** "Move this app from ngrx/store to ngrx/signals"
 starts with a snapshot of state management as it is, and the draft's opening says what

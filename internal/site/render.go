@@ -449,7 +449,10 @@ read at <time itemprop="readAt" datetime="%s">%s UTC</time>
 	}
 	var es []string
 	for _, e := range p.Doc.Entries {
-		es = append(es, entryAnchorsHTML(here, &p.Doc, e, alreadyHereHTML)+extras(e.Slug))
+		after := func(here string, ra *ResolvedAnchor) string {
+			return alreadyHereHTML(here, ra) + touchedHTML(s, here, ra)
+		}
+		es = append(es, entryAnchorsHTML(here, &p.Doc, e, after)+extras(e.Slug))
 	}
 	return layout(s, here, title, fmt.Sprintf(`
 <nav><a href="%s">%s at %s</a></nav>
@@ -672,6 +675,23 @@ func alreadyHereHTML(here string, ra *ResolvedAnchor) string {
 		items = append(items, fmt.Sprintf(`<a rel="already-here" itemprop="alreadyHere" href="%s#%s">%s</a> <span class="meta">in %s</span>`, Rel(here, r.Doc.Href), r.Entry.Slug, kindTitle(r.Entry), docName(EntryRef{Plan: r.Plan, Doc: r.Doc, Entry: r.Entry})))
 	}
 	return fmt.Sprintf("\n<p class=\"pair\">Already here: %s.</p>", strings.Join(items, "; "))
+}
+
+// touchedHTML names the snapshots a draft anchor reaches (cheviot): the
+// mechanical half of "look at how this affects that view".
+func touchedHTML(s *Site, here string, ra *ResolvedAnchor) string {
+	var items []string
+	for _, t := range SnapshotsTouched(s, ra) {
+		view := "no view"
+		if t.Snapshot.View != "" {
+			view = inline(firstSentence(t.Snapshot.View))
+		}
+		items = append(items, fmt.Sprintf(`<a itemprop="touchesSnapshot" href="%s">%s</a> <span class="meta">(%s)</span>, whose view is: %s`, Rel(here, t.Snapshot.Href), inline(t.Snapshot.Title), inline(t.Why()), view))
+	}
+	if len(items) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("\n<p class=\"pair\">A snapshot rests on this: %s</p>", strings.Join(items, "; "))
 }
 
 func anchorHTML(here string, d *Doc, ra *ResolvedAnchor) string {

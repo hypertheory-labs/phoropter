@@ -24,10 +24,12 @@ func TestParseSnapshot(t *testing.T) {
 // tabby: a snapshot's code is explained once a plan anchors at it, what's
 // landed since `at:` is listed, and each earlier version of the file is an
 // earlier view.
-func TestSnapshotFacts(t *testing.T) {
-	root := t.TempDir()
+// tempRepo is a git repository in a temp dir, with commits at given times.
+func tempRepo(t *testing.T) (root string, git func(...string) string, write func(f, text string), commit func(at, msg string) string) {
+	t.Helper()
+	root = t.TempDir()
 	when := "2026-01-01T00:00:00Z"
-	git := func(args ...string) string {
+	git = func(args ...string) string {
 		cmd := exec.Command("git", append([]string{"-C", root, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...)
 		cmd.Env = append(os.Environ(), "GIT_COMMITTER_DATE="+when, "GIT_AUTHOR_DATE="+when)
 		out, err := cmd.CombinedOutput()
@@ -36,17 +38,23 @@ func TestSnapshotFacts(t *testing.T) {
 		}
 		return strings.TrimSpace(string(out))
 	}
-	write := func(f, text string) {
+	write = func(f, text string) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, f)), 0o755)
 		os.WriteFile(filepath.Join(root, f), []byte(text), 0o644)
 	}
-	commit := func(at, msg string) string {
+	commit = func(at, msg string) string {
 		when = at
 		git("add", ".")
 		git("commit", "-q", "-m", msg)
 		return git("rev-parse", "HEAD")
 	}
 	git("init", "-q")
+	return
+}
+
+func TestSnapshotFacts(t *testing.T) {
+	root, git, write, commit := tempRepo(t)
+	_ = git
 	write("code.go", "package x\n\nfunc A() {}\n\nfunc B() {}\n")
 	write("plans/2026-01-01-one.md", "---\nbase: none\n---\n\n# One\n\n## Decision: Keep A\n- where: `code.go`\n- quote: `func A() {}`\n\n**Because (t):** yes.\n")
 	first := commit("2026-01-01T00:00:00Z", "one")
@@ -135,5 +143,87 @@ func TestSnapshotFacts(t *testing.T) {
 	}
 	if strings.Join(statuses, " ") != "no-entry no-plan found" || !strings.Contains(c.Report(), "double-backtick") {
 		t.Errorf("check on the lens: %v\n%s", statuses, c.Report())
+	}
+}
+
+// cheviot: what touches a view's ground.
+func TestSnapshotTouches(t *testing.T) {
+	root, _, write, commit := tempRepo(t)
+	write("code.go", "package x\n\nfunc A() {}\n")
+	write("ground.go", "package x\n")
+	write("notes.md", "# Notes\n\n## Here\n\nhere\n\n## There\n\nthere\n")
+	write("other.go", "package x\n")
+	write("plans/2026-01-01-one.md", "---\nbase: none\n---\n\n# One\n\n## Decision: Stand here\n- where: `ground.go`\n\n**Because (t):** yes.\n\n## Decision: Here\n- where: `notes.md › Notes › Here`\n\n**Because (t):** yes.\n")
+	write("snapshots/small.md", "---\nat: HEAD\n---\n\n# Small\n\n**View (t):** small view. More.\n\n- `code.go`\n")
+	first := commit("2026-01-01T00:00:00Z", "one")
+	write("snapshots/big.md", "---\nat: "+first[:7]+"\n---\n\n# Big\n\n**View (t):** big view.\n\n- `plans/2026-01-01-one.md › Stand here`\n- `code.go`\n    quote: `func A() {}`\n- `snapshots/small.md`\n- `plans/2026-01-01-one.md › Here`\n")
+	commit("2026-01-02T00:00:00Z", "take")
+	// After at: one's as-built (its plan came before), and a new plan.
+	write("plans/2026-01-01-one.as-built.md", "---\nhead: HEAD\n---\n\n# One, as built\n\n## Chose: Touch A\n- where: `code.go`\n- quote: `func A() {}`\n")
+	write("plans/2026-02-01-two.md", "---\nbase: none\n---\n\n# Two\n\n## Decision: On the ground\n- where: `ground.go`\n\n**Because (t):** yes.\n\n## Decision: Weigh the view\n- where: `snapshots/big.md`\n\n**Because (t):** yes.\n\n## Decision: There\n- where: `notes.md › Notes › There`\n\n**Because (t):** no.\n\n## Decision: Elsewhere\n- where: `other.go`\n\n**Because (t):** no.\n")
+	commit("2026-02-01T00:00:00Z", "two")
+
+	repo := &Repo{Dir: root}
+	s, err := BuildSite(repo, "HEAD", NewStore(repo, t.TempDir(), nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var big *Snapshot
+	for _, sn := range s.Snapshots {
+		if sn.Name == "big" {
+			big = sn
+		}
+	}
+	if big == nil {
+		t.Fatal("no big snapshot")
+	}
+	got := map[string]string{}
+	for _, r := range big.Since {
+		got[r.Entry.Title] = r.Touch.Why()
+	}
+	want := map[string]string{
+		"Touch A":        "anchors at evidence code.go",
+		"On the ground":  "anchors where evidence plans/2026-01-01-one.md › Stand here is anchored",
+		"Weigh the view": "anchors at the snapshot itself",
+	}
+	if len(got) != len(want) {
+		t.Errorf("since: %v", got)
+	}
+	for k, v := range want {
+		if got[k] != v {
+			t.Errorf("since %q: %q, want %q", k, got[k], v)
+		}
+	}
+	small := big.Items[2]
+	if !small.IsSnapshot() || small.IsCode() || small.Snapshot == nil || small.Snapshot.Name != "small" {
+		t.Errorf("snapshot evidence: %+v", small)
+	}
+	if n, code := big.Unexplained(); code != 1 || n != 0 {
+		t.Errorf("unexplained %d of %d: a snapshot isn't code", n, code)
+	}
+	var page string
+	for _, p := range RenderSite(s, Guide{}) {
+		if p.Href == "snapshots/big/" {
+			page = p.HTML
+		}
+	}
+	if !strings.Contains(page, `itemprop="snapshotEvidence" href="../../snapshots/small/">Small</a>, whose view is: small view.`) {
+		t.Errorf("big's page doesn't show small as a snapshot:\n%s", page)
+	}
+
+	// check on a draft names what it touches.
+	write("drafts/plan.draft.md", "---\nbase: HEAD\n---\n\n# D\n\n## Decision: Near\n- where: `ground.go`\n\n## Decision: Far\n- where: `other.go`\n")
+	c, err := CheckDoc(s, root, "drafts/plan.draft.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Anchors) != 2 || len(c.Anchors[0].Touches) != 1 || len(c.Anchors[1].Touches) != 0 {
+		t.Fatalf("touches: %+v", c.Anchors)
+	}
+	if r := c.Report(); !strings.Contains(r, "a snapshot rests on this: Big (snapshots/big.md, anchors where evidence") {
+		t.Errorf("report:\n%s", r)
+	}
+	if h := touchedHTML(s, "draft/", c.Anchors[0].Anchor); !strings.Contains(h, `itemprop="touchesSnapshot" href="../snapshots/big/"`) {
+		t.Errorf("draft page: %s", h)
 	}
 }
