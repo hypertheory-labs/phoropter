@@ -277,11 +277,32 @@ site never shows them.
 
 ## Snapshots
 
-A plan says what was decided, and nobody reads plans as a list. A snapshot is the
+Plans say what was decided, one change at a time, and nobody reads them as a list. Code
+says what's there now, and not why. Neither says *how we think about this*, which lives
+in people's heads until someone leaves or forgets. A snapshot writes it down: the
 pair's current view on one topic, as of one commit, with the entries and code it rests
-on: "here's how we actually think about writing around here, and here's why." It lives
-in `snapshots/<topic>.md`, committed, one per topic. It's a view, not testimony, so it
-isn't in `plans/`.
+on. "Nothing writes plans or git, and every other write is named." "Pages state facts,
+never verdicts." One topic, one claim, signed with whose view it is.
+
+That's what makes drift mean something. With no view written down, change is just
+change. Against a view, it's a question: have we moved on, or strayed? A view can judge
+the present, good or bad. "Our accessibility is poor right now" is as much a view as
+"we handle personal data correctly here", and moving away from the first is progress
+while moving away from the second is straying. Phoropter can't tell those apart; the
+view's sentence can, so write it so that it does.
+
+**A reference, not a record.** An artist keeps a reference photo beside the canvas and
+glances between them while painting. A snapshot is that photo for the code: you don't
+maintain it, you look back at it.
+
+**Few, signed, and kept on purpose.** Lenses are personal: anyone makes one, shares it,
+throws it away. A snapshot is a thing the project holds, in `snapshots/<topic>.md`,
+committed, one per topic. Someone who thinks about the whole system usually takes them,
+and each names its source. It's a view, not testimony, so it isn't in `plans/`. The
+view sentence is the hard part, and it shouldn't be easy: a list of entries can only
+grow, but a claim can be contradicted.
+
+### Writing one
 
 ```markdown
 ---
@@ -303,44 +324,65 @@ named: which file, who writes it, and the guard that makes it safe.
 `at:` is the commit the view was taken at. The first paragraph is the view, with its
 source the way a reason has one; a view only the agent holds says so, like `(Claude,
 from the code, not yet read by Jeff)`. Then the evidence, one reference per line, each
-with a note under it if you like: an entry, a whole plan, or code (a file, a heading
-path, a symbol, or a file with a `quote:` line under it). Code in a snapshot is code
-the view rests on that no plan explains yet. In a repository with no plans, all of it is.
+with a note under it if you like: an entry, a whole plan, another snapshot, or code (a
+file, a heading path, a symbol, or a file with a `quote:` line under it). Code in a
+snapshot is code the view rests on that no plan explains yet. In a repository with no
+plans, all of it is. Run `phoropter check snapshots/<topic>.md` before committing one;
+it checks a lens in `drafts/lenses/` the same way.
 
-The view is what makes a snapshot worth keeping: a list of entries can only grow, but a
-claim can be contradicted. So a snapshot is retaken, not maintained. Read its view
-against what's landed since, and rewrite the file: say we moved on, and what we think
-now, or that we strayed. Only the latest is the view; git keeps the earlier ones, and
-the snapshot's page lists them. Changing your mind is always a retake, even to "we don't
-do this anymore." Deleting a snapshot says only that the topic isn't one you keep a view
-on.
+### Using one
 
-The snapshot's page states facts and no verdict: the entries in plans and as-builts
-added since `at:` that touch it, and for each piece of code, the entries anchored there
-now. An entry touches a snapshot when it anchors at its evidence, at the snapshot's own
-file, or at the code its evidence entries are anchored at, one step and no further; the
-page says which. When a plan explains code a snapshot cites, retaking it can cite the
-entry instead, since the entry carries the reason.
+**Start a change from it.** Before a draft, read the views it will work under, or take
+one if there isn't one. "Move this app from ngrx/store to ngrx/signals" starts with a
+snapshot of state management as it is, and the draft's opening says what it changes
+relative to that view. In a repository that was just `init`ed, that snapshot is read
+from the code, and its source says so.
 
-**A snapshot can answer a draft.** A reader of a draft who says "look at how this
-affects how we handle auth" can say it with a snapshot: take one, with their own name as
-its source, or point at one that exists. The draft answers by anchoring at it,
-`where: snapshots/auth.md` with a quote from the view, and weighing it; once the plan
-lands, the snapshot lists it. Citing a snapshot is testimony of what a plan weighed, not
-a tag, and a plan that cites none is missing nothing. `phoropter check` on a draft says
-when an anchor reaches a snapshot ("a snapshot rests on this"), and so does the draft's
-page; whether a view is needed that doesn't exist yet is still a person's call.
+**Answer a draft with it.** A reader of a draft who says "look at how this affects how
+we handle auth" can say it with a snapshot: point at one that exists, or take one with
+their own name as its source. The draft answers by anchoring at it, `where:
+snapshots/auth.md` with a quote from the view, and weighing it; once the plan lands, the
+snapshot lists it. Citing a snapshot is testimony of what a plan weighed, not a tag,
+and a plan that cites none is missing nothing. `phoropter check` on a draft says when an
+anchor reaches a snapshot ("a snapshot rests on this"), and so does the draft's page.
+Whether a view is needed that doesn't exist yet is still a person's call.
 
-**Larger views grow from smaller ones.** A snapshot's evidence can be another snapshot,
+**Review against it.** The views a plan reaches are a review's scope, and their sources
+say who to ask. The question for each is bounded: did this move the view, and does the
+plan say so?
+
+**Retake it.** After plans land under a view, read its page against the view, and
+rewrite the file: we moved on, and here's what we think now; or we strayed. The retake
+is where understanding catches up with the work. Only the latest is the view; git keeps
+the earlier ones, and the page lists them. When a plan explains code a snapshot cites,
+the retake can cite the entry instead, since the entry carries the reason. A plan that
+showed something nobody had a view on is a reason to take a new snapshot.
+
+**Delete it only when the topic stops mattering.** Changing your mind is always a
+retake, even to "we don't do this anymore." Deleting a snapshot says only that the topic
+isn't one you keep a view on.
+
+**Grow larger views from smaller ones.** A snapshot's evidence can be another snapshot,
 and its page links to it with its view. A view over several topics ("how we think about
 user experience") is a snapshot citing theirs, taken when the shape is there, not
 written first.
 
-**Start a change from a snapshot.** "Move this app from ngrx/store to ngrx/signals"
-starts with a snapshot of state management as it is, and the draft's opening says what
-it changes relative to that view. In a repository that was just `init`ed, that snapshot
-is read from the code, and its source says so. Run `phoropter check snapshots/<topic>.md`
-before committing one; it checks a lens in `drafts/lenses/` the same way.
+### What its page shows
+
+Facts, and no verdict: its evidence, and for each piece of code, the entries anchored
+there now; the entries in plans and as-builts added since `at:` that touch it; and its
+earlier views. An entry touches a snapshot when it anchors at its evidence, at the
+snapshot's own file, or at the code its evidence entries are anchored at, one step and
+no further, and the page says which. Whether the view still holds is the retake's
+question, and a person signs the answer.
+
+### What a snapshot isn't
+
+- **A backlog.** It says where things stand, not the steps to change them.
+- **An ADR.** Not one decision frozen at one time, but the current view across many,
+  kept current by retaking.
+- **A mission statement.** Larger views are named once their parts exist, not first.
+- **A score.** There's no threshold to stay under, only a view to look back at.
 
 ## Older plans
 
