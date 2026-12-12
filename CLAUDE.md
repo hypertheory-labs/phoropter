@@ -93,6 +93,16 @@ pace with the work, not coverage.
   Use them here too: when Jeff names a lens, read `lenses/<name>/` first; when a request
   runs into earlier Declines, gather them in a lens instead of arguing, then do what he
   decides. A lens is a proto-plan; nothing in phoropter tracks state.
+- **The bulletin board** (a pair convention, being tried; 2026-12-12). `drafts/lenses/`
+  also holds what flavors the work without being the project's. Sort by "when the work
+  ends, what happens to this?" A **specimen** (someone's note, a runbook) or a **hold**
+  (a constraint on the work) dies with it: its own file, first line "Pinned for <work>",
+  deleted by that work's as-built, never anchored at; a draft restates what matters in
+  it and cites it. A **magnet** persists, watching: one line each in
+  `drafts/lenses/magnets.md`, "watching, not doing", its own file if it needs more.
+  When work bears on one, add the reference and say so. A **view** is the project's, so
+  it's a committed snapshot. What's committed follows whose it is, which is why the
+  shelf (committed magnets) should leave the repository eventually, after an audit.
 - **Indexers** (seersucker) are programs in `indexers/` (TypeScript, Go), or on `PATH` as
   `phoropter-index-<scheme>`; a symbol's first word picks one. `indexers/README.md` is
   the contract, written so an agent can build one from it alone. `phoropter symbols
