@@ -123,6 +123,11 @@ func TestBothFirstPartyIndexersPassCheck(t *testing.T) {
 		if info.Cwd == "" {
 			continue // on PATH, not first-party
 		}
+		if len(info.Needs) > 0 {
+			// This machine, not the code: doctor says it (foulard).
+			t.Logf("skipping %s: it needs %s (%s)", info.Indexer, info.Needs[0].What, info.Needs[0].Install)
+			continue
+		}
 		repo := here
 		if info.Scheme == "scip-typescript" {
 			// phoropter has had no TypeScript project since organdy, so this

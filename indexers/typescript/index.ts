@@ -32,6 +32,13 @@ if (process.argv[2] === '--describe') {
 }
 const dir = process.argv[2];
 if (!dir) fail('usage: node index.ts <dir> [package name...]');
+// One line when scip-typescript isn't there, as the contract asks, not a
+// stack trace whose last line is Node's version (foulard).
+try {
+  require.resolve('@sourcegraph/scip-typescript/package.json');
+} catch {
+  fail(`scip-typescript ${SCIP_TYPESCRIPT} isn't installed: npm install, in ${dirname(dirname(import.meta.dirname))}`);
+}
 
 // scip-typescript ships its generated protobuf bindings; it has no public API
 // for reading an index, so this reaches into dist. Pinned to 0.4.0.

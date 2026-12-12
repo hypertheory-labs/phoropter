@@ -252,15 +252,28 @@ func DefinitionsOf(out IndexerOutput, pkg string) (map[string]Definition, bool) 
 	return defs, true
 }
 
-// goRunExit is the line go run adds below a program that exits non-zero.
+// goRunExit is the line go run adds below a program that exits non-zero, and
+// nodeVersion the line Node ends an uncaught error with (foulard).
 var goRunExit = regexp.MustCompile(`^exit status \d+$`)
+var nodeVersion = regexp.MustCompile(`^Node\.js v\d+(\.\d+)*$`)
+var errorLine = regexp.MustCompile(`^\w*Error\b.*:`)
 
 // lastLine is an indexer's own last word: go run's "exit status 1" below it
 // isn't the indexer speaking, and hid what it said (grosgrain).
 func lastLine(msg string) string {
 	lines := strings.Split(strings.TrimSpace(msg), "\n")
-	if len(lines) > 1 && goRunExit.MatchString(strings.TrimSpace(lines[len(lines)-1])) {
-		lines = lines[:len(lines)-1]
+	for _, runtime := range []*regexp.Regexp{goRunExit, nodeVersion} {
+		for len(lines) > 1 && (runtime.MatchString(strings.TrimSpace(lines[len(lines)-1])) || strings.TrimSpace(lines[len(lines)-1]) == "") {
+			lines = lines[:len(lines)-1]
+		}
+	}
+	// Under a stack, the error's own line says more than its last frame.
+	if last := strings.TrimSpace(lines[len(lines)-1]); strings.HasPrefix(last, "at ") {
+		for i := len(lines) - 1; i >= 0; i-- {
+			if l := strings.TrimSpace(lines[i]); errorLine.MatchString(l) {
+				return l
+			}
+		}
 	}
 	return strings.TrimSpace(lines[len(lines)-1])
 }

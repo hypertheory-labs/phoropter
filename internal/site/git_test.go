@@ -70,6 +70,9 @@ func TestLastLineSkipsGoRunsExitStatus(t *testing.T) {
 		"one\ntwo":        "two",
 		"exit status 2":   "exit status 2",
 		"  only line  \n": "only line",
+		// Node ends an uncaught error with its version (foulard).
+		"node:internal/x:1\n\nError: Cannot find module 'x'\nRequire stack:\n    at load (loader:1)\n\nNode.js v26.8.2\n": "Error: Cannot find module 'x'",
+		"Node.js v26.8.2": "Node.js v26.8.2",
 	} {
 		if got := lastLine(msg); got != want {
 			t.Errorf("lastLine(%q) = %q, want %q", msg, got, want)
