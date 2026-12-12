@@ -21,6 +21,10 @@ type Hit struct {
 	// found at, and the newest commit since then that changed its count in
 	// the file, with that commit's subject and Plan: trailer. Facts only.
 	LastFound, Removed, RemovedSubject, RemovedPlan string
+	// For a gone quote traced to its lines now (jersey): the trace, and the
+	// commit it was traced from.
+	Trace      *Trace
+	TracedFrom *Commit
 }
 
 // span is what an anchor covers at the generated commit: a file, and its
@@ -52,6 +56,9 @@ func anchoredSpan(place *Place, ref PlaceRef) span {
 			}
 		}
 		return s
+	case gen != nil && gen.Trace != nil && gen.Trace.How != "removed":
+		// A gone quote traced to its lines now covers them (jersey).
+		return span{gen.Trace.File, [][2]int{{gen.Trace.From, gen.Trace.To}}}
 	case gen != nil && gen.Status == "not-found":
 		return span{file: place.Full, lines: [][2]int{}}
 	}
@@ -112,8 +119,14 @@ func Affected(s *Site, touches func(file string, lines [][2]int) bool) []Hit {
 			if len(sp.lines) > 0 {
 				h.Line = sp.lines[0][0]
 			}
+			if gen, _ := views(place, ref); gen != nil && gen.Trace != nil && gen.Trace.How != "removed" {
+				h.Trace, h.TracedFrom = gen.Trace, gen.TracedFrom
+				if gen.Trace.Marked > 0 {
+					h.Line = gen.Trace.Marked
+				}
+			}
 			h.Gone = sp.lines != nil && len(sp.lines) == 0
-			if h.Gone && s.Context != nil {
+			if (h.Gone || h.Trace != nil) && s.Context != nil {
 				if _, last := views(place, ref); last != nil {
 					h.LastFound = last.Short
 					h.Removed, h.RemovedSubject, h.RemovedPlan = removedBy(s.Context.Repo, ref.Anchor.Quote, last.SHA, s.Generated.SHA, sp.file)
@@ -248,7 +261,7 @@ func LensLine(h Hit) string {
 	if h.Line > 0 {
 		where = fmt.Sprintf("%s:%d", h.File, h.Line)
 	}
-	if h.Gone {
+	if h.Gone || h.Trace != nil {
 		// Commits and subjects, never what they mean (madras).
 		note := "its quote isn't found there now"
 		if h.LastFound != "" {
@@ -260,6 +273,9 @@ func LensLine(h Hit) string {
 				note += ", Plan: " + h.RemovedPlan
 			}
 			note += ")"
+		}
+		if h.Trace != nil {
+			note += "; " + h.Trace.Where()
 		}
 		return fmt.Sprintf("- %s — %s, at `%s`; %s", wrapSpan(h.Doc.File+" › "+h.Entry.Title), strings.ToLower(h.Entry.Kind), where, note)
 	}

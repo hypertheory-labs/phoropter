@@ -491,6 +491,7 @@ func ResolveEntries(cx *Context, p *Plan, d *Doc, commits []Commit, packages map
 				ra.Views = append(ra.Views, ResolveAt(repo, t, anchor.Quote, anchor.HasQuote, c, idx))
 			}
 			ra.Views = Collapse(ra.Views)
+			traceGone(repo, t, anchor, ra.Views)
 		}
 	}
 }
@@ -592,4 +593,31 @@ func placeFor(places map[string]*Place, t Target, generatedIndex map[string]Defi
 	}
 	places[key] = p
 	return p
+}
+
+// traceGone traces a file anchor's quote when it isn't found at the
+// generated commit, from the last of the anchor's own commits where it was
+// (jersey): the as-built head, else the base.
+func traceGone(repo *Repo, t Target, anchor Anchor, views []*View) {
+	if t.Kind != TFile || len(t.Path) > 0 || !anchor.HasQuote || len(views) == 0 {
+		return
+	}
+	gen := views[len(views)-1]
+	if gen.Role != "generated" || (gen.Status != "not-found" && gen.Status != "no-file") {
+		return
+	}
+	var from *View
+	for _, v := range views[:len(views)-1] {
+		if v.Status == "found" && (from == nil || v.Role == "as-built head") {
+			from = v
+		}
+	}
+	if from == nil {
+		return
+	}
+	c := Commit{SHA: from.SHA, Short: from.Short, Role: from.Role}
+	to := Commit{SHA: gen.SHA, Short: gen.Short, Role: gen.Role}
+	if tr := TraceQuote(repo, t.File, anchor.Quote, c, to); tr != nil {
+		gen.Trace, gen.TracedFrom = tr, &c
+	}
 }

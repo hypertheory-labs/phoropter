@@ -367,6 +367,16 @@ and `files/` and `symbols/` every place plans anchor. Each place lists the plans
 touch it, newest first. The [profile](../profile/) defines every link relation and microdata
 property, so an agent can read the same pages a person does.
 
+An anchor shows what it pointed at on its own commits, so that's never lost. When a
+file anchor's quote isn't in the file now, the page traces it: git's diff read forward
+from the last of the plan's commits where the quote was found, following renames. The
+trace says one of three things. The quote **moved**: it's in another file now, renamed
+or not. Its lines were **replaced**: here are the lines that took their place, and on a
+longer replacement, the one most like the quote, which is a guess. Or they were
+**removed**, with the commit that removed them. The status still says `not-found`,
+because the quote isn't there; the trace is what's there instead. A plan that wants
+the new lines anchors them itself. Plans aren't edited to follow code.
+
 An agent should read the HTML itself, with `curl` or anything else that doesn't convert
 it. A fetch tool that turns the page into markdown keeps the words and drops the link
 relations and microdata, and those are most of what a page says: every full commit, an

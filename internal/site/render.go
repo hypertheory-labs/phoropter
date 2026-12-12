@@ -759,8 +759,38 @@ func viewHTML(v *View) string {
 <meta itemprop="matches" content="%d">%s%s%s
 <span class="note" itemprop="note">%s</span>
 </figcaption>
-%s
-</figure>`, v.Status, esc(v.Role), v.SHA, esc(v.Short), v.Status, file, v.Matches, strings.Join(matches, ""), rng, sameAs, inline(v.Note), strings.Join(code, "\n"))
+%s%s
+</figure>`, v.Status, esc(v.Role), v.SHA, esc(v.Short), v.Status, file, v.Matches, strings.Join(matches, ""), rng, sameAs, inline(v.Note), strings.Join(code, "\n"), traceHTML(v))
+}
+
+// traceHTML: where a gone quote's lines went (jersey), its own item inside
+// the view, so its code isn't read as the view's.
+func traceHTML(v *View) string {
+	t := v.Trace
+	if t == nil {
+		return ""
+	}
+	marked, removed, code, from := "", "", "", ""
+	if t.Marked > 0 {
+		marked = fmt.Sprintf(`<meta itemprop="markedLine" content="%d">`, t.Marked)
+	}
+	if t.Removed != "" {
+		removed = fmt.Sprintf(`<meta itemprop="removedIn" content="%s">`, esc(t.Removed))
+	}
+	if t.Hunk != nil {
+		code = "\n" + hunkHTML(*t.Hunk)
+	}
+	if v.TracedFrom != nil {
+		from = fmt.Sprintf(`<meta itemprop="from" content="%s">`, v.TracedFrom.SHA)
+	}
+	words := ""
+	if v.TracedFrom != nil {
+		words = t.Words(*v.TracedFrom)
+	}
+	return fmt.Sprintf(`
+<div class="trace" itemprop="trace" itemscope>
+<p class="meta">%s<meta itemprop="how" content="%s"><meta itemprop="file" content="%s"><meta itemprop="startLine" content="%d"><meta itemprop="endLine" content="%d">%s%sTraced through git’s diffs: <span itemprop="note">%s</span></p>%s
+</div>`, from, esc(t.How), esc(t.File), t.From, t.To, marked, removed, inline(words), code)
 }
 
 // matchHTML: one item per match, so a reader finds the quote's lines without

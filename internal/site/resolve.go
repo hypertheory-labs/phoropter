@@ -84,6 +84,8 @@ type View struct {
 	Hunks            []Hunk
 	Note             string // plain words for the reader
 	SameAs           string // short sha of the as-built head this view matches exactly; its code is not repeated
+	Trace            *Trace // generated, when the quote's gone: where its lines went (jersey)
+	TracedFrom       *Commit
 }
 
 func newView(c Commit) *View {
