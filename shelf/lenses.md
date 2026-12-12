@@ -79,3 +79,21 @@ The lines that set the limits, kept because they're Jeff's:
   revolt." A lens has no state: no open or done, no date, no owner.
 - A lens is a proto-plan: gather, with a question, then a conversation, then a draft or
   a plan. Each step is thrown away once the next holds what mattered.
+
+**Magnets, or intuition pumps** (Jeff and Claude, 2026-12-12, after the cross-person
+trial). This comes back to "a shelf home for lenses", now with a reason a trial showed.
+- **The shape.** A seed is a sentence with no references. A magnet is a seed that
+  collects references as work passes it: "sliding panes, as navigation? Watching, not
+  doing." Work that bears on it adds a reference and says so, which is the trial's
+  watch-lens prompt.
+- **Blast radius.** `affected` run over a lens's references: the entries already
+  anchored where the idea would land. That's material for a draft, and the way a magnet
+  becomes a plan. The reverse trip exists already: Declines gathered into a lens.
+- **Cold magnets.** When each last attracted something, as a fact. The shelf
+  accumulates, and this would show it without calling anything stale.
+- **Shared or personal.** A magnet the next session can't see attracts nothing, and
+  lenses are gitignored.
+- **Agency.** Jeff: magnets are a bit of agency for Claude. When something is "an idea
+  to keep, not work to do", Claude makes it a seed or magnet itself, without asking.
+- **Where it ends up.** The shelf should eventually leave this repository. Some seeds
+  are really issues (gaps), and things pile up there. Audit it first.
