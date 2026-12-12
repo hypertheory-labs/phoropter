@@ -17,3 +17,13 @@ wrote the draft. What's left:
   spans a compaction. The name is arbitrary ("brenda+grosgrain" would do, though Jeff
   won't); what counts is that the record makes "was that this context?" checkable, by
   possession, not recollection.
+
+## Two agents in one plan (from across-people, 2026-12-11)
+
+"Claude" as every source is odd once two agents meet in one plan (the dev's, the
+maintainer's). "(Dev's Claude)" works as a convention today. A DID per agent session (a
+decentralized identifier, as atproto uses) would make it checkable; Chad Fowler's IRC
+for agents does something like it. The trial (tobralco, 2026-12-12) adds a case: on
+software-center's #21, the contributor's comments and Jeff's came from the same GitHub
+account, so the forge's author line was wrong for half the thread. Only the plan's own
+sources ("Jeff", "Claude, not asked") said who decided what.
