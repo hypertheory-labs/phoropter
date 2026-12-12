@@ -104,3 +104,12 @@ trial). This comes back to "a shelf home for lenses", now with a reason a trial 
   moved since it was written. Then either restate it now as a magnet, with a fresh reason
   and today's references, so later work shows whether it has legs; or name it as a gap
   (an issue); or let it go. Either way the seed file goes. Compost becomes soil.
+- **Out of sight, out of mind** (Jeff). A fresh session sees only what it loads, so a
+  file in `shelf/` doesn't exist until someone says "audit the shelf". Even then, an
+  ungrounded seed costs tokens to judge, or turns to junk. A magnet needs two things a
+  seed lacks:
+  - **Grounding.** References, so phoropter can say what moved.
+  - **Surfacing where it's relevant.** It shows up on a page already read: chintz's Now
+    lists lenses on the home page. And at the moment of work: `check` on a draft could
+    say "a magnet watches this" beside an anchor, the way cheviot says "a snapshot rests
+    on this". That reuses `Touches`, with lens references as the evidence.
