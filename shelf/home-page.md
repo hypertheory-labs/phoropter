@@ -14,3 +14,16 @@ on every page rather than more on the home page.
 To weigh: the header already has home, lenses, guide and profile; a nav is on every page,
 so it's part of what an agent reads; and the profile's `index` rel already names every
 list, so this may be mostly layout, not new API.
+
+## A second reader: a stranger, from a GitHub Page
+
+Jeff, 2026-12-12: phoropter's own built site could be the project's GitHub Page. That's the
+best demo phoropter has, since the product is the site. That reader needs a front door, not
+an index: what this is, and where to start, before 111 plans. So the home page serves two
+readers, and the stranger is the harder one. Also before publishing:
+- quiet the "Already here" sections (a heading anchor lists the whole file);
+- add a CI job to build the site, which will show the indexer friction;
+- phoropter first, not software-center (it's moving to Gitea, which has no Pages).
+
+A built site has no lenses or drafts, so nothing private gets out. After the trial
+(tobralco, the cross-person trial in software-center).
