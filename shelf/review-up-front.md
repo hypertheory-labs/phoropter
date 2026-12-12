@@ -145,6 +145,11 @@ landing is the first approval, the approval of intent.*
 condition for "go". It's a claim the contributor can correct before building, and it's
 what the review after the code checks against.*
 
+*It works in both directions. The contributor, afterwards: "having your own understanding
+written out at the end made it obvious when it was time to start building." That's what
+any developer wants before starting: confidence that the two of them mean the same thing.
+A plain "LGTM" doesn't give that.*
+
 ## 7. Go → Building (under 40 min, to the close)
 
 *Specs first, then the handler, the BFF and the tests: 219 of 220 pass. The one failure is
