@@ -21,3 +21,6 @@
   Bears on `one-server.md` both ways. Jeff: reading from anywhere is right; say so
   with a banner, something like "not in this repository: read only", rather than
   letting the first write fail.
+
+Jeff, 2026-12-13: not sure it serves now. What happens to the TUI (a reader, a CLI, only
+its writing jobs) is a conversation to have first, a revisit of dowlas if it changes.

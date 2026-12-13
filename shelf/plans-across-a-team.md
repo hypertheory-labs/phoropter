@@ -62,3 +62,7 @@ Parked drafts are a fact the home page could list.
   older than our current thinking", after Jeff said the first draft was too subtle.
   But the subtle version is the one Jeff praised as the bookshop move. Which one Jeff
   wants is worth settling, because a memory makes it stick.
+
+Jeff, 2026-12-13, turning the shelf: let it ripen. Lots to think about, and it should be
+tested in more trials before it becomes a view. `snapshots/across-people.md` took the
+part one trial supports.

@@ -27,3 +27,6 @@ for agents does something like it. The trial (tobralco, 2026-12-12) adds a case:
 software-center's #21, the contributor's comments and Jeff's came from the same GitHub
 account, so the forge's author line was wrong for half the thread. Only the plan's own
 sources ("Jeff", "Claude, not asked") said who decided what.
+
+Jeff, 2026-12-13, turning the shelf: it stays, maybe as a view of where identity is
+heading once a question needs it.

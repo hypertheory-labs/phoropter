@@ -48,3 +48,6 @@ none since), not zero; all 26 symbols still exist, 9 with drifted quotes falling
 the declaration. They held up when used. That favors "Claude just doesn't reach for
 them" over "they add little", and makes the Roslyn measurement in software-center
 matter more.
+
+Jeff, 2026-12-13: of "snapshots worth taking" above, "how a plan points at code" is now
+`snapshots/pointing-at-code.md`, with the symbol-anchor correction in it.

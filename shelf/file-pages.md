@@ -31,3 +31,6 @@ every plan that touches these lines. The reason: "anything in VS Code (or other 
 supporting editor) is assuming humans will want to edit the code." It keeps the guard:
 you arrive from a plan's place and explore outward. Gimlet declined an LSP adapter for
 v0, so an LSP would start as a revisit of that decline, and this may make it unneeded.
+
+Jeff, 2026-12-13, turning the shelf: it stays. Not the right approach as written, but it
+feeds a conversation about an LSP, or the reading mode instead of one.
