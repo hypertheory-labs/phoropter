@@ -242,7 +242,7 @@ func (h *handler) withNow(page string) string {
 	}
 	lenses := ReadLenses(h.site, h.repoDir)
 	for _, l := range lenses {
-		items = append(items, fmt.Sprintf(`<li itemprop="lens" itemscope>A lens: <a itemprop="url" href="lenses/%s/"><span itemprop="title">%s</span></a> <span class="meta"><span itemprop="itemCount">%d</span> items</span></li>`, esc(l.Name), inline(l.Title), len(l.Items)))
+		items = append(items, fmt.Sprintf(`<li itemprop="lens" itemscope>A lens: <a itemprop="url" href="lenses/%s/"><span itemprop="title">%s</span></a> <span class="meta">%s</span></li>`, esc(l.Name), inline(l.Title), lensCount(l)))
 	}
 	now := `<p>Nothing open: no draft, no notes on landed plans, and no lenses.</p>`
 	if len(items) > 0 {
@@ -399,6 +399,10 @@ func (h *handler) withDraftLink(page, here string) string {
 		page = strings.Replace(page, welcomeStart, welcomeDraft(Rel(dir, "draft/")), 1)
 	}
 	page = homeLinkRE.ReplaceAllString(page, "$1\n"+strings.Join(links, "\n"))
+	// Every page it serves says it's local, so it can't be mistaken for the
+	// published site (pongee). A built page never has this.
+	page = strings.Replace(page, `<header class="provenance" itemscope>`, `<header class="provenance local" itemscope>`, 1)
+	page = strings.Replace(page, `<span class="links">`, `<span class="links"><span class="local-badge" itemprop="served">local</span>`, 1)
 	if h.stale != nil {
 		page = strings.Replace(page, "</header>\n", "</header>\n"+staleNotice(h.stale, h.site), 1)
 	}
@@ -412,4 +416,17 @@ const wsaeaddrinuse = syscall.Errno(10048)
 // addrInUse says a listen failed because the port is taken, on any system.
 func addrInUse(err error) bool {
 	return errors.Is(err, syscall.EADDRINUSE) || errors.Is(err, wsaeaddrinuse)
+}
+
+// lensCount is a lens's size for the home page's Now: its references, or
+// "notes only" when it's all prose (pongee). itemCount keeps its value.
+func lensCount(l *Lens) string {
+	if len(l.Items) == 0 && (l.Intro != "" || l.Closing != "") {
+		return `<data itemprop="itemCount" value="0">notes only</data>`
+	}
+	word := "items"
+	if len(l.Items) == 1 {
+		word = "item"
+	}
+	return fmt.Sprintf(`<span itemprop="itemCount">%d</span> %s`, len(l.Items), word)
 }

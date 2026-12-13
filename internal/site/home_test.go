@@ -60,7 +60,7 @@ func TestHomeIsAFrontDoor(t *testing.T) {
 	got := h.withNow(page)
 	for _, want := range []string{
 		`<li>The draft: <a rel="draft" href="draft/">Next thing</a></li>`,
-		`<a itemprop="url" href="lenses/watch/"><span itemprop="title">Watching A</span></a> <span class="meta"><span itemprop="itemCount">1</span> items</span>`,
+		`<a itemprop="url" href="lenses/watch/"><span itemprop="title">Watching A</span></a> <span class="meta"><span itemprop="itemCount">1</span> item</span>`,
 		`<data itemprop="count" value="1">1 lens</data>`,
 	} {
 		if !strings.Contains(got, want) {

@@ -337,6 +337,24 @@ snapshot is code the view rests on that no plan explains yet. In a repository wi
 plans, all of it is. Run `phoropter check snapshots/<topic>.md` before committing one;
 it checks a lens in `drafts/lenses/` the same way.
 
+Every bullet in a snapshot is a piece of evidence, wherever it sits. A list in the
+prose is numbered, or `check` will report its lines as references that name nothing.
+
+Between the view and the evidence, prose of your own. These parts have earned their
+place so far, and none is required:
+
+- **Read this when…:** the situation that should send someone here, for whoever's in
+  the pair. It's what makes a view findable by need, not by name.
+- **How sure we are:** what it rests on (one trial, daily use, a measurement) and what
+  that didn't settle. No threshold: "enough" depends on what's being decided.
+- **Evidence wanted:** what would settle it. A later plan that bears on it can anchor a
+  Guess here, and it shows on the view's page until a retake weighs it.
+- **What it's for:** how it ends. It graduates into a guide, or it's abandoned, and
+  either way the commit that deletes it says why.
+- **Against:** a note under a piece of evidence, starting `Against:`, says how that piece
+  pushes back on the view. Look for these when taking or retaking one. A view with none
+  should mean you looked.
+
 ### Using one
 
 **Start a change from it.** Before a draft, read the views it will work under, or take
@@ -520,9 +538,15 @@ jobs:
       #     go install github.com/scip-code/scip-go/cmd/scip-go@latest
       #     go install github.com/hypertheory-labs/phoropter/cmd/phoropter-index-scip-go@latest
       - run: phoropter build --out site
-      - uses: actions/upload-pages-artifact@v3
+      # Packaged here, not with actions/upload-pages-artifact: that leaves out .github/,
+      # and a plan can anchor a file there.
+      - run: tar --dereference --hard-dereference --directory site -cf "$RUNNER_TEMP/artifact.tar" .
+      - uses: actions/upload-artifact@v4
         with:
-          path: site
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
       - id: deploy
         uses: actions/deploy-pages@v4
 ```

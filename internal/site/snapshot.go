@@ -503,8 +503,8 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 				explained = fmt.Sprintf(`<p class="pair">Explained by: %s.</p>`, strings.Join(links, "; "))
 			}
 		}
-		items = append(items, fmt.Sprintf(`<li itemprop="evidence" itemscope>
-%s%s%s</li>`, anchorHTML(here, nil, it.Anchor), note, explained))
+		items = append(items, fmt.Sprintf(`<li itemprop="evidence" itemscope id="evidence-%d">
+%s%s%s</li>`, len(items)+1, anchorHTML(here, nil, it.Anchor), note, explained))
 	}
 
 	var sinceItems []string

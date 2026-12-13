@@ -171,6 +171,7 @@ func home(s *Site) Page {
 <p>Every guess, answered or not, with what followed it: <a rel="index" href="%s">guesses</a>.</p>
 </section>
 <section>
+<nav aria-label="Everything, listed">
 <h2>Everything, listed</h2>
 <ul>
 %s
@@ -180,6 +181,7 @@ func home(s *Site) Page {
 %s
 %s
 %s</ul>
+</nav>
 <h3>From a terminal</h3>
 <ul>
 <li><code>phoropter affected &lt;file&gt;</code> lists every entry anchored in a file, symbols included.</li>
@@ -272,28 +274,51 @@ func readmeHTML(s *Site) string {
 	if !ok {
 		return ""
 	}
+	// Paragraphs, until the first that doesn't end with a colon (pongee): a
+	// colon promises what follows, so the front door doesn't stop there.
+	var paras [][]string
 	var para []string
 	for _, line := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
 		t := strings.TrimSpace(line)
-		if len(para) == 0 && (t == "" || strings.HasPrefix(t, "#")) {
+		if len(para) == 0 && (t == "" || (len(paras) == 0 && strings.HasPrefix(t, "#"))) {
 			continue
 		}
-		if t == "" {
+		if t != "" {
+			para = append(para, t)
+			continue
+		}
+		paras = append(paras, para)
+		done := !strings.HasSuffix(para[len(para)-1], ":")
+		para = nil
+		if done {
 			break
 		}
-		para = append(para, t)
 	}
-	if len(para) == 0 || !proseOpen.MatchString(para[0]) {
+	if len(para) > 0 {
+		paras = append(paras, para)
+	}
+	if len(paras) == 0 || !proseOpen.MatchString(paras[0][0]) {
 		return ""
 	}
-	p := mdLinkRE.ReplaceAllStringFunc(strings.Join(para, " "), func(m string) string {
-		sm := mdLinkRE.FindStringSubmatch(m)
-		if strings.HasPrefix(sm[2], "http://") || strings.HasPrefix(sm[2], "https://") {
-			return m
+	var ps []string
+	for _, pl := range paras {
+		if !proseOpen.MatchString(pl[0]) {
+			break
 		}
-		return sm[1]
-	})
-	return fmt.Sprintf("<blockquote class=\"readme\"><p>%s</p></blockquote>\n<p class=\"meta\">From <code>%s</code>, its first paragraph.</p>\n", inline(p), esc(file))
+		p := mdLinkRE.ReplaceAllStringFunc(strings.Join(pl, " "), func(m string) string {
+			sm := mdLinkRE.FindStringSubmatch(m)
+			if strings.HasPrefix(sm[2], "http://") || strings.HasPrefix(sm[2], "https://") {
+				return m
+			}
+			return sm[1]
+		})
+		ps = append(ps, "<p>"+inline(p)+"</p>")
+	}
+	what := "its first paragraph"
+	if len(ps) > 1 {
+		what = "its opening"
+	}
+	return fmt.Sprintf("<blockquote class=\"readme\">%s</blockquote>\n<p class=\"meta\">From <code>%s</code>, %s.</p>\n", strings.Join(ps, ""), esc(file), what)
 }
 
 func snapshotCount(n int) string {
@@ -972,7 +997,7 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 <span class="links"><a class="home-link" href="%s">home</a>
 <a rel="help" href="%s">guide</a>
 <a class="profile-link" href="%s">profile</a>
-<a class="views-link" href="%s">views</a>%s</span>
+<a class="views-link" href="%s">views</a>%s%s</span>
 <p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="%s">profile</a> says what they mean.</p>
 </header>
 <main>
@@ -980,7 +1005,16 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 </main>
 </body>
 </html>
-`, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "profile/"), Rel(here, "snapshots/"), repoLink(s), Rel(here, "profile/"), main)}
+`, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "profile/"), Rel(here, "snapshots/"), guidesLink(s, here), repoLink(s), Rel(here, "profile/"), main)}
+}
+
+// guidesLink is the header's link to guides/, when the repository has guides
+// of its own (pongee); otherwise guide/ already links all guides/ would hold.
+func guidesLink(s *Site, here string) string {
+	if len(s.Guides) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("\n<a class=\"guides-link\" href=\"%s\">guides</a>", Rel(here, GuideDir+"/"))
 }
 
 // repoLink is the header's link to the code (chenille), when origin gives one.
