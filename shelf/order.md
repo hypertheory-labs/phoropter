@@ -14,9 +14,10 @@ half moved into pages), and paths and select-choices (the TUI's ledger in
 
 **Docs are views now** (2026-12-13): a doc topic is a snapshot, written for whoever's in the
 pair, with its trials as affidavits. Turned so far: contributing became
-`snapshots/across-people.md`; trial became `snapshots/starting-a-repository.md`;
-documentation, aspirational-snapshots and snapshots-in-init became magnets. Still to
-turn: lenses, one-server, exceptions, draft-places, trailers, tests.
+`snapshots/across-people.md`; trial became `snapshots/starting-a-repository.md`; lenses,
+one-server and trailers became `snapshots/lenses.md`, `serving.md` and `trailers.md`;
+documentation, aspirational-snapshots, snapshots-in-init, tests, exceptions and
+draft-places became magnets.
 
 **Staying, to ripen:** plans-across-a-team (needs more trials), identity, file-pages
 (for an LSP conversation), re-check (with a magnet), reading-the-ground, review-up-front.
