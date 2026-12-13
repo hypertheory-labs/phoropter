@@ -1,12 +1,12 @@
 ---
-at: 2af03fe
+at: 81fb88b
 ---
 
 # A change across people
 
 **View (Jeff and Claude, from one trial):** when the person who does the work isn't the person who approves it, the review happens on the draft, before any code. The contributor posts each version of the draft whole, and the reviewer annotates and pushes back on it. The plan lands on trunk first, which approves the intent. The reviewer then writes their own understanding on the thread, and that is the signal to build. The as-built comes back, and closing the issue approves the understanding. Nothing needs building for this: a forge's issue comments carry it, and the reviewer never reads the diff, only the test for whatever is genuinely new.
 
-**Read this when** the person talks about another contributor, an issue someone else will pick up, a pull request, reviewing before the code instead of after, or handing work to another agent. It's how that has gone here, so you don't have to invent a process.
+**Read this when** a change involves another contributor, an issue someone else will pick up, a pull request, reviewing before the code instead of after, or handing work to another agent. It's how that has gone here, so nobody has to invent a process.
 
 **How sure we are:** one trial (tobralco, software-center's #21, 2026-12-12, about an hour of the reviewer's time). Both of its guesses held, once. Treat each step as something that worked one time, not a rule. The trial didn't settle whether it holds with a pull request rather than trunk, with a reviewer who isn't the project's lead, or with a forge where the two sides aren't one account.
 
