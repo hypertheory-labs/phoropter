@@ -5,6 +5,12 @@ ground, kept together because together they add up to more than each one alone (
 premises in both senses, propositions and a place to live). Changing one is a
 conversation, not an edit.
 
+- **The code is not the work.** Jeff, from his training materials: "The code is the
+  crystallization of understanding. Production capacity has lapped understanding
+  capacity, and only two moves are available: lower what we mean by software, or move
+  the primary artifact out of the code and into the understanding itself. This work is
+  the second move." Plans, views and as-builts are that artifact, and drift means
+  something because the crystal can be held up against what it crystallized from.
 - **Understanding keeps pace with the work.** Coverage, speed and output come second
   to whether the person still knows what the code is for. When a name won't come or
   the next line isn't obvious, that's usually the first sign it's slipping, not a lapse
