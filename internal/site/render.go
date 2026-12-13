@@ -44,6 +44,10 @@ func RenderSite(s *Site, guide Guide) []Page {
 	for _, sn := range s.Snapshots {
 		pages = append(pages, SnapshotPage(s, sn))
 	}
+	pages = append(pages, GuidesPage(s))
+	for _, g := range s.Guides {
+		pages = append(pages, GuidePage(s, g))
+	}
 	return pages
 }
 
@@ -174,6 +178,7 @@ func home(s *Site) Page {
 %s
 %s
 %s
+%s
 %s</ul>
 <h3>From a terminal</h3>
 <ul>
@@ -185,6 +190,7 @@ func home(s *Site) Page {
 		NowMarker, homeViews(s, here), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"),
 		listItem(here, "plans/", "plans", "Every plan, oldest first, in the order they were added", len(s.Plans), "plan", "plans"),
 		listItem(here, "snapshots/", "snapshots", "The current view on each topic", len(s.Snapshots), "snapshot", "snapshots"),
+		listItem(here, "guides/", "guides", "How we do things here, phoropter’s own guide first", len(s.Guides)+1, "guide", "guides"),
 		listItem(here, "guesses/", "guesses", "Every guess as a stream: what was guessed, restated and answered", guesses, "stream", "streams"),
 		listItem(here, "files/", "files", "Each file plans point at, with the entries anchored in it", files, "file", "files"),
 		listItem(here, "symbols/", "symbols", "Each symbol plans point at, with the entries anchored at it", symbols, "symbol", "symbols"),

@@ -365,14 +365,20 @@ the earlier ones, and the page lists them. When a plan explains code a snapshot 
 the retake can cite the entry instead, since the entry carries the reason. A plan that
 showed something nobody had a view on is a reason to take a new snapshot.
 
-**Delete it only when the topic stops mattering.** Changing your mind is always a
-retake, even to "we don't do this anymore." Deleting a snapshot says only that the topic
-isn't one you keep a view on.
+**Delete it only when the topic stops mattering, or it graduates.** Changing your mind
+is always a retake, even to "we don't do this anymore." Deleting a snapshot says only
+that the topic isn't one you keep a view on, or that a guide holds it now.
 
 **Grow larger views from smaller ones.** A snapshot's evidence can be another snapshot,
 and its page links to it with its view. A view over several topics ("how we think about
 user experience") is a snapshot citing theirs, taken when the shape is there, not
 written first.
+
+**Graduate it into a guide.** When a view is settled enough to teach, a plan graduates
+it: an entry anchored at the snapshot says why it's settled (usually the trials it rests
+on, and what's no longer against it), and `where (new): guides/<name>.md` names the
+guide. The plan's work writes the guide and deletes the snapshot in the same commit, so
+the view's history ends saying where it went.
 
 ### What its page shows
 
@@ -390,6 +396,25 @@ question, and a person signs the answer.
   kept current by retaking.
 - **A mission statement.** Larger views are named once their parts exist, not first.
 - **A score.** There's no threshold to stay under, only a view to look back at.
+
+## Guides
+
+A guide is how we do something here, in the present tense, for whoever reads it: a
+person, an agent, someone new. Guides are the markdown files in `guides/`, and the site
+lists them at `guides/`, after "Using phoropter", which is this guide. A guide isn't
+gospel. It's our thinking, and the plan behind it shows the reasons, so different
+thinking knows what to argue with.
+
+A guide comes from a plan, usually one that graduates a view (above). Don't drop a file
+in `guides/` without one: something important enough to teach is important enough to
+say why. After that, a guide changes along with the code it describes, carried by
+whatever plan's work changed it. Wording is free. A change to what it claims is a
+decision, so it's a plan, usually a revisit of the one that graduated it.
+
+A guide's page shows what it rests on (the entries anchored at it, the graduating plan
+first), what's touched it since it last changed, and every commit that changed it, each
+with the plan its `Plan:` trailer names. A change with no plan shows as unplanned, which
+is fine for a clearer sentence, and worth a look if the guide now says something else.
 
 ## Older plans
 
