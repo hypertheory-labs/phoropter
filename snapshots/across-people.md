@@ -1,5 +1,5 @@
 ---
-at: 3522f16
+at: 2af03fe
 ---
 
 # A change across people
@@ -29,6 +29,7 @@ With a pull request instead of trunk, the plan needs its own earlier merge, a sq
     Step 5, and why it comes after the draft is agreed, not before.
 - `plans/2026-12-12-tobralco.as-built.md › The thread ran on public GitHub, from another machine, not on a private Gitea`
     Hand-copying notes through a forge, and what it cost.
+    Against: "nothing needs building" held only because notes are placed by their quotes. The copy broke the line numbers and the notes header. A second trial with more notes might say otherwise.
 - `plans/2026-12-12-tobralco.as-built.md › From the draft alone, Jeff can say what the change will do, and his sentences still hold after it lands`
     The first affidavit: understanding from the plan held after the work.
 - `plans/2026-12-12-tobralco.as-built.md › Jeff's time goes to questions on the draft, not to reading the PR`
