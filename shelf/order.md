@@ -23,6 +23,6 @@ draft-places became magnets.
 **Staying, to ripen:** plans-across-a-team (needs more trials), identity, file-pages
 (for an LSP conversation), re-check (with a magnet), reading-the-ground, review-up-front.
 
-**Needs a decision:** tui-tweaks (what happens to the TUI), pages (a plan when wanted).
+**Needs a decision:** tui-tweaks (what happens to the TUI). Pages became gauze (2026-12-13).
 
 Every note Jeff left on 2026-12-12 is answered. Nine seeds remain.
