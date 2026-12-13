@@ -12,13 +12,14 @@ affected (built; the rest is in reading-the-ground), home-page (chintz; the stra
 half moved into pages), and paths and select-choices (the TUI's ledger in
 `tui/docs/for-phoropter.md` already holds both).
 
-**Waiting on `docs/`** (Jeff's idea: a topic per file, outline-level, grounded so it can
-be checked for drift): documentation, lenses, one-server, exceptions,
-aspirational-snapshots, contributing, draft-places, trailers, tests.
+**Docs are views now** (2026-12-13): a doc topic is a snapshot, written for whoever's in the
+pair, with its trials as affidavits. Turned so far: contributing became
+`snapshots/across-people.md`; trial became `snapshots/starting-a-repository.md`;
+documentation, aspirational-snapshots and snapshots-in-init became magnets. Still to
+turn: lenses, one-server, exceptions, draft-places, trailers, tests.
 
 **Staying, to ripen:** plans-across-a-team (needs more trials), identity, file-pages
 (for an LSP conversation), re-check (with a magnet), reading-the-ground, review-up-front.
 
-**Needs a decision:** trial (an issue?), tui-tweaks (what happens to the TUI),
-snapshots-in-init (Jeff's before-and-after snapshots), indexing (to rewrite after the
-Roslyn trial), pages (a plan when wanted).
+**Needs a decision:** tui-tweaks (what happens to the TUI), indexing (to rewrite after
+the Roslyn trial), pages (a plan when wanted).
