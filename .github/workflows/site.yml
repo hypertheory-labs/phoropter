@@ -1,0 +1,40 @@
+# Builds phoropter's own site from its plans and deploys it to GitHub Pages (crinoline).
+name: Site
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # plans name old commits
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable # scip-go needs a newer Go than go.mod asks for
+      # The phoropter at this commit, and the Go indexer, so HEAD's symbols have code.
+      - run: |
+          go install .
+          go install ./cmd/phoropter-index-scip-go
+          go install github.com/scip-code/scip-go/cmd/scip-go@latest
+      - run: phoropter build --out site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
