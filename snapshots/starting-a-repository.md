@@ -1,16 +1,16 @@
 ---
-at: 6cd3ed2
+at: e36632a
 ---
 
 # Starting a repository
 
 **View (Jeff and Claude, from one trial):** a repository starts working this way from a draft, not from configuration. `phoropter init` writes "How we work here" as the first draft: hints for working this way, each with a default, which the pair reads, annotates and converts like any other plan. Adjusting it later is trimming sails, not rebuilding. A new agent needs only the pointer `init` prints, and a new machine needs only what `phoropter doctor` names. From there, the first real plan teaches more than any setup does.
 
-**Read this when** someone wants to start using phoropter in a repository, new or old, or asks what setting it up involves. It's how that has gone here, so nobody has to guess at a setup ritual.
+**Read this when** someone wants to start using phoropter in a new repository, or asks what setting one up involves. Adopting phoropter in a repository with years of history, and joining one where it's already in use, are different facets with no view yet: no trial has been through either. It's how that has gone here, so nobody has to guess at a setup ritual.
 
 **How sure we are:** one trial (Jeff's Windows VM, 2026-11-19), in a new, empty repository, with Copilot as the agent (it chose Claude Fable 5.5), given only `init`'s pointer. It converted "How we work here" and a pipeline test faithfully: answers folded in and attributed, an overruled Decline recorded honestly ("Copilot, then Jeff"). It left its fix to phoropter's clone uncommitted, because "that repository has its own plans". Later the same night it wrote the extension's first real plan, with four genuine Declines and an honest as-built. Its committed indexes built the site on a Mac in half a second. Two plans in, Jeff said it "seems much more entrained with the whole thing now." Several of the guesses below were answered "not tested" before the trial ran, and the trial is their evidence now, though nobody wrote it back. The trial didn't settle: a repository with years of history (the "looking back" half of `init`, never tried), a person new to phoropter (Jeff wasn't), or Claude Code as the agent.
 
-**Evidence wanted:** a repository with years of history going through `init`, and a person who has never seen phoropter, ideally both at once. A plan whose work bears on starting a repository can say so with a Guess anchored at this file, so it shows up here as a bet on this view until a retake weighs it.
+**Evidence wanted:** a person who has never seen phoropter, starting a new repository. (A repository with years of history going through `init` is evidence for adopting, a facet of its own.) A plan whose work bears on starting a repository can say so with a Guess anchored at this file, so it shows up here as a bet on this view until a retake weighs it.
 
 **What it's for:** confidence that a newcomer can start without a guide written for them. It graduates into a guide page once a trial with an old repository and a new person holds. It's abandoned if a newcomer needs someone beside them.
 
