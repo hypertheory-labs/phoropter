@@ -6,7 +6,7 @@ leaves the repository when it's empty (`shelf/lenses.md`, "Magnets"). Landed pla
 seeds by name, so a deleted seed is in git history, not lost.
 
 **Gone on 2026-12-12:** approaches (out of scope; it'll come back if it's worth it),
-ui-plugins, recipes (snapshots cover "watch this over time"), markdown-for-agents (ikat
+ui-plugins, plan-name-links (a UI's job), recipes (snapshots cover "watch this over time"), markdown-for-agents (ikat
 declined it; that Decline's anchor at the seed now shows as gone, which is true),
 affected (built; the rest is in reading-the-ground), home-page (chintz; the stranger
 half moved into pages), and paths and select-choices (the TUI's ledger in
