@@ -441,6 +441,71 @@ misses. `phoropter affected --since <ref>` lists the entries a change touches,
 uncommitted edits included. Both print a lens, so the list can be pruned, annotated, or
 saved to `drafts/lenses/`.
 
+## Publishing the site
+
+A published site is `phoropter build --out site`, put on any static host. There's no
+publish command, because hosting is the repository's choice. Four things are worth
+knowing first:
+
+- **It holds testimony only.** Plans, as-builts, snapshots, and the pages built from
+  them. Drafts, notes on landed plans, lenses and the home page's "Now" exist only on the
+  dev server, so nothing in progress gets out.
+- **It works under any path.** Every link is relative, so a site served at
+  `https://example.dev/<repo>/`, as GitHub Pages does, needs no setting.
+- **Index a plan's commits once, and commit the indexes.** Symbol anchors need an
+  indexer at each plan's commits. Run `phoropter index` on a machine that has the
+  indexers (`phoropter doctor` says which), and commit `.phoropter/index/`. Then a build
+  anywhere answers for those commits without the indexers.
+- **HEAD's symbols need the indexer where the site is built.** Without it, the site
+  still builds, and each symbol's page says it's not in the index at the generated
+  commit, with no code. Installing the indexers in CI fixes that. Whether it's worth it,
+  for example when an indexer's repository is private and CI would need a token to
+  clone it, is the repository's call.
+
+One workflow, for GitHub Pages. Any CI does the same steps: check out with full history
+(plans name old commits), install phoropter, optionally install the indexers, build,
+and upload. Use each action's current version.
+
+```yaml
+name: Site
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: go install github.com/hypertheory-labs/phoropter@latest
+      # Optional: the indexers HEAD's symbols need. Without them, those pages say
+      # "not in the index". For Go:
+      # - run: |
+      #     go install github.com/scip-code/scip-go/cmd/scip-go@latest
+      #     go install github.com/hypertheory-labs/phoropter/cmd/phoropter-index-scip-go@latest
+      - run: phoropter build --out site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+```
+
+Turn on Pages in the repository's settings, with GitHub Actions as the source. A
+repository whose plans shouldn't be public shouldn't publish them: nothing here is on by
+default.
+
 ## Where these rules came from
 
 Each rule here was decided in a plan, and those plans hold the reasons in full. They're
