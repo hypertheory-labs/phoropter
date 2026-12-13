@@ -1,5 +1,5 @@
 ---
-at: 3335ae9
+at: 6cd3ed2
 ---
 
 # Starting a repository
@@ -9,6 +9,8 @@ at: 3335ae9
 **Read this when** someone wants to start using phoropter in a repository, new or old, or asks what setting it up involves. It's how that has gone here, so nobody has to guess at a setup ritual.
 
 **How sure we are:** one trial (Jeff's Windows VM, 2026-11-19), in a new, empty repository, with Copilot as the agent (it chose Claude Fable 5.5), given only `init`'s pointer. It converted "How we work here" and a pipeline test faithfully: answers folded in and attributed, an overruled Decline recorded honestly ("Copilot, then Jeff"). It left its fix to phoropter's clone uncommitted, because "that repository has its own plans". Later the same night it wrote the extension's first real plan, with four genuine Declines and an honest as-built. Its committed indexes built the site on a Mac in half a second. Two plans in, Jeff said it "seems much more entrained with the whole thing now." Several of the guesses below were answered "not tested" before the trial ran, and the trial is their evidence now, though nobody wrote it back. The trial didn't settle: a repository with years of history (the "looking back" half of `init`, never tried), a person new to phoropter (Jeff wasn't), or Claude Code as the agent.
+
+**Evidence wanted:** a repository with years of history going through `init`, and a person who has never seen phoropter, ideally both at once. A plan whose work bears on starting a repository can say so with a Guess anchored at this file, so it shows up here as a bet on this view until a retake weighs it.
 
 **What it's for:** confidence that a newcomer can start without a guide written for them. It graduates into a guide page once a trial with an old repository and a new person holds. It's abandoned if a newcomer needs someone beside them.
 
@@ -28,7 +30,7 @@ What to expect, in order:
 - `plans/2026-11-19-muslin.as-built.md › An agent with only the pointer works as well as one with today's block`
     "Not tested" in the as-built; the trial is the evidence that it held, once, with Copilot.
 - `` plans/2026-11-19-muslin.as-built.md › `init` in a repository with no commits says so, as the rest of phoropter does ``
-    Against: the newcomer's first step is a commit with no plan. Jeff: "maybe it stays." A first plan with no `base:`, or a `phoropter new` that makes the commit, are the shapes if it moves.
+    Against: the newcomer's first step is a commit with no plan. Jeff, 2026-12-13: "half thought out", and it felt that way at the time; the indexer friction took the attention it needed. A first plan with no `base:`, or a `phoropter new` that makes the commit, are the shapes if it moves.
 - `` plans/2026-11-20-gingham.md › `init` tells a new repository from one with history, and says which it saw ``
     Came from the trial: the template assumed old code in an empty repository.
 - `plans/2026-11-20-gingham.as-built.md › Nobody on a new repository annotates "Looking back" as wrong`
