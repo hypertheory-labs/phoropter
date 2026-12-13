@@ -93,3 +93,25 @@ func TestAMovedGuideKeepsWhatItRestsOn(t *testing.T) {
 		t.Fatalf("the moved guide should rest on p: %+v", s.Guides)
 	}
 }
+
+// mull: an entry whose quote had drifted before the move still rests on the
+// moved guide.
+func TestAMovedGuideKeepsADriftedEntry(t *testing.T) {
+	root, git, write, commit := tempRepo(t)
+	write("notes/guides/a.md", "# A\n\nKeep this line.\n"+strings.Repeat("Other text that stays the same.\n", 20))
+	base := commit("2026-01-01T00:00:00Z", "guide")
+	write("plans/2026-01-02-p.md", "---\nbase: "+base[:7]+"\n---\n\n# P\n\n## Decision: Keep it\n- where: `notes/guides/a.md`\n- quote: `Keep this line.`\n\n**Because (t):** yes.\n")
+	commit("2026-01-02T00:00:00Z", "plan")
+	write("notes/guides/a.md", "# A\n\nKeep this one instead.\n"+strings.Repeat("Other text that stays the same.\n", 20))
+	commit("2026-01-03T00:00:00Z", "drift")
+	git("mv", "notes/guides", "guides")
+	commit("2026-01-04T00:00:00Z", "move")
+	repo := &Repo{Dir: root}
+	s, err := BuildSite(repo, "HEAD", NewStore(repo, t.TempDir(), nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Guides) != 1 || len(s.Guides[0].RestsOn) != 1 {
+		t.Fatalf("the moved guide should still rest on p, though its quote drifted: %+v", s.Guides[0].RestsOn)
+	}
+}

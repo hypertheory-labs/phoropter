@@ -129,14 +129,15 @@ func guideEntries(s *Site, g *RepoGuide) {
 	sort.SliceStable(g.Since, func(i, j int) bool { return added(g.Since[i]) > added(g.Since[j]) })
 }
 
-// movedTo: jersey traced the anchor's quote to file at the generated commit
-// (tussore), so a guide that was moved keeps the entries anchored at it.
+// movedTo: jersey traced the anchor's lines into file at the generated
+// commit, however they fared there (tussore, then mull), so a guide that was
+// moved keeps every entry anchored at it.
 func movedTo(ra *ResolvedAnchor, file string) bool {
 	if len(ra.Views) == 0 {
 		return false
 	}
 	t := ra.Views[len(ra.Views)-1].Trace
-	return t != nil && t.How == "moved" && t.File == file
+	return t != nil && t.File == file
 }
 
 // --- pages ---
