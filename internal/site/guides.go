@@ -106,7 +106,7 @@ func guideEntries(s *Site, g *RepoGuide) {
 		for _, d := range docs {
 			for _, e := range d.Entries {
 				for _, ra := range e.Resolved {
-					if ra.Target.File != g.File {
+					if ra.Target.File != g.File && !movedTo(ra, g.File) {
 						continue
 					}
 					r := EntryRef{Plan: p, Doc: d, Entry: e}
@@ -127,6 +127,16 @@ func guideEntries(s *Site, g *RepoGuide) {
 	}
 	sort.SliceStable(g.RestsOn, func(i, j int) bool { return added(g.RestsOn[i]) < added(g.RestsOn[j]) })
 	sort.SliceStable(g.Since, func(i, j int) bool { return added(g.Since[i]) > added(g.Since[j]) })
+}
+
+// movedTo: jersey traced the anchor's quote to file at the generated commit
+// (tussore), so a guide that was moved keeps the entries anchored at it.
+func movedTo(ra *ResolvedAnchor, file string) bool {
+	if len(ra.Views) == 0 {
+		return false
+	}
+	t := ra.Views[len(ra.Views)-1].Trace
+	return t != nil && t.How == "moved" && t.File == file
 }
 
 // --- pages ---

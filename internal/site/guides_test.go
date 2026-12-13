@@ -73,3 +73,23 @@ func TestAGuideSaysWhatItRestsOnAndItsHistory(t *testing.T) {
 		t.Errorf("guides/ should list Using phoropter, then Reviews:\n%s", list)
 	}
 }
+
+// tussore: a guide moved from notes/ keeps the entries whose quotes were
+// traced to its new path.
+func TestAMovedGuideKeepsWhatItRestsOn(t *testing.T) {
+	root, git, write, commit := tempRepo(t)
+	write("notes/guides/a.md", "# A\n\nKeep this line.\n")
+	base := commit("2026-01-01T00:00:00Z", "guide")
+	write("plans/2026-01-02-p.md", "---\nbase: "+base[:7]+"\n---\n\n# P\n\n## Decision: Keep it\n- where: `notes/guides/a.md`\n- quote: `Keep this line.`\n\n**Because (t):** yes.\n")
+	commit("2026-01-02T00:00:00Z", "plan")
+	git("mv", "notes/guides", "guides")
+	commit("2026-01-03T00:00:00Z", "move")
+	repo := &Repo{Dir: root}
+	s, err := BuildSite(repo, "HEAD", NewStore(repo, t.TempDir(), nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Guides) != 1 || len(s.Guides[0].RestsOn) != 1 || s.Guides[0].RestsOn[0].Plan.Name != "p" {
+		t.Fatalf("the moved guide should rest on p: %+v", s.Guides)
+	}
+}
