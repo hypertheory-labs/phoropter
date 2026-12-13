@@ -1,24 +1,27 @@
 # Seed: publish the site, on GitHub Pages or anywhere static
 
 From Jeff: "the ability to publish the site as a github pages thing." Gimlet chose a
-static site generator so a site could be "published, compared, or read from `file://`",
-and batik's index store makes it cheap to do in CI.
+static site generator so a site could be "published, compared, or read from `file://`".
+
+**The local half already exists** (Jeff asked, 2026-12-12): `phoropter build` writes the
+static site, and any static server or `file://` serves it. A built site holds only
+testimony: no drafts, no notes on landed plans, no lenses, no Now. So the first step of a
+plan is the CI half:
 
 - **A workflow** on push to main: check out with full history (plans name old commits),
-  set up Node and the indexers' toolchains, `phoropter build`, upload to Pages.
+  set up the indexers' toolchains, `phoropter build`, upload to Pages. It will show the
+  indexer friction, which is worth seeing.
 - **The committed index store pays off here:** the runner never re-indexes a plan's old
-  commit, which may need a toolchain the runner doesn't have. Only now gets indexed.
-- **A built site holds only testimony.** No drafts, no notes on landed plans. Work in
-  progress stays on the dev server.
-- **The agent gets a stable public URL** for the same hypermedia API.
+  commit. Only HEAD gets indexed (`shelf/indexing.md`'s correction: HEAD's index is local).
+- **Pages serves under `/<repo>/`.** Phoropter's links are relative, which should work but
+  needs checking (`shelf/one-server.md` has the same prefix question).
+- **Opt in, never default:** some repositories' plans shouldn't be public. A workflow file
+  `init` offers, or only documentation; not a `publish` command until it's wanted.
 
-To weigh: some repositories' plans shouldn't be public (opt in, never default); Pages
-serves under `/<repo>/`, and phoropter's links are relative, which should already work
-but needs checking; and whether it's a `phoropter publish` command, a workflow file
-that `init` writes, or just documentation.
-
-The demo (marigold, 2026-11-19): Jeff will show phoropter to a friend, Progressive's AI
-Capability Lead, and the repository is public now. "You can just generate the site, here
-it's the GitHub Pages page, you can see the history of every decision." And: annotate
-what the person watching says, in the format, as notes on the plans you're looking at
-or a lens. The format taking in the conversation about itself.
+**The reader is a stranger** (Jeff, 2026-12-12, from the home-page seed): phoropter's own
+site as its GitHub Page is the best demo it has, since the product is the site. Chintz made
+the home page a front door (the README's first paragraph, views, lists with counts), and
+its guess "a stranger can say what the project is from the home page alone" is what a
+published site would test. Still to do before publishing: quiet the "Already here"
+sections (a heading anchor lists the whole file). Phoropter first; software-center moves
+to Gitea, which has no Pages.

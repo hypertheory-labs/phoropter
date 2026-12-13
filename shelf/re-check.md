@@ -38,3 +38,7 @@ nothing new and names no `.loom` path: where a team keeps its stances is its own
 business. At most a guide sentence: "when a decision rests on a standing choice your
 team records somewhere, anchor that document." `Holds while:` is one reason's
 condition; an anchor to a stance is a condition many share.
+
+Jeff, 2026-12-12, turning the compost: keep this here. The Redis case is now a magnet,
+watching for decisions made under someone else's "no", so a few real ones are in hand
+before `**Holds while:**` becomes a format plan.
