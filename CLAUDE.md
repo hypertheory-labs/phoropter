@@ -104,9 +104,11 @@ pace with the work, not coverage.
   ends, what happens to this?" A **specimen** (someone's note, a runbook) or a **hold**
   (a constraint on the work) dies with it: its own file, first line "Pinned for <work>",
   deleted by that work's as-built, never anchored at; a draft restates what matters in
-  it and cites it. A **magnet** persists, watching: one line each in
-  `drafts/lenses/magnets.md`, "watching, not doing", its own file if it needs more.
-  When work bears on one, add the reference and say so. A **view** is the project's, so
+  it and cites it. A **magnet** persists, watching: a question we might one day
+  take a view on, in `drafts/lenses/magnets.md`, with what's been noticed under it and
+  what would answer it. A new noticing goes under the question it feeds, not on a list
+  (Jeff: they were turning into a backlog). A magnet ends as a view, a plan, or nothing.
+  No bullets in it: a lens reads every bullet as a reference. A **view** is the project's, so
   it's a committed snapshot. What's committed follows whose it is, which is why the
   shelf (committed magnets) should leave the repository eventually, after an audit.
 - **Indexers** (seersucker) are programs in `indexers/` (TypeScript, Go), or on `PATH` as
