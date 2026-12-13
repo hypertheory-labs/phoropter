@@ -7,6 +7,8 @@ plans into a site where each decision sits beside its code, as it was then and a
 now. The same pages are the API an agent reads, so the person and the agent see the
 same picture.
 
+Phoropter's own plans, as a site: [hypertheory-labs.github.io/phoropter](https://hypertheory-labs.github.io/phoropter/).
+
 The plan format itself is in [`guide.md`](guide.md), and every site serves it at
 `guide/`. This page is how to use phoropter on a repository of your own.
 
