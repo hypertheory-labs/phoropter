@@ -85,6 +85,7 @@ type Place struct {
 
 type Site struct {
 	RepoName  string
+	RepoURL   string // origin, as a web address, or "" (chenille)
 	Generated Commit
 	Plans     []*Plan
 	Places    []*Place
@@ -354,7 +355,7 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 		places = append(places, pl)
 	}
 	sort.SliceStable(places, func(i, j int) bool { return localeLess(places[i].Href, places[j].Href) })
-	site := &Site{RepoName: repoName, Generated: generated, Plans: plans, Places: places, Context: cx}
+	site := &Site{RepoName: repoName, RepoURL: repo.WebURL(), Generated: generated, Plans: plans, Places: places, Context: cx}
 	site.Snapshots = ReadSnapshots(site)
 	return site, nil
 }

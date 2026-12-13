@@ -965,7 +965,8 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 %s
 <span class="links"><a class="home-link" href="%s">home</a>
 <a rel="help" href="%s">guide</a>
-<a class="profile-link" href="%s">profile</a></span>
+<a class="profile-link" href="%s">profile</a>
+<a class="views-link" href="%s">views</a>%s</span>
 <p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="%s">profile</a> says what they mean.</p>
 </header>
 <main>
@@ -973,7 +974,15 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 </main>
 </body>
 </html>
-`, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "profile/"), Rel(here, "profile/"), main)}
+`, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "profile/"), Rel(here, "snapshots/"), repoLink(s), Rel(here, "profile/"), main)}
+}
+
+// repoLink is the header's link to the code (chenille), when origin gives one.
+func repoLink(s *Site) string {
+	if s.RepoURL == "" {
+		return ""
+	}
+	return fmt.Sprintf("\n<a rel=\"repository\" href=\"%s\">repository</a>", esc(s.RepoURL))
 }
 
 // whenHTML is the filename's date, and the commit that added the plan, which

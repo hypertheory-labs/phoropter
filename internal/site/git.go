@@ -9,9 +9,11 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -91,6 +93,41 @@ func (r *Repo) git(args ...string) (string, error) {
 	cmd.Stdout = &out
 	err := cmd.Run()
 	return out.String(), err
+}
+
+// WebURL is the origin remote as an address a browser opens (chenille):
+// https stays, ssh forms become https, credentials and ".git" are dropped,
+// and anything else is "".
+func (r *Repo) WebURL() string {
+	out, err := r.git("remote", "get-url", "origin")
+	if err != nil {
+		return ""
+	}
+	return webURL(strings.TrimSpace(out))
+}
+
+var scpRemoteRE = regexp.MustCompile(`^[^/@:]+@([^/:]+):(.+)$`)
+
+func webURL(remote string) string {
+	var host, path string
+	if m := scpRemoteRE.FindStringSubmatch(remote); m != nil {
+		host, path = m[1], m[2]
+	} else if u, err := url.Parse(remote); err == nil && u.Host != "" && (u.Scheme == "https" || u.Scheme == "http" || u.Scheme == "ssh") {
+		host, path = u.Hostname(), u.Path
+		if u.Scheme != "ssh" && u.Port() != "" {
+			host = u.Host
+		}
+		if u.Scheme == "http" {
+			return "http://" + host + "/" + strings.TrimSuffix(strings.Trim(path, "/"), ".git")
+		}
+	} else {
+		return ""
+	}
+	path = strings.TrimSuffix(strings.Trim(path, "/"), ".git")
+	if path == "" {
+		return ""
+	}
+	return "https://" + host + "/" + path
 }
 
 // Resolve gives the full sha, or "" when ref isn't a commit here (a plan's

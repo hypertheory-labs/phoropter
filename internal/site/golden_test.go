@@ -109,6 +109,7 @@ func compare(t *testing.T, golden, got map[string]string, skip func(line string)
 		hs, hp := dump(t, h, rel)
 		gs, hs = statusAdded(gs, hs)
 		hs = traceAdded(hs)
+		hs = repositoryAdded(hs)
 		hs = restatedAnswers(rel, gs, hs)
 		if d := diff(gs, hs, skip); d != "" {
 			t.Errorf("page %s: structure differs:\n%s", rel, d)
@@ -383,6 +384,18 @@ func TestGoldenServed(t *testing.T) {
 	skip := func(l string) bool { return strings.Contains(l, ".readAt[") || strings.HasPrefix(l, "link lenses ->") }
 	homeMoved(t, golden, got)
 	compare(t, golden, got, skip)
+}
+
+// repositoryAdded is chenille's deliberate change: every page's header links
+// the repository, which the golden sites never did.
+func repositoryAdded(got []string) []string {
+	var h []string
+	for _, l := range got {
+		if !strings.HasPrefix(l, "link repository ->") {
+			h = append(h, l)
+		}
+	}
+	return h
 }
 
 // traceAdded is jersey's deliberate change: a generated view whose quote is
