@@ -158,6 +158,12 @@ Before committing it, run `phoropter check` on it too. Its anchors resolve at it
 An as-built can say nothing changed. Nothing requires one, and nothing flags a missing
 one.
 
+Write it when the work lands, not later. Departures and choices are freshest then, and
+in a week they're reconstruction. Don't wait for a guess that needs real use to answer:
+answer it `not tested` now, and say what it has rested on so far. When the use comes, a
+later plan restates the guess and answers it (step 6), and the original's page shows
+that answer.
+
 ## 5. It freezes
 
 An as-built is frozen once someone else could have read it, because from then on
