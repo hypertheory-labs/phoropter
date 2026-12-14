@@ -554,6 +554,18 @@ func pathSafe(p string) bool {
 	return true
 }
 
+// addressReserved says whether a path's first segment is a name phoropter
+// writes itself directly under files/ and symbols/ (mousseline, issue #15):
+// index.html is the listing, so a root index.html's page couldn't be written,
+// and not-a-path holds the pages pathSafe turns away. Case is ignored, as a
+// Mac's file system ignores it. Deeper down nothing collides, since a
+// directory can't also be a file with a page.
+func addressReserved(p string) bool {
+	first, _, _ := strings.Cut(p, "/")
+	first = strings.ToLower(first)
+	return first == "index.html" || first == "not-a-path"
+}
+
 func placeFor(places map[string]*Place, t Target, generatedIndex map[string]Definition) *Place {
 	key := placeKey(t)
 	if p, ok := places[key]; ok {
@@ -578,7 +590,7 @@ func placeFor(places map[string]*Place, t Target, generatedIndex map[string]Defi
 		}
 		href := "symbols/not-at-generated/" + Slugify(t.Symbol) + "/"
 		p = &Place{Key: key, Kind: "symbol", Label: name, Full: t.Symbol}
-		if ok && pathSafe(strings.Join(append([]string{def.File}, segments...), "/")) {
+		if ok && pathSafe(strings.Join(append([]string{def.File}, segments...), "/")) && !addressReserved(def.File) {
 			href = "symbols/" + def.File + "/" + strings.Join(segments, "/") + "/"
 		} else if ok {
 			href = "symbols/not-a-path/" + Slugify(t.Symbol) + "/"
@@ -590,7 +602,7 @@ func placeFor(places map[string]*Place, t Target, generatedIndex map[string]Defi
 		p.Href = href
 	} else {
 		p = &Place{Key: key, Kind: "file", Label: t.File, Full: t.File, Href: "files/" + t.File + "/"}
-		if !pathSafe(t.File) {
+		if !pathSafe(t.File) || addressReserved(t.File) {
 			p.Href = "files/not-a-path/" + Slugify(t.File) + "/"
 		}
 	}
