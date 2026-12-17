@@ -1,5 +1,5 @@
 ---
-head: ca4f749
+head: c351796
 ---
 
 # As built: a view's entries show where their code is now
@@ -10,6 +10,11 @@ description to include it. On the built sites, phoropter's seven views now carry
 leaves between them, and software-center's how-we-work view shows each hopsack entry's
 file. One of them is CLAUDE.md, where jersey says the contract rule's lines were replaced
 by line 31.
+
+Taking software-center's auth view found a bug before this was pushed. A symbol anchor
+with no index at the generated commit (no Roslyn indexer on this machine) read as "not
+there now", though the method is still in its file. A leaf now says "not indexed here, so
+where it is now isn't known" for `no-index`, and the test checks it.
 
 ## Chose: A plan's leaves say only how many entries, not where each is now
 - where: `internal/site/snapshot.go`
