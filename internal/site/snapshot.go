@@ -504,7 +504,7 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 			}
 		}
 		items = append(items, fmt.Sprintf(`<li itemprop="evidence" itemscope id="evidence-%d">
-%s%s%s</li>`, len(items)+1, anchorHTML(here, nil, it.Anchor), note, explained))
+%s%s%s%s</li>`, len(items)+1, anchorHTML(here, nil, it.Anchor), note, explained, reachesHTML(here, it)))
 	}
 
 	var sinceItems []string
@@ -564,4 +564,88 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 %s
 %s
 </article>`, Rel(here, ""), esc(s.RepoName), esc(s.Generated.Short), inline(sn.Title), esc(sn.File), at, taken, len(sn.Items), code, unexplained, viewHTMLOf(sn.View, sn.ViewSource), intro, strings.Join(items, "\n"), closing, sinceHTML, earlierHTML), "")
+}
+
+// reachesHTML is where an entry or a plan in a view's evidence is anchored
+// now (tricotine), so a view leads from its topic, through its decisions, to
+// the files. An entry lists each of its anchors: code with its lines at the
+// generated commit, or where jersey traced a gone quote; another entry or
+// plan as a link, and no further. A plan lists the places its entries are
+// anchored at, once each, with how many.
+func reachesHTML(here string, it *SnapshotItem) string {
+	ra := it.Anchor
+	if ra == nil || it.IsSnapshot() {
+		return ""
+	}
+	var leaves []string
+	switch {
+	case ra.Entry != nil:
+		for _, theirs := range ra.Entry.Entry.Resolved {
+			if l := leafHTML(here, theirs); l != "" {
+				leaves = append(leaves, l)
+			}
+		}
+	case ra.Plan != nil:
+		var order []*Place
+		count := map[*Place]int{}
+		for _, e := range ra.Plan.Entries {
+			seen := map[*Place]bool{}
+			for _, theirs := range e.Resolved {
+				p := theirs.Place
+				if p == nil || seen[p] {
+					continue
+				}
+				seen[p] = true
+				if count[p] == 0 {
+					order = append(order, p)
+				}
+				count[p]++
+			}
+		}
+		for _, p := range order {
+			n := "1 entry"
+			if count[p] > 1 {
+				n = fmt.Sprintf("%d entries", count[p])
+			}
+			leaves = append(leaves, fmt.Sprintf(`<a rel="anchored-at" itemprop="reaches" href="%s"><code>%s</code></a> <span class="meta">%s</span>`, Rel(here, p.Href), esc(p.Label), n))
+		}
+	}
+	if len(leaves) == 0 {
+		return ""
+	}
+	return `<div class="reaches"><span class="label">reaches</span><ul><li>` + strings.Join(leaves, "</li>\n<li>") + "</li></ul></div>"
+}
+
+// leafHTML is one anchor of an evidence entry, as it is now.
+func leafHTML(here string, ra *ResolvedAnchor) string {
+	switch {
+	case ra.Entry != nil:
+		return fmt.Sprintf(`<a rel="anchored-at" itemprop="reaches" href="%s#%s">%s</a> <span class="meta">in %s</span>`, Rel(here, ra.Entry.Doc.Href), ra.Entry.Entry.Slug, kindTitle(ra.Entry.Entry), docName(*ra.Entry))
+	case ra.Plan != nil:
+		return fmt.Sprintf(`<a rel="anchored-at" itemprop="reaches" href="%s">%s</a> <span class="meta">%s</span>`, Rel(here, ra.Plan.Href), inline(ra.Plan.Doc.Doc.Title), esc(ra.Plan.Name))
+	case ra.Place == nil:
+		return ""
+	}
+	link := fmt.Sprintf(`<a rel="anchored-at" itemprop="reaches" href="%s"><code>%s</code></a>`, Rel(here, ra.Place.Href), esc(ra.Place.Label))
+	if len(ra.Views) == 0 {
+		return link
+	}
+	v := ra.Views[len(ra.Views)-1]
+	now := ""
+	switch {
+	case v.Trace != nil:
+		now = v.Trace.Where()
+	case v.Status == "found" && len(v.At) > 0 && len(v.At[0]) > 0:
+		m := v.At[0]
+		now = linesText(m[0], m[len(m)-1])
+	case (v.Status == "found" || v.Status == "no-quote") && v.StartLine != 0:
+		now = linesText(v.StartLine, v.EndLine)
+	case v.Status == "no-quote":
+		now = "the whole file"
+	case ra.Anchor.IsNew:
+		now = "not there"
+	default:
+		now = "not there now"
+	}
+	return link + ` <span class="meta">` + inline(now) + `</span>`
 }
