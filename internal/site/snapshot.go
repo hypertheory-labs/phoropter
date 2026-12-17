@@ -642,6 +642,8 @@ func leafHTML(here string, ra *ResolvedAnchor) string {
 		now = linesText(v.StartLine, v.EndLine)
 	case v.Status == "no-quote":
 		now = "the whole file"
+	case v.Status == "no-index":
+		now = "not indexed here, so where it is now isn't known"
 	case ra.Anchor.IsNew:
 		now = "not there"
 	default:

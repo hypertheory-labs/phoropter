@@ -38,6 +38,9 @@ func TestAViewReachesItsFiles(t *testing.T) {
 			t.Errorf("the entry's leaves lack %s:\n%s", want, entry)
 		}
 	}
+	if l := leafHTML("", &ResolvedAnchor{Target: Target{Kind: TSymbol}, Place: &Place{Href: "symbols/x/", Label: "X"}, Views: []*View{{Status: "no-index"}}}); !strings.Contains(l, "not indexed here") {
+		t.Errorf("a symbol with no index isn't gone, it's unknown: %s", l)
+	}
 	if !strings.Contains(plan, `<code>auth.go</code></a> <span class="meta">2 entries</span>`) || strings.Count(plan, `itemprop="reaches"`) != 1 {
 		t.Errorf("the plan's leaves are each place once, with a count:\n%s", plan)
 	}
