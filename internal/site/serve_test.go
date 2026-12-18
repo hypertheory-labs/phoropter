@@ -188,7 +188,7 @@ func TestAPageSaysHEADCouldntBeBuilt(t *testing.T) {
 	os.Chmod(parent, 0o555)
 	second := commit("b.txt")
 	time.Sleep(1100 * time.Millisecond)
-	for _, p := range []string{"", "guide/", "lenses/"} {
+	for _, p := range []string{"", "guide/", "plans/"} {
 		page := get(p)
 		if !strings.Contains(page, `itemprop="stale"`) || !strings.Contains(page, `value="`+second+`"`) || !strings.Contains(page, `itemprop="commit" value="`+first+`"`) {
 			t.Errorf("%q doesn't say HEAD %s failed while serving %s:\n%.1500s", p, second[:7], first[:7], page)

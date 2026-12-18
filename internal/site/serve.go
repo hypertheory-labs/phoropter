@@ -173,14 +173,6 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		send(w, r, "text/html; charset=utf-8", []byte(h.withDraftLink(DraftPage(h.site, d).HTML, "draft/")))
 		return
 	}
-	if p == "/lenses" {
-		http.Redirect(w, r, "/lenses/", http.StatusMovedPermanently)
-		return
-	}
-	if strings.HasPrefix(p, "/lenses/") {
-		h.serveLens(w, r, strings.Trim(strings.TrimPrefix(p, "/lenses/"), "/"))
-		return
-	}
 	file := filepath.Join(h.root, filepath.FromSlash(path.Clean("/"+p)))
 	root, _ := filepath.Abs(h.root)
 	if abs, _ := filepath.Abs(file); !strings.HasPrefix(abs, root) {
@@ -211,53 +203,9 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(typ, "text/html") {
 		rel := strings.TrimPrefix(p, "/")
-		here := strings.TrimSuffix(rel, "index.html")
-		page := h.withPlanNotes(string(body), here)
-		if here == "" {
-			page = h.withNow(page)
-		}
-		body = []byte(h.withDraftLink(page, rel))
+		body = []byte(h.withDraftLink(string(body), rel))
 	}
 	send(w, r, typ, body)
-}
-
-// withNow fills the home page's markers with what's only in drafts/: the
-// draft, notes on landed plans, and lenses (chintz). A built site never has
-// them.
-func (h *handler) withNow(page string) string {
-	var items []string
-	if d, err := ReadDraft(h.site, h.repoDir); err == nil && d != nil {
-		items = append(items, fmt.Sprintf(`<li>The draft: <a rel="draft" href="draft/">%s</a></li>`, inline(d.Plan.Doc.Doc.Title)))
-	}
-	for _, p := range h.site.Plans {
-		notes, ok := ReadPlanNotes(h.repoDir, p)
-		if !ok {
-			continue
-		}
-		word := fmt.Sprintf("%d notes", len(notes))
-		if len(notes) == 1 {
-			word = "1 note"
-		}
-		items = append(items, fmt.Sprintf(`<li>Notes on a landed plan: <a href="%s">%s</a> <span class="meta">%s, <data itemprop="noteCount" value="%d">%s</data></span></li>`, p.Href, inline(p.Doc.Doc.Title), esc(p.Name), len(notes), word))
-	}
-	lenses := ReadLenses(h.site, h.repoDir)
-	for _, l := range lenses {
-		items = append(items, fmt.Sprintf(`<li itemprop="lens" itemscope>A lens: <a itemprop="url" href="lenses/%s/"><span itemprop="title">%s</span></a> <span class="meta">%s</span></li>`, esc(l.Name), inline(l.Title), lensCount(l)))
-	}
-	now := `<p>Nothing open: no draft, no notes on landed plans, and no lenses.</p>`
-	if len(items) > 0 {
-		now = `<ul class="list">` + strings.Join(items, "\n") + `</ul>`
-	}
-	page = strings.Replace(page, NowMarker, `<section class="now">
-<h2>Now</h2>
-<p>What’s only in <code>drafts/</code>, so only here, while <code>phoropter</code> is serving: a built site never shows it.</p>
-`+now+`
-</section>`, 1)
-	word := "lenses"
-	if len(lenses) == 1 {
-		word = "lens"
-	}
-	return strings.Replace(page, LensesListMarker, fmt.Sprintf(`<li itemprop="list" itemscope><a rel="lenses" itemprop="url" href="lenses/"><span itemprop="title">lenses</span></a>: A reader’s own lists of entries, in <code>drafts/lenses/</code>, only while serving <span class="meta">(<data itemprop="count" value="%d">%d %s</data>)</span></li>`, len(lenses), len(lenses), word), 1)
 }
 
 func text(w http.ResponseWriter, code int, msg string) {
@@ -275,98 +223,6 @@ func send(w http.ResponseWriter, r *http.Request, typ string, body []byte) {
 	}
 }
 
-// withPlanNotes: built pages don't know about notes on landed plans. On a
-// plan's page, they go after the entries they quote, and notes on the whole
-// plan before the first entry. On the home page, each plan with notes says
-// how many, and so does the full list of plans (calico).
-func (h *handler) withPlanNotes(page, here string) string {
-	if here == "" || here == "plans/" {
-		for _, p := range h.site.Plans {
-			notes, ok := ReadPlanNotes(h.repoDir, p)
-			if !ok {
-				continue
-			}
-			start := strings.Index(page, fmt.Sprintf(`itemprop="url" href="%s"`, Rel(here, p.Href)))
-			if start == -1 {
-				continue
-			}
-			end := strings.Index(page[start:], "</span>\n</li>")
-			if end == -1 {
-				continue
-			}
-			end += start
-			n := len(notes)
-			word := fmt.Sprintf("%d notes", n)
-			if n == 1 {
-				word = "1 note"
-			}
-			page = page[:end] + fmt.Sprintf(`, <data itemprop="noteCount" value="%d">%s</data>`, n, word) + page[end:]
-		}
-		return page
-	}
-	var plan *Plan
-	for _, p := range h.site.Plans {
-		if p.Href == here {
-			plan = p
-		}
-	}
-	if plan == nil {
-		return page
-	}
-	notes, ok := ReadPlanNotes(h.repoDir, plan)
-	if !ok {
-		return page
-	}
-	for _, e := range plan.Doc.Entries {
-		var mine []string
-		for _, a := range notes {
-			if a.Found && a.At == e.Slug {
-				mine = append(mine, AnnotationHTML(a))
-			}
-		}
-		start := strings.Index(page, fmt.Sprintf(`<section class="entry" id="%s"`, e.Slug))
-		if len(mine) == 0 || start == -1 {
-			continue
-		}
-		end := strings.Index(page[start:], "</section>")
-		if end == -1 {
-			continue
-		}
-		at := start + end + len("</section>")
-		page = page[:at] + "\n" + strings.Join(mine, "\n") + page[at:]
-	}
-	var top []string
-	for _, a := range notes {
-		if !a.HasQuote || !a.Found || a.At == "intro" {
-			top = append(top, AnnotationHTML(a))
-		}
-	}
-	if first := strings.Index(page, `<section class="entry"`); first != -1 {
-		label := "<p class=\"note\">Notes on this plan, from <code>drafts/</code> in the working tree. The plan itself stays as written.</p>\n"
-		page = page[:first] + label + strings.Join(top, "\n") + "\n" + page[first:]
-	}
-	return page
-}
-
-// serveLens: lenses are read from drafts/lenses/ on every request, like the
-// draft (percale).
-func (h *handler) serveLens(w http.ResponseWriter, r *http.Request, name string) {
-	lenses := ReadLenses(h.site, h.repoDir)
-	first := FirstCommit(&Repo{Dir: h.repoDir})
-	if name == "" {
-		send(w, r, "text/html; charset=utf-8", []byte(h.withDraftLink(LensesPage(h.site, lenses, first).HTML, "lenses/")))
-		return
-	}
-	for _, l := range lenses {
-		if l.Name == name {
-			here := "lenses/" + name + "/"
-			send(w, r, "text/html; charset=utf-8", []byte(h.withDraftLink(LensPage(h.site, l, first).HTML, here)))
-			return
-		}
-	}
-	text(w, http.StatusNotFound, fmt.Sprintf("no lens %s in %s\n", name, LensDir))
-}
-
 // stale is a HEAD the server couldn't build, while it serves an older site.
 type stale struct {
 	sha, short string
@@ -381,8 +237,8 @@ func staleNotice(st *stale, served *Site) string {
 
 var homeLinkRE = regexp.MustCompile(`(<a class="home-link"[^>]*>home</a>)`)
 
-// withDraftLink: built pages don't know about the draft or lenses; the server
-// adds the links while they exist, relative to the page they're on. It also
+// withDraftLink: built pages don't know about the draft; the server adds the
+// link while it exists, relative to the page they're on. It also
 // adds the notice when HEAD couldn't be built.
 func (h *handler) withDraftLink(page, here string) string {
 	dir := here
@@ -393,8 +249,6 @@ func (h *handler) withDraftLink(page, here string) string {
 	if HasDraft(h.repoDir) {
 		links = append(links, fmt.Sprintf(`<a rel="draft" href="%s">draft</a>`, Rel(dir, "draft/")))
 	}
-	// Always, so a reader can start a lens before there is one.
-	links = append(links, fmt.Sprintf(`<a rel="lenses" href="%s">lenses</a>`, Rel(dir, "lenses/")))
 	if HasDraft(h.repoDir) {
 		page = strings.Replace(page, welcomeStart, welcomeDraft(Rel(dir, "draft/")), 1)
 	}
@@ -418,15 +272,3 @@ func addrInUse(err error) bool {
 	return errors.Is(err, syscall.EADDRINUSE) || errors.Is(err, wsaeaddrinuse)
 }
 
-// lensCount is a lens's size for the home page's Now: its references, or
-// "notes only" when it's all prose (pongee). itemCount keeps its value.
-func lensCount(l *Lens) string {
-	if len(l.Items) == 0 && (l.Intro != "" || l.Closing != "") {
-		return `<data itemprop="itemCount" value="0">notes only</data>`
-	}
-	word := "items"
-	if len(l.Items) == 1 {
-		word = "item"
-	}
-	return fmt.Sprintf(`<span itemprop="itemCount">%d</span> %s`, len(l.Items), word)
-}

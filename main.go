@@ -13,8 +13,6 @@
 //	phoropter indexers                                   list the indexers this machine has
 //	phoropter guide                                      print the plan format's guide
 //	phoropter version                                    print this binary's version (also --version)
-//	phoropter ui [site]                                  read the site in the terminal
-//	phoropter ui gaps [site]                             crawl it, and print where it read past the profile
 //
 // With no command it finds the repository's root, indexes what's missing,
 // builds the site at HEAD, and serves it with the draft and notes in drafts/,
@@ -46,7 +44,6 @@ import (
 
 	"github.com/charmbracelet/x/term"
 	"github.com/hypertheory-labs/phoropter/internal/site"
-	"github.com/hypertheory-labs/phoropter/tui/app"
 )
 
 //go:embed guide.md
@@ -66,9 +63,7 @@ const usage = `usage:
   phoropter check <plan, as-built or draft>            print each anchor's status, read from the working tree; exits 1 if any isn't there
   phoropter indexers                                   list the indexers this machine has, and where they were found
   phoropter guide                                      print the guide to writing plans (no server needed)
-  phoropter version                                    print this binary's version (also --version)
-  phoropter ui [site]                                  read the site in the terminal (default: the one phoropter url finds)
-  phoropter ui gaps [site]                             crawl the site and print where it read past the profile`
+  phoropter version                                    print this binary's version (also --version)`
 
 func main() {
 	args := os.Args[1:]
@@ -337,19 +332,11 @@ func main() {
 
 // runUI is the TUI, against the site given, or the server phoropter url finds
 // for the repository here, or phoropter's default address.
+// runUI: the TUI is retired (barathea). phoropter-ui reads the site now, and
+// the TUI may come back as a project of its own.
 func runUI(args []string) {
-	address := "http://localhost:4173/"
-	if cwd, err := os.Getwd(); err == nil {
-		if root := repoRoot(cwd); root != "" {
-			if url := servingURL(root); url != "" {
-				address = url
-			}
-		}
-	}
-	if err := app.Run(args, address); err != nil {
-		fmt.Fprintln(os.Stderr, "phoropter ui:", err)
-		os.Exit(1)
-	}
+	fmt.Fprintln(os.Stderr, "phoropter ui: the terminal reader is retired; phoropter-ui reads the site now: https://github.com/hypertheory-labs/phoropter-ui")
+	os.Exit(1)
 }
 
 func symbols(repo *site.Repo, root, target, at, scheme string) {

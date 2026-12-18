@@ -71,46 +71,31 @@ A day's loop:
    nothing. Usually the agent writes it. Commit it before the work starts. `guide.md`
    says what goes in it.
 2. **When you want to think it through first, make it a draft:** `drafts/plan.draft.md`,
-   one at a time. Open it at `draft/` on the site, or in the TUI. Annotate it in the
-   TUI (`a` on an entry or a prompt), or in an editor that speaks the annotating
-   agreement. Notes go in `drafts/plan.draft.notes.md`. When it's ready, the draft
+   one at a time. Open it at `draft/` on the site, or in
+   [phoropter-ui](https://github.com/hypertheory-labs/phoropter-ui). Annotate it there,
+   or in an editor that speaks the annotating agreement. Notes go in `drafts/plan.draft.notes.md`. When it's ready, the draft
    converts into a plan, and the draft and its notes are deleted.
 3. **Do the work.**
 4. **Write the as-built:** `plans/YYYY-MM-DD-<name>.as-built.md`, saying what changed
    from the plan, what was chosen along the way, and how each guess turned out.
-5. **Later, when an old plan matters to something new,** write a note on it (`a` in the
-   TUI, on a landed plan). It's kept in `drafts/`, never in the plan. Changing an old
-   decision is a revisit: a new plan that cites the old one.
+5. **Later, when old plans matter to something new,** gather them in a lens, with what
+   you think, and hand it over. Changing an old decision is a revisit: a new plan that
+   cites the old one.
 
 **`drafts/` in git:** ignore it if you work alone or as a pair on main. Commit it on a
-branch when a teammate or a mentor should read a draft, or your notes on an old plan,
-before anything is decided.
+branch when a teammate or a mentor should read a draft before anything is decided.
+Phoropter reads only the draft and its notes there; the rest of `drafts/` belongs to
+whatever tool you work in.
 
 **Lenses:** a lens is your own subset of plans and entries, like "auth" or "what this
-work should keep in mind", kept in `drafts/lenses/<name>.md`. It's a title and one
-reference per line, the syntax a plan's `where:` uses, each optionally followed by a note
-to yourself:
-
-```markdown
-# Auth
-
-- ``plans/2026-10-31-batik.md › `phoropter index` is the one command that writes into the repository``
-- `plans/2026-11-01-poplin.md` — the whole plan
-  - lines indented under an item are its note, in markdown
-  - handy for prompt prep: what you want to talk through, and why
-
-Prose after the list is the lens's own closing note.
-```
-
-The dev server shows them at `lenses/`. In the TUI, `L` lists them, `f` filters one by
-kind (Decisions, Declines, open guesses), `+` adds what you're on to one, and `e` opens
-one in your editor. A lens can be pasted into a ticket or a message as is. A built site never has lenses: they're a way
-of reading the plans, not part of them.
+work should keep in mind": a title and one reference per line, in the syntax a plan's
+`where:` uses, each optionally followed by a note. Lenses are the workshop's, not the
+record's: phoropter-ui keeps them in `drafts/lenses/`, and phoropter doesn't read them.
 
 **What bears on a file or a change:** `phoropter affected <file>…` lists every plan
 entry anchored in those files, symbol anchors included, and `phoropter affected --since
 main` lists the entries your change touches, uncommitted edits included. It prints a
-lens, oldest plan first; `--out drafts/lenses/<name>.md` saves it.
+list in a lens's syntax, oldest plan first; `--out <file>` saves it.
 
 **Symbol anchors:** `phoropter symbols <file>` lists a file's symbols, ready to paste
 into a plan's `where:`. When plans anchor symbols, run `phoropter index` and commit
@@ -145,13 +130,12 @@ changes: the format comes from the binary, and the conventions from your own fir
 If you pasted the longer block this section used to hold, replace it with the pointer
 and run `phoropter init`.
 
-## The TUI
+## Reading it elsewhere
 
-`phoropter ui` is a terminal reader for the same site. It's a projection of the served
-pages and reads nothing else; a test keeps it from importing phoropter's own code. It
-opens the site `phoropter url` finds for the repository you're in, or the address you
-give it. Run it inside the repository the site is about, so it can find the draft to
-annotate. `?` lists the keys. [`tui/README.md`](tui/README.md) has more.
+[phoropter-ui](https://github.com/hypertheory-labs/phoropter-ui) is a desktop reader for
+the same site, and where lenses and annotating live. It reads the served pages and
+nothing else, through the [profile](https://hypertheory-labs.github.io/phoropter/profile/).
+The terminal reader that used to ship as `phoropter ui` is retired.
 
 ## Publishing
 

@@ -127,22 +127,19 @@ func TestSnapshotFacts(t *testing.T) {
 		t.Errorf("list page:\n%s", list)
 	}
 
-	// check reads a snapshot and a lens from the working tree.
+	// check reads a snapshot from the working tree.
 	c, err := CheckDoc(s, root, "snapshots/topic.md")
 	if err != nil || c.Kind != "snapshot" || c.Failed() != 0 || len(c.Anchors) != 3 {
 		t.Errorf("check on the snapshot: %v %+v", err, c)
 	}
-	write("drafts/lenses/l.md", "# L\n\n- `plans/2026-01-01-one.md › Keep `A``\n- `code.go`\n- `plans/2026-01-01-one.md`\n")
-	c, err = CheckDoc(s, root, "drafts/lenses/l.md")
-	if err != nil {
-		t.Fatal(err)
+	// barathea: a lens is the workshop's, so check doesn't read one.
+	write("drafts/lenses/l.md", "# L\n\n- `plans/2026-01-01-one.md`\n")
+	if _, err := CheckDoc(s, root, "drafts/lenses/l.md"); err == nil {
+		t.Errorf("check should say a lens isn't something it reads")
 	}
-	var statuses []string
-	for _, a := range c.Anchors {
-		statuses = append(statuses, a.Status)
-	}
-	if strings.Join(statuses, " ") != "no-entry no-plan found" || !strings.Contains(c.Report(), "double-backtick") {
-		t.Errorf("check on the lens: %v\n%s", statuses, c.Report())
+	write("snapshots/broken.md", "# B\n\n- `plans/2026-01-01-one.md › Keep `A``\n")
+	if c, err := CheckDoc(s, root, "snapshots/broken.md"); err != nil || c.Failed() != 1 || !strings.Contains(c.Report(), "double-backtick") {
+		t.Errorf("a reference cut short by a backtick says how to fix it: %v", err)
 	}
 }
 

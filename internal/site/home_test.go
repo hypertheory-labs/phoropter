@@ -39,7 +39,6 @@ func TestHomeIsAFrontDoor(t *testing.T) {
 		`<span itemprop="title">Topic</span></a> <span class="meta">at <code itemprop="at">` + first[:7] + `</code>; <a href="snapshots/topic/#since"><data itemprop="sinceCount" value="1">1 entry</data> added since</a> touches it</span>: <span itemprop="snapshotView">A stays.</span>`,
 		`<a rel="index" itemprop="url" href="plans/"><span itemprop="title">plans</span></a>: Every plan, oldest first, in the order they were added <span class="meta">(<data itemprop="count" value="2">2 plans</data>)</span>`,
 		`<data itemprop="count" value="1">1 snapshot</data>`,
-		NowMarker, LensesListMarker,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the built home page lacks %s", want)
@@ -49,23 +48,16 @@ func TestHomeIsAFrontDoor(t *testing.T) {
 		t.Errorf("built: only the first paragraph, and no Now")
 	}
 
+	// barathea: served, the home has no Now and no lenses, whatever is in
+	// drafts/; only the draft's link, in the header.
 	h := &handler{repoDir: root}
 	repo := &Repo{Dir: root}
 	h.site, _ = BuildSite(repo, "HEAD", NewStore(repo, t.TempDir(), nil))
-	if got := h.withNow(page); !strings.Contains(got, "Nothing open: no draft") || !strings.Contains(got, `<data itemprop="count" value="0">0 lenses</data>`) {
-		t.Errorf("served with nothing in drafts/:\n%s", got)
-	}
 	write("drafts/plan.draft.md", "---\nbase: none\n---\n\n# Next thing\n")
 	write("drafts/lenses/watch.md", "# Watching A\n\n- `plans/2026-01-01-one.md`\n")
-	got := h.withNow(page)
-	for _, want := range []string{
-		`<li>The draft: <a rel="draft" href="draft/">Next thing</a></li>`,
-		`<a itemprop="url" href="lenses/watch/"><span itemprop="title">Watching A</span></a> <span class="meta"><span itemprop="itemCount">1</span> item</span>`,
-		`<data itemprop="count" value="1">1 lens</data>`,
-	} {
-		if !strings.Contains(got, want) {
-			t.Errorf("served Now lacks %s\n%s", want, got)
-		}
+	got := h.withDraftLink(page, "")
+	if strings.Contains(got, "<h2>Now</h2>") || strings.Contains(got, "lenses") || !strings.Contains(got, `<a rel="draft" href="draft/">draft</a>`) {
+		t.Errorf("served home:\n%s", got)
 	}
 }
 

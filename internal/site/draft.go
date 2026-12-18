@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -17,9 +16,8 @@ import (
 // and says so.
 //
 // Its notes are drafts/plan.draft.notes.md, in the annotating agreement's
-// format. A landed plan's notes are kept in drafts/ too, as
-// drafts/<plan's file name>.notes.md (tarlatan): a person saying the plan
-// matters to something now (organza).
+// format. Phoropter reads nothing else in drafts/ (barathea): notes on landed
+// plans and lenses belong to whatever workshop the pair uses.
 
 const (
 	DraftsDir  = "drafts"
@@ -63,26 +61,6 @@ type Draft struct {
 func HasDraft(dir string) bool {
 	_, err := os.Stat(filepath.Join(dir, DraftFile))
 	return err == nil
-}
-
-// PlanNotesFile is a landed plan's notes file, whether or not it exists.
-func PlanNotesFile(p *Plan) string {
-	return DraftsDir + "/" + strings.TrimSuffix(path.Base(p.File), ".md") + ".notes.md"
-}
-
-// ReadPlanNotes gives a landed plan's notes, each placed after the entry whose
-// source holds its quote, and whether there are any.
-func ReadPlanNotes(dir string, p *Plan) ([]Annotation, bool) {
-	b, err := os.ReadFile(filepath.Join(dir, PlanNotesFile(p)))
-	if err != nil {
-		return nil, false
-	}
-	source, _ := os.ReadFile(filepath.Join(dir, p.File))
-	var out []Annotation
-	for _, a := range ParseNotes(string(b)) {
-		out = append(out, placed(a, string(source), p))
-	}
-	return out, true
 }
 
 var restatedRE = regexp.MustCompile(`(?i)^(Question|Select|Affirm):\s*(.*)$`)

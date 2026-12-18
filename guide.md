@@ -211,6 +211,8 @@ serves the agent's confidence and the person's understanding, not permission.
 
 Work in progress lives in `drafts/`, at the repository's root, and `plans/` holds
 testimony and nothing else. A repository has at most one draft, `drafts/plan.draft.md`.
+Phoropter reads that file and its notes, `drafts/plan.draft.notes.md`, and nothing else
+in `drafts/`, so whatever tool the pair works in can keep its own material there.
 One fixed name means anyone can see whether a plan is being drafted, and drafts can't
 pile up into a backlog. Each branch or worktree has its own working tree, so parallel work isn't
 blocked. A draft that wants to be two plans gets smaller; the rest waits for the next
@@ -255,33 +257,15 @@ anchors resolved, its prompts and their fallbacks and answers, and each annotati
 after the entry it quotes. It says it's the working tree, not a commit. A built site
 never contains a draft.
 
-### Notes on a landed plan
+### Saying something about landed plans
 
-A landed plan is never edited, but it can take notes: a person saying the plan matters
-to something now. For `plans/2026-10-31-ramie.md`, the notes are
-`drafts/2026-10-31-ramie.notes.md`, in the same format as a draft's, and their
-`annotates:` line names the plan. A note quotes an entry's heading line to be about that
-entry, or has no quote to be about the whole plan. The agreement puts notes beside their
-file. These live in `drafts/` instead, so that `plans/` holds only testimony. A landed
-plan never changes, so the quotes can't come loose.
-
-A note may say the plan's ground has moved, or "weigh this in what we're deciding now",
-or just say something. Answer it in kind:
-- **A revisit,** when the ground has moved: a draft whose `revisits:` names the plan,
-  and whose opening says what moved, citing the notes. Converting it deletes the notes
-  it answered.
-- **A citation,** when the plan bears on the work at hand: the current draft anchors the
-  entry the note is about, and its reason weighs it.
-- **A note in reply,** when the agent thinks the plan holds, or there's nothing to do.
-
-Notes stay until the person who wrote them is satisfied, and nobody holds a veto: the
-person can always ask for a revisit.
-
-On a branch, committed notes are how a teammate says "look at my branch, here's what
-I'm thinking about this old plan." Some teams keep a long-lived branch for this kind of
-work. That's a way of working, not a rule. Phoropter's dev server shows a plan's notes
-on its page, after the entries they quote, and counts them in the lists of plans. A built
-site never shows them.
+A landed plan is never edited. To say it matters to something now, gather it in a lens,
+in whatever workshop the pair uses: the plans and entries, and what you think about
+them together. Then hand it over. A lens carries the frame, "look at these together,
+and here's why", which a note on one plan doesn't. Answer it in kind: a revisit when a
+plan's ground has moved (its opening cites the lens), a citation when a plan bears on
+the work at hand, or a reply when it holds. Phoropter doesn't read lenses or show them;
+they're the workshop's.
 
 ## Snapshots
 
@@ -310,8 +294,8 @@ thing are usually only noticed once both exist.
 glances between them while painting. A snapshot is that photo for the code: you don't
 maintain it, you look back at it.
 
-**Few, signed, and kept on purpose.** Lenses are personal: anyone makes one, shares it,
-throws it away. A snapshot is a thing the project holds, in `snapshots/<topic>.md`,
+**Few, signed, and kept on purpose.** Lenses are personal, and they're the workshop's:
+anyone makes one, shares it, throws it away. A snapshot is a thing the project holds, in `snapshots/<topic>.md`,
 committed, one per topic. Someone who thinks about the whole system usually takes them,
 and each names its source. It's a view, not testimony, so it isn't in `plans/`. The
 view sentence is the hard part, and it shouldn't be easy: a list of entries can only
@@ -331,8 +315,8 @@ named: which file, who writes it, and the guard that makes it safe.
 
 - `plans/2026-10-30-gimlet.md › Read-only`
     The origin. Its reason is narrower than its title.
-- `tui/notes/notes.go`
-    quote: `if hex.EncodeToString(sum[:]) != pageSHA256 {`
+- `src/notes/write.ts`
+    quote: `if (sha256(onDisk) !== pageSha256) {`
     The guard itself, in code.
 ```
 
@@ -342,8 +326,7 @@ from the code, not yet read by Jeff)`. Then the evidence, one reference per line
 with a note under it if you like: an entry, a whole plan, another snapshot, or code (a
 file, a heading path, a symbol, or a file with a `quote:` line under it). Code in a
 snapshot is code the view rests on that no plan explains yet. In a repository with no
-plans, all of it is. Run `phoropter check snapshots/<topic>.md` before committing one;
-it checks a lens in `drafts/lenses/` the same way.
+plans, all of it is. Run `phoropter check snapshots/<topic>.md` before committing one.
 
 Every bullet in a snapshot is a piece of evidence, wherever it sits. A list in the
 prose is numbered, or `check` will report its lines as references that name nothing.
@@ -465,8 +448,8 @@ Every page says which repository and commit it was generated from. Served by
 with the first paragraph of the repository's README, then the views (each snapshot, and
 how many entries added since touch it), the recent plans, the open guesses, and every
 full list with its count: `plans/` lists every plan oldest first, and `files/` and
-`symbols/` every place plans anchor. Served, it also has "Now": the draft, notes on
-landed plans, and lenses, which a built site never shows. Each place lists the plans that
+`symbols/` every place plans anchor. Served, every page also links the draft when there
+is one, which a built site never shows. Each place lists the plans that
 touch it, newest first. The [profile](../profile/) defines every link relation and microdata
 property, so an agent can read the same pages a person does.
 
@@ -489,8 +472,8 @@ sentence is the one part that survives.
 The same question works without a server. `phoropter affected <file>` lists every entry
 anchored in a file, symbol anchors included, which a search of `plans/` for its name
 misses. `phoropter affected --since <ref>` lists the entries a change touches,
-uncommitted edits included. Both print a lens, so the list can be pruned, annotated, or
-saved to `drafts/lenses/`.
+uncommitted edits included. Both print a list of references in a lens's syntax, so a
+workshop can take it in as a lens, to prune, annotate and hand over.
 
 ## Publishing the site
 
@@ -499,8 +482,8 @@ publish command, because hosting is the repository's choice. Four things are wor
 knowing first:
 
 - **It holds testimony only.** Plans, as-builts, snapshots, and the pages built from
-  them. Drafts, notes on landed plans, lenses and the home page's "Now" exist only on the
-  dev server, so nothing in progress gets out.
+  them. The draft exists only on the dev server, and nothing else in `drafts/` is read
+  at all, so nothing in progress gets out.
 - **It works under any path.** Every link is relative, so a site served at
   `https://example.dev/<repo>/`, as GitHub Pages does, needs no setting.
 - **Index a plan's commits once, and commit the indexes.** Symbol anchors need an
@@ -583,7 +566,8 @@ why.
   mock-control's vellum.
 - **Labeling an unanswered fallback:** phoropter's sorrel and marl.
 - **Drafts:** phoropter's loden. `drafts/`: tarlatan. Notes on landed plans: tarlatan and
-  organza.
+  organza, retired for lenses by barathea, which also made the rest of `drafts/` the
+  workshop's.
 - **Squash merges and rebases:** phoropter's twill.
 - **Checking a plan's anchors before committing it,** and how a heading path matches:
   phoropter's crepe.

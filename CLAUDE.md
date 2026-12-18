@@ -31,11 +31,11 @@ pace with the work, not coverage.
   `Plan:` trailer. Unplanned ones that `affected --since` says touch anchored ground are
   worth one friendly line ("you redecorated: these entries"), and an offer to write the
   plan afterwards, sourced as reconstructed. Shelf and notes commits don't count.
-- **Notes on landed plans: check `drafts/` at the start of a session.** A note on a
-  landed plan (`drafts/<plan's file name>.notes.md`) says the plan matters to something
-  now. Raise any you find before other work, and answer in kind: a revisit if its ground
-  moved, a citation in the current draft if it bears on it, or a note in reply. Never
-  edit a landed plan.
+- **Phoropter is the record; the workshop is elsewhere** (barathea, a premise). Phoropter
+  reads only the draft and its notes in `drafts/`. Lenses, annotating and notes on old
+  plans are phoropter-ui's. When Jeff hands over a lens saying old plans matter now, read
+  it before other work and answer in kind: a revisit if their ground moved, a citation in
+  the current draft, or a reply. Never edit a landed plan.
 - **Carts are thinking, not drafting.** `.norn/cart/` (gitignored) is where Jeff and
   Claude think something through; a cart's result is "let's draft a plan from this."
   Phoropter knows nothing about carts. A `shelf/` holds seeds for later (many from
@@ -53,15 +53,12 @@ pace with the work, not coverage.
   other than a browser depend on them. Renaming one breaks someone; it's a plan, not a
   tidy-up.
 - **phoropter is Go, one binary** (organdy): `main.go` is the command, `internal/site/` is
-  phoropter itself (plans, resolution, the store, indexers, rendering, the dev server),
-  and the TUI ships in it as `phoropter ui`. The TypeScript is gone; only the TypeScript
+  phoropter itself (plans, resolution, the store, indexers, rendering, the dev server).
+  The TUI is retired (barathea; `phoropter ui` says so), and phoropter-ui
+  (`../phoropter-ui`) reads the site now; what it needs comes as issues. The TypeScript is gone; only the TypeScript
   indexer is Node, because scip-typescript is. `testdata/golden/` holds sites the Node
   version built, and the Go version must match them in microdata.
-- **`tui/` is a reader of that API, first-party** (dowlas). It reads only served or built
-  pages, never `internal/site/`, and a test in `tui/app/` fails the build if any TUI
-  package imports phoropter's own. It keeps a ledger of every place it had to read past
-  the profile. Its gaps are phoropter's to close. A session working
-  in `tui/` reads `tui/CLAUDE.md`. Its plans are in `plans/` with everyone's.
+  `internal/microdata` is a plain WHATWG parser (from the TUI) that the golden test reads with.
 - **`Plan:` trailers** (from 2026-11-20): a commit doing a plan's work ends with
   `Plan: plans/<file>.md` above the co-author line; the plan's own commit and its
   as-built's too. One reader so far (`affected`, for a removed quote); `snapshots/trailers.md` says
@@ -74,8 +71,7 @@ pace with the work, not coverage.
   short and true for the next session.
 - **The command** (batik): `phoropter` in any repository serves it (port 4173, or the
   next free one; `phoropter url` prints where), `phoropter build` writes the static
-  site, `phoropter index` writes the indexes plans need into `.phoropter/index/`, to commit, and
-  `phoropter ui` opens the TUI. Served at HEAD, it follows HEAD, and when HEAD can't be built every page says so (taffeta); at a terminal it has a
+  site, `phoropter index` writes the indexes plans need into `.phoropter/index/`, to commit. Served at HEAD, it follows HEAD, and when HEAD can't be built every page says so (taffeta); at a terminal it has a
   key menu (`h` + enter), and in the background it reads nothing (poplin).
   `phoropter init` writes a repository's first plan, "How we work here", as a draft from
   `init.md` (muslin), in a new repository's form when it has few commits and files (gingham). `phoropter guide` prints the guide with no server, `phoropter
@@ -94,11 +90,10 @@ pace with the work, not coverage.
   `bin/phoropter`. A binary built in this repository finds `indexers/` by walking up
   from itself; anywhere else, indexers come from `PATH`.
 - **Lenses** (percale): a reader's own subsets of plans in `drafts/lenses/<name>.md`, one
-  reference per line in `where:` syntax. The dev server serves `lenses/` and links it from
-  every page; a built site never has them. The TUI lists, filters, and appends (`+`).
-  Use them here too: when Jeff names a lens, read `lenses/<name>/` first; when a request
+  reference per line in `where:` syntax. Phoropter no longer serves or checks them
+  (barathea). Use them here anyway: when Jeff names a lens, read the file; when a request
   runs into earlier Declines, gather them in a lens instead of arguing, then do what he
-  decides. A lens is a proto-plan; nothing in phoropter tracks state.
+  decides. A lens builds a context where none exists. Nothing tracks its state.
 - **The bulletin board** (a pair convention, being tried; 2026-12-12). `drafts/lenses/`
   also holds what flavors the work without being the project's. Sort by "when the work
   ends, what happens to this?" A **specimen** (someone's note, a runbook) or a **hold**
@@ -125,6 +120,4 @@ pace with the work, not coverage.
   commit on `go test -count=1 ./...`: many tests read git, which the test cache can't
   see, and a cached pass hid a failing test from organdy to poplin.
   `phoropter ../mock-control --at 90c65b9` serves mock-control's older plans. `npm
-  install` is only for the TypeScript indexer. The TUI's dependency pins (Bubble Tea
-  v1.3.4, lipgloss v1.1.0, `charmbracelet/x/ansi` v0.8.0) still hold: `go mod tidy` can
-  bump `x/ansi` and break lipgloss's `cellbuf`, so pin it back if it does.
+  install` is only for the TypeScript indexer.

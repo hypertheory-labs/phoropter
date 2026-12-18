@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// pongee: a front door that ends with a colon takes what follows; a prose lens
-// says "notes only"; each piece of evidence has an id; the header links
+// pongee: a front door that ends with a colon takes what follows; each piece of evidence has an id; the header links
 // guides/ only when there are guides.
 func TestPongeesSmallThings(t *testing.T) {
 	root, _, write, commit := tempRepo(t)
@@ -62,10 +61,4 @@ func TestPongeesSmallThings(t *testing.T) {
 		t.Errorf("a built page never says local")
 	}
 
-	if got := lensCount(ParseLens("# Magnets\n\nWatching, not doing.\n")); !strings.Contains(got, "notes only") || !strings.Contains(got, `itemprop="itemCount" value="0"`) {
-		t.Errorf("a prose lens: %s", got)
-	}
-	if got := lensCount(ParseLens("# L\n\n- `plans/x.md`\n")); !strings.Contains(got, ">1</span> item") {
-		t.Errorf("one item: %s", got)
-	}
 }

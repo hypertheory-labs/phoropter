@@ -22,7 +22,7 @@ import (
 
 	"golang.org/x/net/html"
 
-	"github.com/hypertheory-labs/phoropter/tui/microdata"
+	"github.com/hypertheory-labs/phoropter/internal/microdata"
 )
 
 var prose = map[string]bool{"reason": true, "intro": true, "comment": true, "answer": true}

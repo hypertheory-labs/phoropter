@@ -154,7 +154,6 @@ func home(s *Site) Page {
 %s<p>This is <strong>%s</strong> read through its plans: the plans and their as-built files in <code>plans/</code>, each anchored to the code it was about, at commit <code>%s</code>. Nothing here is written to; it’s generated from git. The <a rel="help" href="%s">guide</a> says how plans are written, and the <a href="%s">profile</a> defines every link relation and microdata property on these pages.</p>
 </div>
 <div itemscope>
-%s
 <section>
 <h2>Views</h2>
 %s
@@ -179,7 +178,6 @@ func home(s *Site) Page {
 %s
 %s
 %s
-%s
 %s</ul>
 </nav>
 <h3>From a terminal</h3>
@@ -189,23 +187,14 @@ func home(s *Site) Page {
 </ul>
 </section>
 </div>`, esc(title), readmeHTML(s), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"),
-		NowMarker, homeViews(s, here), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"),
+		homeViews(s, here), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"),
 		listItem(here, "plans/", "plans", "Every plan, oldest first, in the order they were added", len(s.Plans), "plan", "plans"),
 		listItem(here, "snapshots/", "snapshots", "The current view on each topic", len(s.Snapshots), "snapshot", "snapshots"),
 		listItem(here, "guides/", "guides", "How we do things here, phoropter’s own guide first", len(s.Guides)+1, "guide", "guides"),
 		listItem(here, "guesses/", "guesses", "Every guess as a stream: what was guessed, restated and answered", guesses, "stream", "streams"),
 		listItem(here, "files/", "files", "Each file plans point at, with the entries anchored in it", files, "file", "files"),
-		listItem(here, "symbols/", "symbols", "Each symbol plans point at, with the entries anchored at it", symbols, "symbol", "symbols"),
-		LensesListMarker), "")
+		listItem(here, "symbols/", "symbols", "Each symbol plans point at, with the entries anchored at it", symbols, "symbol", "symbols")), "")
 }
-
-// NowMarker and LensesListMarker are where the dev server puts what's only in
-// drafts/: the "Now" section, and lenses in the list of lists (chintz). A built
-// site leaves them as comments.
-const (
-	NowMarker        = "<!-- now: the dev server adds the draft, notes on landed plans, and lenses here -->"
-	LensesListMarker = "<!-- lenses: the dev server lists them here -->"
-)
 
 // listItem is one of the full lists, with how many it holds (chintz).
 func listItem(here, href, name, what string, n int, one, many string) string {

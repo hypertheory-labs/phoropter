@@ -83,6 +83,11 @@ conversation, not an edit.
 - **Readers are disposable; the format and the profile last.** The TUI, the dev
   server's pages, an editor extension: each reads the published pages and can be
   rewritten from scratch, starting from its plans and the gaps it found, not its code.
+- **Phoropter is the record; the workshop is elsewhere.** Phoropter shows what's been
+  decided and what's being proposed: plans, as-builts, views, guides, and the one draft.
+  Gathering, annotating and thinking out loud belong to whatever tool the pair works in,
+  which keeps its own files in `drafts/`. A record that also serves the workshop's
+  material pulls every reader toward the workshop (barathea).
 - **Change your mind in a new plan.** What was believed then stays readable.
 - **Specimens are ephemeral; snapshots are current.** Drafts, lenses, polads and carts
   gather and propose, then get thrown away once something durable holds what mattered;

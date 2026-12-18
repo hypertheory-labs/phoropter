@@ -87,11 +87,11 @@ the address. It follows commits as they land, so one lasts a session.
 ### Question: Who starts the server here?
 **If unanswered:** the agent, as above.
 
-## Decision: Notes on old plans come first
+## Decision: A lens about old plans comes first
 
-**Because (phoropter's default):** at the start of a session the agent looks in `drafts/`
-for notes on landed plans. A note says an old decision matters to something now. The
-agent raises them before other work and answers each in kind, as `phoropter guide` says.
+**Because (phoropter's default):** when you hand the agent a lens that says old decisions
+matter to something now, it reads it before other work and answers it in kind: a
+revisit, a citation in the current draft, or a reply, as `phoropter guide` says.
 
 ## Decision: `drafts/` isn't committed on the main line
 
@@ -106,7 +106,8 @@ before the code exists.
 ## Decision: Lenses gather what bears on the work
 
 **Because (phoropter's default):** a lens is your own list of plans and entries, in
-`drafts/lenses/<name>.md`, one reference per line. When you name one, the agent reads it
+`drafts/lenses/<name>.md`, one reference per line, kept by whatever tool you work in;
+phoropter doesn't read it. When you name one, the agent reads it
 first. When a request runs into earlier decisions, especially Declines, which leave no
 code behind, the agent gathers them in a lens instead of arguing, and then does what you
 decide. When a lens would help you both look at something, it makes one and says so.

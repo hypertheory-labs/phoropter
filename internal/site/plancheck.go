@@ -56,8 +56,6 @@ func DocKind(rel string) string {
 		return "plan"
 	case snapshotFileRE.MatchString(rel):
 		return "snapshot"
-	case strings.HasPrefix(rel, LensDir+"/") && strings.HasSuffix(rel, ".md") && !strings.Contains(strings.TrimPrefix(rel, LensDir+"/"), "/"):
-		return "lens"
 	}
 	return ""
 }
@@ -69,14 +67,14 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 	rel = filepath.ToSlash(rel)
 	kind := DocKind(rel)
 	if kind == "" {
-		return nil, fmt.Errorf("%s isn't a plan, an as-built, a draft, a snapshot or a lens: check reads plans/*.md, drafts/*.draft.md, snapshots/*.md and drafts/lenses/*.md", rel)
+		return nil, fmt.Errorf("%s isn't a plan, an as-built, a draft or a snapshot: check reads plans/*.md, drafts/*.draft.md and snapshots/*.md", rel)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, rel))
 	if err != nil {
 		return nil, err
 	}
 	cx := s.Context
-	if kind == "snapshot" || kind == "lens" {
+	if kind == "snapshot" {
 		return checkItems(s, rel, kind, string(b)), nil
 	}
 	doc := ParsePlan(string(b))
@@ -129,24 +127,16 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 	return out, nil
 }
 
-// checkItems checks a snapshot's or a lens's references at HEAD (tabby), each
-// as an anchor would resolve. A lens names only plans and entries, so code in
-// one is no-plan.
+// checkItems checks a snapshot's references at HEAD (tabby), each as an
+// anchor would resolve.
 func checkItems(s *Site, rel, kind, text string) *Checked {
 	cx := s.Context
 	out := &Checked{File: rel, Kind: kind, At: cx.Generated, AtWhy: "HEAD"}
 	var refs []string
 	var anchors []Anchor
-	if kind == "snapshot" {
-		for _, it := range ParseSnapshot(text).Items {
-			refs = append(refs, it.Ref)
-			anchors = append(anchors, Anchor{Quote: it.Quote, HasQuote: it.HasQuote})
-		}
-	} else {
-		for _, it := range ParseLens(text).Items {
-			refs = append(refs, it.Ref)
-			anchors = append(anchors, Anchor{})
-		}
+	for _, it := range ParseSnapshot(text).Items {
+		refs = append(refs, it.Ref)
+		anchors = append(anchors, Anchor{Quote: it.Quote, HasQuote: it.HasQuote})
 	}
 	// A reference whose code span is followed at once by more text was cut
 	// short by a backtick in it, the commonest way one fails.
@@ -169,8 +159,6 @@ func checkItems(s *Site, rel, kind, text string) *Checked {
 		switch {
 		case broken[len(out.Anchors)]:
 			ca.Status, ca.Note = "no-entry", "the reference stops at a backtick in the title: wrap one whose title has backticks in a double-backtick span, `` like this ``"
-		case kind == "lens" && ra.Entry == nil && ra.Plan == nil && ra.Target.Kind != TPlan:
-			ca.Status, ca.Note = "no-plan", "a lens names plans and their entries, and this isn't a plan on this site"
 		case len(ra.Views) > 0:
 			v := ra.Views[len(ra.Views)-1]
 			ca.Status, ca.Note = v.Status, v.Note
@@ -250,7 +238,7 @@ func AlreadyHere(ra *ResolvedAnchor) []PlaceRef {
 func (c *Checked) Report() string {
 	var b strings.Builder
 	article := "a"
-	if c.Kind == "snapshot" || c.Kind == "lens" {
+	if c.Kind == "snapshot" {
 		fmt.Fprintf(&b, "%s, a %s, its references at %s (%s)\n", c.File, c.Kind, c.At.Short, c.AtWhy)
 		c.items(&b)
 		return b.String()
@@ -323,7 +311,7 @@ func (c *Checked) items(b *strings.Builder) {
 }
 
 // PageOf is the page a file has on the site: the draft's, a plan's, an
-// as-built's, or, for a landed plan's notes, the plan's (crepe). ok is false
+// as-built's (crepe). ok is false
 // when the file has no page, and why says so.
 func PageOf(s *Site, rel string) (href string, ok bool, why string) {
 	rel = filepath.ToSlash(rel)
@@ -331,7 +319,7 @@ func PageOf(s *Site, rel string) (href string, ok bool, why string) {
 		return "draft/", true, ""
 	}
 	for _, p := range s.Plans {
-		if p.File == rel || PlanNotesFile(p) == rel {
+		if p.File == rel {
 			return p.Href, true, ""
 		}
 		if p.AsBuilt != nil && p.AsBuilt.File == rel {
@@ -341,7 +329,7 @@ func PageOf(s *Site, rel string) (href string, ok bool, why string) {
 	if DocKind(rel) == "plan" || DocKind(rel) == "as-built" {
 		return "", false, fmt.Sprintf("%s isn't committed at %s, so it has no page yet; phoropter check %s reads it from the working tree", rel, s.Generated.Short, rel)
 	}
-	return "", false, fmt.Sprintf("%s has no page of its own: pages are for plans, as-builts, the draft and a plan's notes", rel)
+	return "", false, fmt.Sprintf("%s has no page of its own: pages are for plans, as-builts and the draft", rel)
 }
 
 // behind says where a view was taken and how many entries have landed since
