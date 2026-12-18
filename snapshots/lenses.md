@@ -1,28 +1,24 @@
 ---
-at: 5c58159
+at: 44c7185
 ---
 
-# Lenses
+# A lens is the workshop's; phoropter keeps only its syntax
 
-**View (Jeff and Claude):** a lens is one reader's gathering for a question: a markdown file in `drafts/lenses/`, one reference per line in the syntax `where:` uses, with notes under any item and prose after the list. It has no state (no open or done, no date, no owner) and it's ephemeral: a proto-plan, thrown away once a conversation, draft or plan holds what mattered. The dev server shows lenses, and a built site never does. Something that persists, watching, is a magnet. Something that's the project's own belief is a view, kept as a snapshot. What's committed follows whose it is.
+**View (Claude, retaken after barathea, not yet read by Jeff):** a lens is the workshop's: phoropter doesn't read, serve or check one. What phoropter keeps is the syntax, one reference per line as `where:` writes it, with notes under any item and prose after the list, because a snapshot's evidence is written in it and `affected` prints its answers in it, so a workshop can take them in as lenses. What a lens is for, how long it lives and how it ends is phoropter-ui's view now. The limits Jeff set while lenses were phoropter's still stand wherever lenses live: not a tracking list, and a proto-plan, not a saved query.
 
-**Read this when** someone wants to gather plans for a question ("bring me up to speed on X", "what did we rule out about Y?"), asks for a list that should outlive the conversation, or wants to save a query. It's how gathering has worked here, and where its limits came from.
+Read this when someone asks phoropter to do something with a lens, or changes the reference syntax, which snapshots and `affected` share with the workshop.
 
-**How sure we are:** used daily since percale (2026-11-01) by the pair. It's under-used by Jeff in his own work, by his own account (2026-12-08), and he has "thoughts, not yet enough for an issue". One recent stretch, the bulletin board (2026-12-12: specimens, holds and magnets in the same directory), is days old and being tried. Two of Jeff's limits are the load-bearing part, and they're his words: "If this starts to feel too much like a tracking/todo-list tool, developers will revolt." "A lens is a proto-plan: gather, with a question, then a conversation, then a draft or a plan."
+How sure we are: the line is a day old. phoropter-ui has owned lenses since its matelasse plan and asked for this in #18. Whether anything phoropter-ui reads went with them is barathea's open guess.
 
-**Not settled:** a durable home (saved outside the repository, keyed by its first commit); lenses that hold places, a file or a span, not only plans and entries (magnets need it, since their references are files); set operations ("auth ∩ cms"); search, which Jeff calls "everything else failed"; "you have a note about this" on a plan's page (percale declined it, at first); polads, speculative changes kept beside a lens and never applied; and the same lens read at an old commit, which is mechanical, against the lens someone would have built then, which is a judgment.
-
-**Evidence wanted:** Jeff's deeper round on lenses, started by asking for his thoughts before anything is built.
-
-**What it's for:** a fixed place for the limits, so a new idea about lenses (a prescription, a saved query) gets weighed against them instead of past them. It graduates into a guide page once lenses that hold places are settled.
+What it's for: keeping the syntax stable for the workshop, and pointing at the view of lenses that's alive, phoropter-ui's `snapshots/lenses.md` ("A lens lives for a session, and holds what a draft would weigh"). If phoropter ever stops sharing the syntax, this view is deleted.
 
 - `` plans/2026-11-01-percale.md › A lens is a markdown file of references, the syntax `where:` already uses ``
-- `plans/2026-11-01-percale.md › The dev server shows lenses, and a built site never does`
-- `plans/2026-11-01-percale.md › Showing which lenses hold an entry on its plan's page`
+    The syntax, still phoropter's.
 - `plans/2026-11-01-lawn.md › Prose after the list belongs to the lens, and nothing is dropped`
-    Why `drafts/lenses/magnets.md` can be prose only, and why the home page counts it as "0 items".
-- `` plans/2026-11-01-lawn.md › `e` on a lens opens it in your editor ``
-- `` plans/2026-11-01-percale.md › `+` adds what you're on to a lens ``
 - `plans/2026-11-20-chambray.md`
-    `affected` prints a lens, as a snapshot to prune. It never refreshes one: "harpoon, not smart folders". Jeff recoiled at a folder "defined by a query", one nobody chose the contents of.
-    Against, for later: the prescription magnet (a question kept by name, re-ground when asked) comes close to a saved query. It stays on this side of the line only if it's re-ground on request, never refreshed by itself, and each answer is a new lens someone chose to ask for.
+    `affected` prints a lens, as a snapshot to prune: "harpoon, not smart folders". Still true, and now its main way into a workshop.
+- `plans/2026-12-18-barathea.md › Phoropter stops serving and checking lenses`
+- `plans/2026-12-18-barathea.md › Notes on a landed plan go too, and the guide says to use a lens in their place`
+    A lens is now how anyone says old plans matter. That's more weight on lenses, held by a tool phoropter doesn't own.
+- `plans/2026-11-01-percale.md › The dev server shows lenses, and a built site never does`
+    Against: retired by barathea. It stays as evidence of why the line moved: a record that served lenses pulled readers toward them.
