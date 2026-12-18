@@ -997,7 +997,7 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 <span class="links"><a class="home-link" href="%s">home</a>
 <a rel="help" href="%s">guide</a>
 <a class="profile-link" href="%s">profile</a>
-<a class="views-link" href="%s">views</a>%s%s</span>
+<a rel="views" class="views-link" href="%s">views</a>%s%s</span>
 <p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="%s">profile</a> says what they mean.</p>
 </header>
 <main>

@@ -148,6 +148,7 @@ func SnapshotsTouched(s *Site, ra *ResolvedAnchor) []Touch {
 
 type SnapshotVersion struct {
 	SHA, Short, Date, View, ViewSource string
+	Title                              string // grenadine
 }
 
 var viewRE = regexp.MustCompile(`(?s)^\*\*View \(([^)]*)\):\*\*\s*(.*)$`)
@@ -402,7 +403,7 @@ func history(s *Site, sn *Snapshot) {
 			continue // deleted there; the next one down has its last view
 		}
 		old := ParseSnapshot(text)
-		sn.Earlier = append(sn.Earlier, SnapshotVersion{SHA: c[0], Short: repo.Short(c[0]), Date: c[1], View: old.View, ViewSource: old.ViewSource})
+		sn.Earlier = append(sn.Earlier, SnapshotVersion{SHA: c[0], Short: repo.Short(c[0]), Date: c[1], View: old.View, ViewSource: old.ViewSource, Title: old.Title})
 	}
 }
 
@@ -481,6 +482,9 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 		note, explained := "", ""
 		if it.Note != "" {
 			note = fmt.Sprintf(`<div class="note-text" itemprop="note">%s</div>`, block(it.Note))
+			if a := against(it.Note); a != "" {
+				note += fmt.Sprintf(`<meta itemprop="against" content="%s">`, esc(a))
+			}
 		}
 		if it.IsSnapshot() {
 			explained = `<p class="pair">A snapshot, but not one on this site.</p>`
@@ -527,7 +531,7 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 		if v.View != "" {
 			view = fmt.Sprintf(`<span itemprop="snapshotView">%s</span> <span class="meta">(<span itemprop="viewSource">%s</span>)</span>`, inline(firstSentence(v.View)), esc(v.ViewSource))
 		}
-		earlier = append(earlier, fmt.Sprintf(`<li itemprop="earlier" itemscope><data itemprop="commit" value="%s"><code>%s</code></data>, <time itemprop="date" datetime="%s">%s</time>: %s</li>`, v.SHA, esc(v.Short), v.Date, v.Date, view))
+		earlier = append(earlier, fmt.Sprintf(`<li itemprop="earlier" itemscope><data itemprop="commit" value="%s"><code>%s</code></data>, <time itemprop="date" datetime="%s">%s</time>, <span itemprop="title">%s</span>: %s</li>`, v.SHA, esc(v.Short), v.Date, v.Date, inline(v.Title), view))
 	}
 	earlierHTML := ""
 	if len(earlier) > 0 {
@@ -650,4 +654,21 @@ func leafHTML(here string, ra *ResolvedAnchor) string {
 		now = "not there now"
 	}
 	return link + ` <span class="meta">` + inline(now) + `</span>`
+}
+
+// against is a note's Against (grenadine): from the first line that starts
+// "Against" ("Against:", "Against, maybe:") to the note's end, as one line.
+// "" when there's none.
+func against(note string) string {
+	lines := strings.Split(note, "\n")
+	for i, l := range lines {
+		if strings.HasPrefix(strings.TrimSpace(l), "Against") {
+			var out []string
+			for _, m := range lines[i:] {
+				out = append(out, strings.TrimSpace(m))
+			}
+			return strings.Join(out, " ")
+		}
+	}
+	return ""
 }

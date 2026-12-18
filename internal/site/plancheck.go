@@ -288,7 +288,7 @@ func (c *Checked) Report() string {
 			if t.Snapshot.View != "" {
 				view = firstSentence(t.Snapshot.View)
 			}
-			fmt.Fprintf(&b, "  %-*s  a snapshot rests on this: %s (%s, %s): %s\n", width, "", t.Snapshot.Title, t.Snapshot.File, t.Why(), view)
+			fmt.Fprintf(&b, "  %-*s  a snapshot rests on this: %s (%s, %s%s): %s\n", width, "", t.Snapshot.Title, t.Snapshot.File, t.Why(), behind(t.Snapshot), view)
 		}
 	}
 	if n := c.Failed(); n > 0 {
@@ -342,4 +342,17 @@ func PageOf(s *Site, rel string) (href string, ok bool, why string) {
 		return "", false, fmt.Sprintf("%s isn't committed at %s, so it has no page yet; phoropter check %s reads it from the working tree", rel, s.Generated.Short, rel)
 	}
 	return "", false, fmt.Sprintf("%s has no page of its own: pages are for plans, as-builts, the draft and a plan's notes", rel)
+}
+
+// behind says where a view was taken and how many entries have landed since
+// that touch it (grenadine), for check's line about a draft's anchor.
+func behind(sn *Snapshot) string {
+	if sn.AtCommit == nil {
+		return ""
+	}
+	n := fmt.Sprintf("%d entries", len(sn.Since))
+	if len(sn.Since) == 1 {
+		n = "1 entry"
+	}
+	return fmt.Sprintf("; taken at `%s`, %s since", sn.AtCommit.Short, n)
 }

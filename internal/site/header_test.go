@@ -27,7 +27,7 @@ func TestWebURLFromOrigin(t *testing.T) {
 func TestHeaderLinksViewsAndRepository(t *testing.T) {
 	s := &Site{RepoName: "r", RepoURL: "https://example.dev/r", Generated: Commit{SHA: strings.Repeat("a", 40), Short: "aaaaaaa"}}
 	page := layout(s, "plans/x/", "x", "", "").HTML
-	for _, want := range []string{`<a class="views-link" href="../../snapshots/">views</a>`, `<a rel="repository" href="https://example.dev/r">repository</a>`} {
+	for _, want := range []string{`<a rel="views" class="views-link" href="../../snapshots/">views</a>`, `<a rel="repository" href="https://example.dev/r">repository</a>`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("header lacks %s", want)
 		}

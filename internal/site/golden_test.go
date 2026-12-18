@@ -388,11 +388,12 @@ func TestGoldenServed(t *testing.T) {
 }
 
 // repositoryAdded is chenille's deliberate change: every page's header links
-// the repository, which the golden sites never did.
+// the repository, which the golden sites never did. Grenadine's views rel on
+// the header's views link is the same kind of addition.
 func repositoryAdded(got []string) []string {
 	var h []string
 	for _, l := range got {
-		if !strings.HasPrefix(l, "link repository ->") {
+		if !strings.HasPrefix(l, "link repository ->") && !strings.HasPrefix(l, "link views ->") {
 			h = append(h, l)
 		}
 	}

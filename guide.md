@@ -190,7 +190,9 @@ That records a gap in the old plan, which is worth knowing too.
 To answer a guess from an earlier plan, restate it as a `## Guess:` in your plan,
 anchored at the original, and answer it in your as-built. The anchor is what connects
 them: the original's page shows your answer, and once it isn't `not tested`, the guess
-is no longer open.
+is no longer open. One later plan can do this for many guesses at once, when use has
+settled them: restate each, anchored where it was made, and answer them all in its
+as-built.
 
 The original guess and everything anchored at it make one stream, listed at `guesses/`:
 what was guessed, each restatement, and each answer, in the order the plans were added.
