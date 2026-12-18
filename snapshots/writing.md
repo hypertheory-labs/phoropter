@@ -1,12 +1,16 @@
 ---
-at: ff72c2c
+at: 44c7185
 ---
 
-# Writing
+# Phoropter writes only what someone ran it to write
 
-**View (Jeff and Claude):** nothing writes plans or git, and every other write is named: which file, who writes it, and the guard that makes it safe. The site was never a place to write because truth stays in git and markdown, and every write since has kept to that by naming itself: the TUI writes only a draft's notes, and only when the draft on disk is the draft it read; `+` appends a line to a lens and never edits one; `index` and `init` write into the repository only because someone ran them to.
+**View (Claude, retaken after barathea, not yet read by Jeff):** nothing writes plans or git, and phoropter writes only what a person ran a command to write: `init`'s draft, `index`'s committed indexes, and a file named with `--out`. Every other write belongs to the workshop. The TUI's writes (a draft's notes, a landed plan's notes, a line added to a lens) retired with it, and phoropter-ui makes those writes now, under its own plans and guards. So the old rule, "every write is named: which file, who writes it, and the guard", still holds, but phoropter now has almost none to name.
 
-Taken from the lens "How phoropter thinks about writing", gathered when Jeff asked "bring me up to speed on our write story" before deciding whether the page may write. The first entry has no anchor, so `affected` can't find it: it was found with `git log -S` on the home page's "Nothing here is written to".
+Read this when someone proposes that phoropter, or a page it serves, should write something, or asks "where do notes and lenses get written?"
+
+How sure we are: the commands are few and each is a plan. The workshop's side isn't phoropter's to vouch for: the guard that kept a note off a moved draft is phoropter-ui's now (its `server/annotate.ts`), resting on the hash phoropter's draft page gives.
+
+What it's for: a fixed answer to "may phoropter write this?" The premise barathea added answers most of it, so this view may end by being folded into the guide.
 
 - `plans/2026-10-30-gimlet.md › Read-only`
     The origin. Its reason is narrower than its title: truth stays in git and markdown.
@@ -14,19 +18,13 @@ Taken from the lens "How phoropter thinks about writing", gathered when Jeff ask
     "Phoropter only reads": converting is the pair's act, not the tool's.
 - `` plans/2026-10-31-batik.md › `phoropter index` is the one command that writes into the repository ``
     A build never writes into what it reads; a command run on purpose may.
-- `` plans/2026-10-31-batiste.md › The TUI writes only `plan.draft.notes.md` ``
-    The first named write: the annotator doesn't edit the file it annotates.
-- `plans/2026-10-31-batiste.md › It writes only when the draft on disk is the draft on the page`
-    The guard a page that writes would need too, already worked out for the TUI.
-- `plans/2026-10-31-batiste.md › Converting the draft from the TUI`
-- `` plans/2026-10-31-tarlatan.md › The draft, its notes, and requests on landed plans live in `drafts/` ``
-- `` plans/2026-10-31-tarlatan.md › In the TUI, `a` on a landed plan writes a request ``
-- `` plans/2026-11-01-percale.md › `+` adds what you're on to a lens ``
-- `` plans/2026-11-01-lawn.md › `+` adds after the last item and its notes ``
 - `` plans/2026-11-20-chambray.md › `--out <file>` writes it, and without it, it prints ``
 - `` plans/2026-11-19-muslin.md › `phoropter init` writes the first plan as a draft, on purpose ``
-- `tui/notes/notes.go`
-    quote: `if hex.EncodeToString(sum[:]) != pageSHA256 {`
-    The guard itself, in code: the TUI writes only when the draft's sha256 is the one the page gave.
-
-What this view doesn't cover yet: who may write from a browser. If the page ever writes, retaking this snapshot is the first test of whether snapshots work: name the file, the writer, and the guard.
+- `plans/2026-12-18-barathea.md › A premise says where the line is`
+    Writing is workshop work, so it went with the workshop.
+- `plans/2026-12-18-barathea.md › The TUI is retired`
+    Its writes went with it: batiste's notes on a draft, tarlatan's requests on landed plans, percale's `+`.
+- `plans/2026-12-18-barathea.md › The draft and its notes stay phoropter's`
+    Phoropter still reads the notes file and shows its hash, which is what the workshop's guard checks. Reading isn't writing, but the guard depends on it.
+- `` plans/2026-10-31-batiste.md › The TUI writes only `plan.draft.notes.md` ``
+    Against: the first named write was phoropter's own, in its TUI. It isn't anymore. History, kept because the reasoning (an annotator doesn't edit what it annotates) moved to phoropter-ui intact.
