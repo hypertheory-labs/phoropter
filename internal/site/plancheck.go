@@ -14,6 +14,8 @@ import (
 
 // Failing is the statuses that say the plan names something that isn't
 // there. no-index isn't one: it's this machine, not the plan.
+// uncommitted isn't one either (mohair): a snapshot citing a file in the
+// working tree that isn't at HEAD yet, to be committed with it.
 var Failing = map[string]bool{"not-found": true, "no-file": true, "no-path": true, "no-symbol": true, "no-entry": true, "no-plan": true}
 
 type CheckedAnchor struct {
@@ -32,10 +34,14 @@ type Checked struct {
 	AtWhy   string // why that commit: HEAD, its head:, its base:
 	Name    string // for a plan whose name another plan has: what that means (kersey)
 	Anchors []CheckedAnchor
+	NotView string // for a snapshot whose first paragraph isn't a view: its start (mohair)
 }
 
 func (c *Checked) Failed() int {
 	n := 0
+	if c.NotView != "" {
+		n++
+	}
 	for _, a := range c.Anchors {
 		if Failing[a.Status] {
 			n++
@@ -75,7 +81,7 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 	}
 	cx := s.Context
 	if kind == "snapshot" {
-		return checkItems(s, rel, kind, string(b)), nil
+		return checkItems(s, dir, rel, kind, string(b)), nil
 	}
 	doc := ParsePlan(string(b))
 	out := &Checked{File: rel, Kind: kind, At: cx.Generated, AtWhy: "HEAD"}
@@ -128,40 +134,65 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 }
 
 // checkItems checks a snapshot's references at HEAD (tabby), each as an
-// anchor would resolve.
-func checkItems(s *Site, rel, kind, text string) *Checked {
+// anchor would resolve. A file that isn't at HEAD but is in the working tree
+// is uncommitted, not missing, and a snapshot without a view fails (mohair).
+func checkItems(s *Site, dir, rel, kind, text string) *Checked {
 	cx := s.Context
 	out := &Checked{File: rel, Kind: kind, At: cx.Generated, AtWhy: "HEAD"}
+	sn := ParseSnapshot(text)
+	if sn.ViewSource == "" && sn.View == "" {
+		first, _, _ := strings.Cut(strings.TrimSpace(ParseLens(text).Intro), "\n")
+		if first == "" {
+			first = "(nothing between the title and the evidence)"
+		} else if r := []rune(first); len(r) > 60 {
+			first = string(r[:60]) + "…"
+		}
+		out.NotView = first
+	}
 	var refs []string
 	var anchors []Anchor
-	for _, it := range ParseSnapshot(text).Items {
+	for _, it := range sn.Items {
 		refs = append(refs, it.Ref)
 		anchors = append(anchors, Anchor{Quote: it.Quote, HasQuote: it.HasQuote})
 	}
 	// A reference whose code span is followed at once by more text was cut
 	// short by a backtick in it, the commonest way one fails.
-	var broken []bool
+	var broken []string
 	for _, line := range strings.Split(text, "\n") {
 		t := strings.TrimSpace(line)
 		if line == "" || line[0] == ' ' || line[0] == '\t' || !(strings.HasPrefix(t, "- ") || strings.HasPrefix(t, "* ")) {
 			continue
 		}
-		_, rest, ok := codeSpan(strings.TrimSpace(t[2:]))
-		broken = append(broken, ok && rest != "" && rest[0] != ' ')
+		item := strings.TrimSpace(t[2:])
+		_, rest, ok := codeSpan(item)
+		if ok && rest != "" && rest[0] != ' ' {
+			broken = append(broken, item)
+		} else {
+			broken = append(broken, "")
+		}
 	}
 	for len(broken) < len(refs) {
-		broken = append(broken, false)
+		broken = append(broken, "")
 	}
 	p := itemDoc(cx, rel, refs, anchors)
 	for _, e := range p.Doc.Entries {
 		ra := e.Resolved[0]
 		ca := CheckedAnchor{Entry: e, Anchor: ra}
 		switch {
-		case broken[len(out.Anchors)]:
+		case broken[len(out.Anchors)] != "":
 			ca.Status, ca.Note = "no-entry", "the reference stops at a backtick in the title: wrap one whose title has backticks in a double-backtick span, `` like this ``"
+			if fixed := unbreak(cx, rel, broken[len(out.Anchors)]); fixed != "" {
+				ca.Note = "the reference stops at a backtick in the title; in a double-backtick span it resolves:\n- " + fixed
+			}
 		case len(ra.Views) > 0:
 			v := ra.Views[len(ra.Views)-1]
 			ca.Status, ca.Note = v.Status, v.Note
+			if v.Status == "no-file" && v.File != "" {
+				if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(v.File))); err == nil {
+					ca.Status = "uncommitted"
+					ca.Note = fmt.Sprintf("`%s` is in the working tree, not at HEAD: commit it with this view. Its quote or path isn't checked until then.", v.File)
+				}
+			}
 		case ra.Plan != nil:
 			ca.Status, ca.Note = "found", "the plan is here"
 		default:
@@ -170,6 +201,36 @@ func checkItems(s *Site, rel, kind, text string) *Checked {
 		out.Anchors = append(out.Anchors, ca)
 	}
 	return out
+}
+
+// unbreak tries each later backtick on a cut-short reference's line as its
+// span's real end. When exactly one gives a reference that resolves, it's
+// the line rewritten in a double-backtick span; otherwise "" (mohair).
+func unbreak(cx *Context, rel, item string) string {
+	var fixes []string
+	for j := 2; j < len(item); j++ {
+		if item[j] != '`' || item[j-1] == '`' || (j+1 < len(item) && item[j+1] == '`') {
+			continue
+		}
+		if j+1 < len(item) && item[j+1] != ' ' {
+			continue
+		}
+		ref := item[1:j]
+		p := itemDoc(cx, rel, []string{ref}, []Anchor{{}})
+		ra := p.Doc.Entries[0].Resolved[0]
+		ok := ra.Plan != nil && len(ra.Views) == 0
+		if len(ra.Views) > 0 {
+			st := ra.Views[len(ra.Views)-1].Status
+			ok = !Failing[st] && st != ""
+		}
+		if ok {
+			fixes = append(fixes, "`` "+ref+" ``"+item[j+1:])
+		}
+	}
+	if len(fixes) == 1 {
+		return fixes[0]
+	}
+	return ""
 }
 
 // nameTaken says, for a plan file, which other plans already have its name
@@ -239,7 +300,10 @@ func (c *Checked) Report() string {
 	var b strings.Builder
 	article := "a"
 	if c.Kind == "snapshot" {
-		fmt.Fprintf(&b, "%s, a %s, its references at %s (%s)\n", c.File, c.Kind, c.At.Short, c.AtWhy)
+		fmt.Fprintf(&b, "%s, a view, kept as a snapshot, its references at %s (%s)\n", c.File, c.At.Short, c.AtWhy)
+		if c.NotView != "" {
+			fmt.Fprintf(&b, "\nIts first paragraph isn't a view: it starts %q. A view's first paragraph starts **View (<source>):**, and its source can hold parentheses only if they're balanced.\n", c.NotView)
+		}
 		c.items(&b)
 		return b.String()
 	}
@@ -303,10 +367,17 @@ func (c *Checked) items(b *strings.Builder) {
 			fmt.Fprintf(b, "     %-*s  %s\n", width, "", a.Note)
 		}
 	}
-	if n := c.Failed(); n > 0 {
+	n := c.Failed()
+	if c.NotView != "" {
+		n--
+	}
+	if n > 0 {
 		fmt.Fprintf(b, "\n%d of %d references name something that isn't there.\n", n, len(c.Anchors))
 	} else {
 		fmt.Fprintf(b, "\nEvery reference resolved (%d).\n", len(c.Anchors))
+	}
+	if c.NotView != "" {
+		b.WriteString("It isn't a view yet, so its page won't show one.\n")
 	}
 }
 

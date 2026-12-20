@@ -137,7 +137,7 @@ func TestSnapshotFacts(t *testing.T) {
 	if _, err := CheckDoc(s, root, "drafts/lenses/l.md"); err == nil {
 		t.Errorf("check should say a lens isn't something it reads")
 	}
-	write("snapshots/broken.md", "# B\n\n- `plans/2026-01-01-one.md › Keep `A``\n")
+	write("snapshots/broken.md", "# B\n\n**View (t):** v.\n\n- `plans/2026-01-01-one.md › Keep `A``\n")
 	if c, err := CheckDoc(s, root, "snapshots/broken.md"); err != nil || c.Failed() != 1 || !strings.Contains(c.Report(), "double-backtick") {
 		t.Errorf("a reference cut short by a backtick says how to fix it: %v", err)
 	}

@@ -151,7 +151,8 @@ type SnapshotVersion struct {
 	Title                              string // grenadine
 }
 
-var viewRE = regexp.MustCompile(`(?s)^\*\*View \(([^)]*)\):\*\*\s*(.*)$`)
+// A view's source can hold one level of balanced parentheses (mohair).
+var viewRE = regexp.MustCompile(`(?s)^\*\*View \(((?:[^()]|\([^()]*\))*)\):\*\*\s*(.*)$`)
 var quoteLineRE = regexp.MustCompile("^quote:\\s*(`.*)$")
 var snapshotFileRE = regexp.MustCompile(`^snapshots/[^/]+\.md$`)
 
@@ -546,7 +547,7 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 		closing = fmt.Sprintf(`<div class="intro" itemprop="closing">%s</div>`, block(sn.Closing))
 	}
 	return layout(s, here, sn.Title, fmt.Sprintf(`
-<nav><a rel="collection" href="%s">%s at %s</a> · <a rel="up" href="../">snapshots</a></nav>
+<nav><a rel="collection" href="%s">%s at %s</a> · <a rel="up" href="../">views</a></nav>
 <article class="snapshot" itemscope>
 <p class="draft-label">A view, kept as a snapshot: what the pair thinks now about one topic, as of one commit. A view, not testimony.</p>
 <h1 itemprop="title">%s</h1>

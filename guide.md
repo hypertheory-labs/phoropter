@@ -267,6 +267,12 @@ plan's ground has moved (its opening cites the lens), a citation when a plan bea
 the work at hand, or a reply when it holds. Phoropter doesn't read lenses or show them;
 they're the workshop's.
 
+## Views
+
+A view is what the pair thinks now about one facet of the code, signed, with the entries
+and code it rests on. It's kept as a snapshot, a file in `snapshots/`, so the next section,
+"Snapshots", is how to take one, retake it, and use it.
+
 ## Snapshots
 
 Plans say what was decided, one change at a time, and nobody reads them as a list. Code
@@ -322,11 +328,15 @@ named: which file, who writes it, and the guard that makes it safe.
 
 `at:` is the commit the view was taken at. The first paragraph is the view, with its
 source the way a reason has one; a view only the agent holds says so, like `(Claude,
-from the code, not yet read by Jeff)`. Then the evidence, one reference per line, each
+from the code, not yet read by Jeff)`. The source can hold parentheses if they're
+balanced, and `check` fails a snapshot whose first paragraph isn't a view, because its
+page won't show one. Then the evidence, one reference per line, each
 with a note under it if you like: an entry, a whole plan, another snapshot, or code (a
 file, a heading path, a symbol, or a file with a `quote:` line under it). Code in a
 snapshot is code the view rests on that no plan explains yet. In a repository with no
-plans, all of it is. Run `phoropter check snapshots/<topic>.md` before committing one.
+plans, all of it is. Run `phoropter check snapshots/<topic>.md` before committing one. A
+reference to a file that's in the working tree but not committed, such as a view taken in
+the same change, passes as `uncommitted`: commit them together.
 
 Every bullet in a snapshot is a piece of evidence, wherever it sits. A list in the
 prose is numbered, or `check` will report its lines as references that name nothing.

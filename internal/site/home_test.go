@@ -38,7 +38,7 @@ func TestHomeIsAFrontDoor(t *testing.T) {
 		`<blockquote class="readme"><p>Does <strong>x</strong>, as the guide says, and <a href="https://x.dev">more</a>. Still the first paragraph.</p></blockquote>`,
 		`<span itemprop="title">Topic</span></a> <span class="meta">at <code itemprop="at">` + first[:7] + `</code>; <a href="snapshots/topic/#since"><data itemprop="sinceCount" value="1">1 entry</data> added since</a> touches it</span>: <span itemprop="snapshotView">A stays.</span>`,
 		`<a rel="index" itemprop="url" href="plans/"><span itemprop="title">plans</span></a>: Every plan, oldest first, in the order they were added <span class="meta">(<data itemprop="count" value="2">2 plans</data>)</span>`,
-		`<data itemprop="count" value="1">1 snapshot</data>`,
+		`<data itemprop="count" value="1">1 view</data>`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the built home page lacks %s", want)

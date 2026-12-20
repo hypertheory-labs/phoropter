@@ -189,7 +189,7 @@ func home(s *Site) Page {
 </div>`, esc(title), readmeHTML(s), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"),
 		homeViews(s, here), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"),
 		listItem(here, "plans/", "plans", "Every plan, oldest first, in the order they were added", len(s.Plans), "plan", "plans"),
-		listItem(here, "snapshots/", "snapshots", "The current view on each topic", len(s.Snapshots), "snapshot", "snapshots"),
+		listItem(here, "snapshots/", "views", "The current view on each topic, each kept as a snapshot", len(s.Snapshots), "view", "views"),
 		listItem(here, "guides/", "guides", "How we do things here, phoropter’s own guide first", len(s.Guides)+1, "guide", "guides"),
 		listItem(here, "guesses/", "guesses", "Every guess as a stream: what was guessed, restated and answered", guesses, "stream", "streams"),
 		listItem(here, "files/", "files", "Each file plans point at, with the entries anchored in it", files, "file", "files"),
@@ -210,7 +210,7 @@ func listItem(here, href, name, what string, n int, one, many string) string {
 // warning.
 func homeViews(s *Site, here string) string {
 	if len(s.Snapshots) == 0 {
-		return fmt.Sprintf(`<p>No snapshots yet. A snapshot is the current view on one topic, signed, with the entries and code it rests on; it says which plans you don’t have to reread. <a href="%s">The guide</a> says how to take one.</p>`, Rel(here, "guide/")+"#snapshots")
+		return fmt.Sprintf(`<p>No views yet. A view is what the pair thinks now about one topic, kept as a snapshot: signed, with the entries and code it rests on; it says which plans you don’t have to reread. <a href="%s">The guide</a> says how to take one.</p>`, Rel(here, "guide/")+"#snapshots")
 	}
 	var items []string
 	for _, sn := range s.Snapshots {
