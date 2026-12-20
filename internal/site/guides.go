@@ -152,6 +152,25 @@ func GuidesPage(s *Site) Page {
 }
 
 func GuidePage(s *Site, g *RepoGuide) Page {
+	return productPage(s, g, productShape{
+		up: GuideDir + "/", upLabel: "guides", itemprop: "guidePage",
+		restsOn: "Every entry anchored at this guide, oldest first. The plan that graduated it is usually the first.",
+		none:    "No entry is anchored here. A guide graduates from a view by a plan anchored at it.",
+		body:    block(g.Markdown),
+	})
+}
+
+// productShape is what differs between a guide's page and a published
+// thing's (percaline): both are product, read the same way.
+type productShape struct {
+	up, upLabel, itemprop string
+	restsOn, none         string
+	facts, sections       string // extra <dt>/<dd> pairs, and sections after "since"
+	body                  string // the thing itself, as HTML
+	bodyClass             string
+}
+
+func productPage(s *Site, g *RepoGuide, sh productShape) Page {
 	here := g.Href
 	changed := `<dd class="note">not in this commit’s history</dd>`
 	if g.Changed != nil {
@@ -171,34 +190,37 @@ func GuidePage(s *Site, g *RepoGuide) Page {
 	for _, c := range g.History {
 		hist = append(hist, `<li itemprop="change" itemscope>`+guideChangeHTML(s, here, c)+`</li>`)
 	}
-	body := block(g.Markdown)
-	body = h1RE.ReplaceAllString(body, "") // the page's own h1 is the title
+	body := h1RE.ReplaceAllString(sh.body, "") // the page's own h1 is the title
+	class := sh.bodyClass
+	if class == "" {
+		class = "guide-text"
+	}
 	return layout(s, here, g.Title, fmt.Sprintf(`
-<nav><a rel="collection" href="%s">%s</a> › <a rel="up" href="%s">guides</a></nav>
-<article itemscope itemprop="guidePage">
+<nav><a rel="collection" href="%s">%s</a> › <a rel="up" href="%s">%s</a></nav>
+<article itemscope itemprop="%s">
 <h1 itemprop="title">%s</h1>
 <dl class="facts">
 <dt>File</dt><dd><code itemprop="file">%s</code></dd>
-<dt>Last changed</dt>%s
+<dt>Last changed</dt>%s%s
 </dl>
 <section id="rests-on"><h2>What it rests on</h2>
-<p class="meta">Every entry anchored at this guide, oldest first. The plan that graduated it is usually the first.</p>
+<p class="meta">%s</p>
 %s
 </section>
 <section id="since"><h2>Since it last changed</h2>
 <p class="meta">Entries added after its last change that anchor at it. Whether it still holds is a person’s call.</p>
 %s
-</section>
-<div class="guide-text">
+</section>%s
+<div class="%s">
 %s
 </div>
 <section id="history"><h2>History</h2>
 <p class="meta">Every commit that changed it, newest first, with the plan its <code>Plan:</code> trailer names. A change with none was unplanned, which is fine for wording, and worth a look if what it claims changed.</p>
 <ul class="list">%s</ul>
 </section>
-</article>`, Rel(here, ""), esc(s.RepoName), Rel(here, GuideDir+"/"), inline(g.Title), esc(g.File), changed,
-		refs(g.RestsOn, "restsOn", "No entry is anchored here. A guide graduates from a view by a plan anchored at it."),
-		refs(g.Since, "since", "Nothing since."), body, strings.Join(hist, "\n")), "")
+</article>`, Rel(here, ""), esc(s.RepoName), Rel(here, sh.up), sh.upLabel, sh.itemprop, inline(g.Title), esc(g.File), changed, sh.facts,
+		sh.restsOn, refs(g.RestsOn, "restsOn", sh.none),
+		refs(g.Since, "since", "Nothing since."), sh.sections, class, body, strings.Join(hist, "\n")), "")
 }
 
 func guideChangeHTML(s *Site, here string, c GuideChange) string {

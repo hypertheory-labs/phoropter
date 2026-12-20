@@ -459,8 +459,13 @@ is fine for a clearer sentence, and worth a look if the guide now says something
 
 ## Published documents
 
-Repositories take things from each other. Phoropter doesn't list or adopt published
-documents yet: the plans that do come next, and this section says what they're for.
+Repositories take things from each other. Anything under `published/` is published, of any
+kind: no frontmatter, no list of kinds. The site lists it at `published/`, and each thing's
+page shows what rests on it, what's touched it since, its history, the views facing it, and
+where to fetch it at the site's commit: its bytes beside the page, and the host's raw
+address when origin is GitHub or Codeberg. `phoropter check published/<file>` fails a
+markdown link that leaves `published/`, because it would dangle in someone else's copy.
+Phoropter doesn't adopt anything yet: the plan that does comes next.
 
 **Inspiration or canon.** Inspiration is a citation: another repository's page and the
 commit its site was built at, with nothing copied. Any page can be inspiration, a view

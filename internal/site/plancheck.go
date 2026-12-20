@@ -34,7 +34,8 @@ type Checked struct {
 	AtWhy   string // why that commit: HEAD, its head:, its base:
 	Name    string // for a plan whose name another plan has: what that means (kersey)
 	Anchors []CheckedAnchor
-	NotView string // for a snapshot whose first paragraph isn't a view: its start (mohair)
+	NotView string   // for a snapshot whose first paragraph isn't a view: its start (mohair)
+	Links   []string // for a published file: links that leave published/ (percaline)
 }
 
 func (c *Checked) Failed() int {
@@ -42,6 +43,7 @@ func (c *Checked) Failed() int {
 	if c.NotView != "" {
 		n++
 	}
+	n += len(c.Links)
 	for _, a := range c.Anchors {
 		if Failing[a.Status] {
 			n++
@@ -62,6 +64,8 @@ func DocKind(rel string) string {
 		return "plan"
 	case snapshotFileRE.MatchString(rel):
 		return "snapshot"
+	case strings.HasPrefix(rel, PublishedDir+"/"):
+		return "published"
 	}
 	return ""
 }
@@ -73,7 +77,7 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 	rel = filepath.ToSlash(rel)
 	kind := DocKind(rel)
 	if kind == "" {
-		return nil, fmt.Errorf("%s isn't a plan, an as-built, a draft or a snapshot: check reads plans/*.md, drafts/*.draft.md and snapshots/*.md", rel)
+		return nil, fmt.Errorf("%s isn't a plan, an as-built, a draft, a snapshot or published: check reads plans/*.md, drafts/*.draft.md, snapshots/*.md and anything under published/", rel)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, rel))
 	if err != nil {
@@ -82,6 +86,13 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 	cx := s.Context
 	if kind == "snapshot" {
 		return checkItems(s, dir, rel, kind, string(b)), nil
+	}
+	if kind == "published" {
+		out := &Checked{File: rel, Kind: kind, At: cx.Generated, AtWhy: "the working tree"}
+		if strings.HasSuffix(rel, ".md") {
+			out.Links = danglingLinks(rel, string(b))
+		}
+		return out, nil
 	}
 	doc := ParsePlan(string(b))
 	out := &Checked{File: rel, Kind: kind, At: cx.Generated, AtWhy: "HEAD"}
@@ -299,6 +310,21 @@ func AlreadyHere(ra *ResolvedAnchor) []PlaceRef {
 func (c *Checked) Report() string {
 	var b strings.Builder
 	article := "a"
+	if c.Kind == "published" {
+		fmt.Fprintf(&b, "%s, published: product promised to others, read from the working tree\n", c.File)
+		switch {
+		case !strings.HasSuffix(c.File, ".md"):
+			b.WriteString("\nIt isn't markdown, so there are no links to check.\n")
+		case len(c.Links) == 0:
+			b.WriteString("\nNo link leaves published/, so a copy of it dangles nowhere.\n")
+		default:
+			fmt.Fprintf(&b, "\n%d links leave published/. They work on this site, and dangle in someone else's copy: make each absolute, or move what it points at into published/.\n", len(c.Links))
+			for _, l := range c.Links {
+				fmt.Fprintf(&b, "  %s\n", l)
+			}
+		}
+		return b.String()
+	}
 	if c.Kind == "snapshot" {
 		fmt.Fprintf(&b, "%s, a view, kept as a snapshot, its references at %s (%s)\n", c.File, c.At.Short, c.AtWhy)
 		if c.NotView != "" {
@@ -395,6 +421,11 @@ func PageOf(s *Site, rel string) (href string, ok bool, why string) {
 		}
 		if p.AsBuilt != nil && p.AsBuilt.File == rel {
 			return p.AsBuilt.Href, true, ""
+		}
+	}
+	for _, p := range s.Published {
+		if p.File == rel {
+			return p.Href, true, ""
 		}
 	}
 	if DocKind(rel) == "plan" || DocKind(rel) == "as-built" {

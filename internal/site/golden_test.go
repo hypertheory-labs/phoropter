@@ -193,6 +193,7 @@ var pagesAdded = map[string]bool{
 	"guesses/index.html":   true, // moire
 	"snapshots/index.html": true, // tabby
 	"guides/index.html":    true, // ottoman
+	"published/index.html": true, // percaline
 }
 
 // restatedAnswers leaves out what lisle added on purpose: an answer to a
