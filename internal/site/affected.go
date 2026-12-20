@@ -261,6 +261,10 @@ func LensLine(h Hit) string {
 	if h.Line > 0 {
 		where = fmt.Sprintf("%s:%d", h.File, h.Line)
 	}
+	if h.Trace != nil && h.Trace.How == "renamed" {
+		// An anchor with no quote, its file renamed since (calamanco).
+		return fmt.Sprintf("- %s — %s, at `%s`; %s", wrapSpan(h.Doc.File+" › "+h.Entry.Title), strings.ToLower(h.Entry.Kind), where, h.Trace.Where())
+	}
 	if h.Gone || h.Trace != nil {
 		// Commits and subjects, never what they mean (madras).
 		note := "its quote isn't found there now"

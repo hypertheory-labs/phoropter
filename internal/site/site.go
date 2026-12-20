@@ -486,6 +486,17 @@ func ResolveEntries(cx *Context, p *Plan, d *Doc, commits []Commit, packages map
 			}
 			if anchor.IsNew {
 				ra.Note = "made by the work, so there is nothing to resolve"
+				// Its file can be gone at the generated commit just the same,
+				// renamed since (calamanco).
+				if t.Kind == TFile && len(commits) > 0 {
+					gen := commits[len(commits)-1]
+					if _, ok := repo.Show(gen.SHA, t.File); !ok {
+						v := ResolveAt(repo, t, "", false, gen, nil)
+						if followRename(repo, t, commits[0], v) {
+							ra.Views = []*View{v}
+						}
+					}
+				}
 				continue
 			}
 			for _, c := range commits {
@@ -616,6 +627,13 @@ func placeFor(places map[string]*Place, t Target, generatedIndex map[string]Defi
 // generated commit, from the last of the anchor's own commits where it was
 // (jersey): the as-built head, else the base.
 func traceGone(repo *Repo, t Target, anchor Anchor, views []*View) {
+	if t.Kind == TFile && !anchor.HasQuote && len(views) > 0 {
+		gen := views[len(views)-1]
+		if gen.Role == "generated" && gen.Status == "no-file" {
+			followRename(repo, t, Commit{SHA: views[0].SHA, Short: views[0].Short, Role: views[0].Role}, gen)
+		}
+		return
+	}
 	if t.Kind != TFile || len(t.Path) > 0 || !anchor.HasQuote || len(views) == 0 {
 		return
 	}

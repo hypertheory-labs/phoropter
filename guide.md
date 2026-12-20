@@ -499,8 +499,10 @@ pattern at different commits can be compared: the diff between the commits, and 
 one's view. A copy that nothing in our record or product grounds isn't needed, so delete it.
 
 **Publishing.** Moving a document into `published/` changes its kind: before, it could
-be renamed at will, and now it's a promise. Move it in one commit, so the change is plain
-to see in review. A copy records what can be checked: where it came from, resolved, and
+be renamed at will, and now it's a promise. Move it in one commit with nothing else in it,
+so the change is plain to see in review and git sees a rename: an anchor with no quote
+follows its file through the renames git detected, so the plans that explain it stay on
+its page. A copy records what can be checked: where it came from, resolved, and
 the publisher's own version of it, never a hash computed here. A document isn't published
 until a reader outside the repository can fetch it, so it needs a published site or a
 readable repository.

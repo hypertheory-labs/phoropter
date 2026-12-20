@@ -274,6 +274,8 @@ func likeness(quote, line string) float64 {
 // Where says where the lines are now, in a clause.
 func (t *Trace) Where() string {
 	switch t.How {
+	case "renamed":
+		return fmt.Sprintf("the file is `%s` now, renamed, at %s", t.File, linesText(t.From, t.To))
 	case "moved":
 		s := fmt.Sprintf("the quote is in `%s` now, at %s", t.File, linesText(t.From, t.To))
 		if t.Others > 0 {
@@ -306,4 +308,51 @@ func linesText(from, to int) string {
 		return fmt.Sprintf("line %d", from)
 	}
 	return fmt.Sprintf("lines %d–%d", from, to)
+}
+
+// followRename gives gen, a generated view of an unquoted file anchor whose
+// file is gone, a renamed trace to where git's renames took the file since
+// from (calamanco): the whole file, or the anchor's section in it. False
+// when git saw no rename, or the file or section isn't there now.
+func followRename(repo *Repo, t Target, from Commit, gen *View) bool {
+	now := renamedAlong(repo, from.SHA, gen.SHA, t.File)
+	if now == t.File {
+		return false
+	}
+	text, ok := repo.Show(gen.SHA, now)
+	if !ok {
+		return false
+	}
+	lo, hi := 1, len(strings.Split(strings.TrimSuffix(text, "\n"), "\n"))
+	if len(t.Path) > 0 {
+		sec, readable, _ := FindSection(now, text, t.Path)
+		if !readable || sec.Matches == 0 {
+			return false
+		}
+		lo, hi = sec.Start, sec.End
+	}
+	gen.Trace, gen.TracedFrom = &Trace{How: "renamed", File: now, From: lo, To: hi}, &from
+	return true
+}
+
+// renamedAlong follows file through each rename git detected between from
+// and to, one commit at a time, so a file renamed twice ends at its last
+// name. from "" means all of to's history.
+func renamedAlong(repo *Repo, from, to, file string) string {
+	rng := to
+	if from != "" && from != to {
+		rng = from + ".." + to
+	}
+	out, err := repo.git("-c", "core.quotepath=off", "log", "--reverse", "-M", "--diff-filter=R", "--name-status", "--format=", rng)
+	if err != nil {
+		return file
+	}
+	cur := file
+	for _, line := range strings.Split(out, "\n") {
+		f := strings.Split(line, "\t")
+		if len(f) == 3 && strings.HasPrefix(f[0], "R") && f[1] == cur {
+			cur = f[2]
+		}
+	}
+	return cur
 }
