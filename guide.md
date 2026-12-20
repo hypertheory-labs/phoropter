@@ -267,6 +267,28 @@ plan's ground has moved (its opening cites the lens), a citation when a plan bea
 the work at hand, or a reply when it holds. Phoropter doesn't read lenses or show them;
 they're the workshop's.
 
+## Product and record
+
+A repository holds two kinds of thing. **Product** is what the work makes: the code, and
+documents written to be used on their own, like guides. It knows nothing of the plans.
+**Record** is why the product is the way it is: plans, as-builts and views. Record
+grounds product by anchoring at it, and product holds no anchors, so it can be read,
+copied or fetched alone and nothing in it dangles.
+
+Three folders, each for one thing:
+
+- `guides/`: product, for us.
+- `published/`: product, promised to others.
+- `snapshots/`: record, visible to anyone, promised to nobody.
+
+**Grounding goes inward.** Plans, as-builts, views and guides hold still, so they can be
+anchored at. Lenses, issues and conversations are outside: they point in, at an entry or
+at a view as of a commit, and nothing in the record points back at them, because they
+don't hold still. That's why a lens is ephemeral: once something should rest on it, it
+should become a view. An issue is a lens for a wider audience. Written in prose ("line 154
+does X"), it can't be read against the code a month later. If it names the view it's about,
+at a commit, the view's page shows everything that's landed since.
+
 ## Views
 
 A view is what the pair thinks now about one facet of the code, signed, with the entries
@@ -434,6 +456,56 @@ A guide's page shows what it rests on (the entries anchored at it, the graduatin
 first), what's touched it since it last changed, and every commit that changed it, each
 with the plan its `Plan:` trailer names. A change with no plan shows as unplanned, which
 is fine for a clearer sentence, and worth a look if the guide now says something else.
+
+## Published documents
+
+Repositories take things from each other. Phoropter doesn't list or adopt published
+documents yet: the plans that do come next, and this section says what they're for.
+
+**Inspiration or canon.** Inspiration is a citation: another repository's page and the
+commit its site was built at, with nothing copied. Any page can be inspiration, a view
+most of all. Canon is a document brought in whole and kept read-only, with a view of ours
+beside it saying how we stand toward it: "we follow it, except rotation".
+
+**Only product can be canon.** Canon has to stand without the record behind it, so a
+view can't be published: its evidence is its own repository's plans and code. A view
+graduates into a document that can be, the way views graduate into guides. A published
+document may link outward, to where a rule came from, but it holds no anchors.
+
+**Two kinds.** A *wire contract* is a promise between running systems: the messages one
+service sends another. A change can break a deploy, so the consumer quotes the clauses it
+relies on, and "did those move?" is its check. A *pattern* is a guide written for others,
+for example a way of letting people ask for things that are decided later, written so that
+it can be handed to somebody with "let's use this". The consumer implements it again
+itself, and nothing runs between the two.
+
+**Two views facing each other.** The publisher keeps a view of each document it
+publishes: what it promises, with the clauses and the code that keeps them as evidence.
+The consumer keeps a view of its copy: what it relies on, its code beside their clauses.
+Each repository retakes its own. A release is the commit that changes a published
+document, plus the retake that says what's promised now and what moved. Compatibility is
+both views retaken: if both hold, the consumer updates its copy in a plan, and if not, a
+view says so. "This version of the app doesn't support that version of the library" is
+then something anyone can read, and nothing enforces it.
+
+**A lockfile for ideas, not packages.** A repository's version is its own commit plus the
+list of what it adopted, each with its source and commit. Two apps that follow the same
+pattern at different commits can be compared: the diff between the commits, and each
+one's view. A copy that nothing in our record or product grounds isn't needed, so delete it.
+
+**Publishing.** Moving a document into `published/` changes its kind: before, it could
+be renamed at will, and now it's a promise. Move it in one commit, so the change is plain
+to see in review. A copy records what can be checked: where it came from, resolved, and
+the publisher's own version of it, never a hash computed here. A document isn't published
+until a reader outside the repository can fetch it, so it needs a published site or a
+readable repository.
+
+**The far end is reachable, not built.** "If we knew everywhere an idea is implemented,
+how many central services that provide it could we retire?" Starting there needs a
+registry nobody keeps current. Each repository writing down what it adopted, for its own
+reasons, makes that question a matter of reading the sites you know. An organization's
+registry is one more repository, with no code, that publishes patterns and contracts.
+There is no central list of adoptions inside phoropter, and that's on purpose.
 
 ## Older plans
 

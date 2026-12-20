@@ -83,6 +83,16 @@ conversation, not an edit.
 - **Readers are disposable; the format and the profile last.** The TUI, the dev
   server's pages, an editor extension: each reads the published pages and can be
   rewritten from scratch, starting from its plans and the gaps it found, not its code.
+- **Product and record.** Code is product, and so are guides and published documents:
+  what the work makes, which knows nothing of the plans. Plans, as-builts and views are
+  record: why the product is the way it is. Record grounds product by anchoring at it.
+  Product holds no anchors, so it can be read, copied or fetched on its own, and nothing
+  in it dangles. Grounding goes inward: the record never points at the workshop, and
+  the workshop points at the record, by commit (bombazine).
+- **Phoropter reaches outside the repository only when someone runs it to.** Copying
+  another repository's document in, or asking whether its source has moved, is a command
+  someone runs. Serving and building never touch the network, so a site at a commit
+  always builds the same. "Your copy is behind" is a finding, never a gate (bombazine).
 - **Phoropter is the record; the workshop is elsewhere.** Phoropter shows what's been
   decided and what's being proposed: plans, as-builts, views, guides, and the one draft.
   Gathering, annotating and thinking out loud belong to whatever tool the pair works in,

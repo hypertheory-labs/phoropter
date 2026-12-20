@@ -36,6 +36,11 @@ pace with the work, not coverage.
   plans are phoropter-ui's. When Jeff hands over a lens saying old plans matter now, read
   it before other work and answer in kind: a revisit if their ground moved, a citation in
   the current draft, or a reply. Never edit a landed plan.
+- **Product and record** (bombazine, a premise): code, guides and `published/` are product
+  and hold no anchors; plans, as-builts and views are record and ground them. Phoropter
+  reaches outside the repository only when someone runs it to. Adopting and publishing
+  are next, in the order bombazine gives, and the working notes are
+  `drafts/lenses/adopting-and-publishing.md` (Jeff's focus) until the last as-built.
 - **Carts are thinking, not drafting.** `.norn/cart/` (gitignored) is where Jeff and
   Claude think something through; a cart's result is "let's draft a plan from this."
   Phoropter knows nothing about carts. A `shelf/` holds seeds for later (many from
