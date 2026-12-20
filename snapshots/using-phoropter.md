@@ -1,0 +1,75 @@
+---
+at: b5ce30a
+---
+
+# "Using phoropter" is already published: a plan is read as written, and the rest changes under every repository unrecorded
+
+**View (Claude, from the guide, its 28 commits since 2026-10-30 and the 72 entries anchored at it, at Jeff's ask, as the first view of something published; not yet read by Jeff):**
+"Using phoropter" is published already, though it isn't in a `published/` folder: the
+binary carries it, and every site serves the copy from whichever binary built it, so every
+repository follows the last version that built its site. What it promises a repository is
+narrow, and it has held: a plan written to it is read as written, never rewritten or
+flagged, and a change to the format is a phoropter plan that changes the guide in the same
+work. Everything around the plan (drafts, views, guides, reading and publishing the site)
+has changed under repositories, almost all by addition, with one withdrawal (notes on a
+landed plan, barathea), and nowhere records which version a repository followed. It's a
+pattern, handed to every repository with "use this", whose consumers have never been
+asked. Phoropter, mock-control, software-center, help-desk and phoropter-ui all follow it.
+
+Read this when changing what the guide asks of a repository (is it an addition, or a
+withdrawal?), when deciding what the org repository holds, or when a repository asks which
+version it's on.
+
+How sure we are: the commits and entries are counted. "Almost all by addition" comes from
+reading the entries' titles and the withdrawals that their plans name; a quieter
+withdrawal, a sentence that stopped being true without a plan saying so, would not show up
+that way. Whether any repository lost something when barathea withdrew notes on landed
+plans wasn't checked.
+
+Evidence wanted: a repository broken by a guide change, or one that says which version it
+follows. The first consumer to quote the guide's clauses it relies on.
+
+What it's for: it's the publisher's facing view of the guide, the first one anywhere. When
+the guide moves to the org repository, this view moves with it or is retaken there, and
+phoropter's own adopted copy gets a view of its own.
+
+- `guide.md › Working with plans › Older plans`
+    The one compatibility promise, in its own words: plans from before a rule existed
+    are shown as they are, not rewritten or flagged.
+- `` plans/2026-10-30-twill.md › The guide is markdown in the repository, `guide.md`, rendered into every site at `guide/` ``
+    Where its being published began: one document, every site.
+- `main.go`
+    quote: `//go:embed guide.md`
+    The version follows the binary. Against: no repository records which binary
+    built its site, so none can say which guide it follows.
+- `internal/site/render.go`
+    quote: `It describes the tool, so it’s the same on every site phoropter generates.`
+    The page says the version it's from, the one fact a consumer could record today.
+- `plans/2026-10-31-organza.md › A note on a landed plan says the plan matters to something now`
+    A promise the guide made.
+- `plans/2026-12-18-barathea.md › Notes on a landed plan go too, and the guide says to use a lens in their place`
+    And withdrew. Against: the one withdrawal. A repository with notes on landed plans
+    would have lost them from its pages on the next build, and nothing would have told
+    it.
+- `plans/2026-12-18-barathea.md › The draft and its notes stay phoropter's`
+    The narrowest promise about `drafts/`: phoropter reads two files and leaves the rest.
+- `` plans/2026-10-31-loden.md › There is one draft, `plan.draft.md`, at the repository's root ``
+    Unchanged since it was made.
+- `plans/2026-12-11-kersey.md › The guide says what happens when a name isn't unique, and CLAUDE.md says to check`
+    A rule added after a mistake, with what happens to plans that broke it before:
+    they keep working.
+- `plans/2026-11-01-poplin.md › The guide's anchors start with what you do, not the grammar`
+    A rewrite of how it teaches, with the grammar unchanged.
+- `plans/2026-12-14-sarsenet.md › Write the as-built when the work lands`
+    A practice added, not a format change.
+- `plans/2026-12-11-tabby.md › The guide gets a section on snapshots, and says to start a change from one`
+    The largest addition: views, which every later section leans on.
+- `plans/2026-12-13-ottoman.md › The guide says how a view graduates`
+    Guides added, as product for us.
+- `plans/2026-12-13-gauze.md › The guide gets a section on publishing the site`
+- `plans/2026-12-20-mohair.md › The guide says a view's source takes balanced parentheses`
+    A loosening: what was accepted before is still accepted.
+- `plans/2026-12-20-bombazine.md › The guide gets a section on publishing and adopting documents, after Guides`
+    It now says what it is itself: a pattern, published, with no record of who adopted it.
+- `guide.md › Working with plans › Where these rules came from`
+    Its own lineage, cited at the end: aide's format plans, the annotating agreement.
