@@ -41,15 +41,10 @@ pace with the work, not coverage.
   reaches outside the repository only when someone runs it to. Adopting and publishing
   are next, in the order bombazine gives, and the working notes are
   `drafts/lenses/adopting-and-publishing.md` (Jeff's focus) until the last as-built.
-- **Carts are thinking, not drafting.** `.norn/cart/` (gitignored) is where Jeff and
-  Claude think something through; a cart's result is "let's draft a plan from this."
-  Phoropter knows nothing about carts. A `shelf/` holds seeds for later (many from
-  the TUI's old brief); restate a seed into a draft when it's picked up, and delete it
-  then.
-- **`.norn/` is lineage, not a dependency** (and from 2026-12-13, Jeff: norn is inspiration, a place ways of working are published and linked; sharing between repositories is phoropter's). Copies of documents this work descends
-  from (the annotating and cart agreements). Read them, but don't reference `.norn`
-  paths from code or docs, and don't require norn tooling. What's adopted is restated in
-  this repository's own words.
+- **The shelf:** `shelf/` holds seeds for later (many from the TUI's old brief); restate
+  a seed into a draft when it's picked up, and delete it then.
+- **Norn is gone** (madapolam): it was inspiration, and phoropter does what it did for us
+  (publishing, adopting). Don't bring norn paths or tooling back.
 - **When you refer to a plan in prose, say what it's about**, not just its name. A
   sentence made of plan names reads as Dr. Seuss.
 - **Test data:** `~/Projects/mock-control` (its own plans in `plans/`), and aide's
