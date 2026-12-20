@@ -465,7 +465,14 @@ page shows what rests on it, what's touched it since, its history, the views fac
 where to fetch it at the site's commit: its bytes beside the page, and the host's raw
 address when origin is GitHub or Codeberg. `phoropter check published/<file>` fails a
 markdown link that leaves `published/`, because it would dangle in someone else's copy.
-Phoropter doesn't adopt anything yet: the plan that does comes next.
+To adopt one, `phoropter adopt <its page>` copies it into `adopted/`, from the commit its
+publisher's site was built at, and adds a line to `adopted/sources.md` saying where it came
+from. Name the copy yourself if two would share a name. Commit both with the plan that says
+why you adopt it. A Decline anchored at a clause in the copy is how you take an idea but not
+all of it, and a view of yours citing the copy says how you stand to it. `phoropter adopt
+--check` asks each publisher whether it has moved on, and writes nothing. Running `adopt`
+again on the same page updates the copy, once your view, retaken, still holds. If you
+need to change a copy, it's yours now: move it out of `adopted/`, in a plan.
 
 **Inspiration or canon.** Inspiration is a citation: another repository's page and the
 commit its site was built at, with nothing copied. Any page can be inspiration, a view

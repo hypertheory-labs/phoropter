@@ -52,6 +52,10 @@ func RenderSite(s *Site, guide Guide) []Page {
 	for _, p := range s.Published {
 		pages = append(pages, PublishedPage(s, p))
 	}
+	pages = append(pages, AdoptedListPage(s))
+	for _, a := range s.Adopted {
+		pages = append(pages, AdoptedPage(s, a))
+	}
 	return pages
 }
 
@@ -183,6 +187,7 @@ func home(s *Site) Page {
 %s
 %s
 %s
+%s
 %s</ul>
 </nav>
 <h3>From a terminal</h3>
@@ -197,6 +202,7 @@ func home(s *Site) Page {
 		listItem(here, "snapshots/", "views", "The current view on each topic, each kept as a snapshot", len(s.Snapshots), "view", "views"),
 		listItem(here, "guides/", "guides", "How we do things here, phoropter’s own guide first", len(s.Guides)+1, "guide", "guides"),
 		listItem(here, "published/", "published", "Product promised to others, which other repositories may take on", len(s.Published), "thing", "things"),
+		listItem(here, "adopted/", "adopted", "Copies of what other repositories publish, each from one commit", len(s.Adopted), "copy", "copies"),
 		listItem(here, "guesses/", "guesses", "Every guess as a stream: what was guessed, restated and answered", guesses, "stream", "streams"),
 		listItem(here, "files/", "files", "Each file plans point at, with the entries anchored in it", files, "file", "files"),
 		listItem(here, "symbols/", "symbols", "Each symbol plans point at, with the entries anchored at it", symbols, "symbol", "symbols")), "")

@@ -10,6 +10,7 @@
 //	phoropter affected <file>… | --since <ref> [--out f]  the plan entries anchored there, as a lens
 //	phoropter url [path | plan file]                     print where phoropter is serving this repository, or a plan's page there
 //	phoropter check <plan, as-built or draft>            each anchor's status, from the working tree; fails if one isn't there
+//	phoropter adopt <published page> [name] | --check    copy another repository's published thing in, or ask if it moved on
 //	phoropter indexers                                   list the indexers this machine has
 //	phoropter guide                                      print the plan format's guide
 //	phoropter version                                    print this binary's version (also --version)
@@ -61,6 +62,8 @@ const usage = `usage:
   phoropter affected --since <ref> [--out lens.md]     list the entries a change since <ref> touches, uncommitted edits included
   phoropter url [path | plan file]                     print the address phoropter is serving this repository at, or that plan's page
   phoropter check <plan, as-built or draft>            print each anchor's status, read from the working tree; exits 1 if any isn't there
+  phoropter adopt <published page> [name]             copy another repository's published thing into adopted/, from a commit
+  phoropter adopt --check                              ask each adopted copy's publisher whether it has moved on (writes nothing)
   phoropter indexers                                   list the indexers this machine has, and where they were found
   phoropter guide                                      print the guide to writing plans (no server needed)
   phoropter version                                    print this binary's version (also --version)`
@@ -70,7 +73,7 @@ func main() {
 	command := "serve"
 	if len(args) > 0 {
 		switch args[0] {
-		case "init", "doctor", "build", "index", "url", "check", "symbols", "affected", "ui", "indexers", "guide", "version", "--version", "help", "-h", "--help":
+		case "init", "doctor", "build", "index", "url", "check", "symbols", "affected", "adopt", "ui", "indexers", "guide", "version", "--version", "help", "-h", "--help":
 			command, args = args[0], args[1:]
 		}
 	}
@@ -93,6 +96,10 @@ func main() {
 	}
 	if command == "indexers" {
 		indexers()
+		return
+	}
+	if command == "adopt" {
+		adopt(args)
 		return
 	}
 
@@ -828,4 +835,44 @@ func affected(repo *site.Repo, root string, files []string, since, at, out strin
 		fail(err.Error())
 	}
 	fmt.Fprintf(os.Stderr, "Wrote %s: %s.\n", out, map[bool]string{true: "1 entry", false: fmt.Sprintf("%d entries", len(hits))}[len(hits) == 1])
+}
+
+// adopt copies another repository's published thing into adopted/, or with
+// --check asks each publisher whether it has moved on (holland). It's the
+// one place phoropter fetches, and only when someone runs it (bombazine).
+func adopt(args []string) {
+	cwd, _ := os.Getwd()
+	root := repoRoot(cwd)
+	if root == "" {
+		fail(fmt.Sprintf("it adopts into a git repository, and %s isn't in one", cwd))
+	}
+	if len(args) == 1 && args[0] == "--check" {
+		found, err := site.CheckAdopted(root)
+		if err != nil {
+			fail(err.Error())
+		}
+		for _, m := range found {
+			fmt.Printf("adopted/%s: %s\n", m.Line.Name, m.Said)
+		}
+		return
+	}
+	if len(args) == 0 || len(args) > 2 || strings.HasPrefix(args[0], "-") {
+		fail("adopt needs a published thing's page on a phoropter site (or its address at a commit), and optionally a name for the copy; or --check")
+	}
+	name := ""
+	if len(args) == 2 {
+		name = args[1]
+	}
+	file, line, err := site.Adopt(root, args[0], name)
+	if err != nil {
+		fail(err.Error())
+	}
+	fmt.Printf("Wrote %s, taken at %s\n", file, line.At)
+	if line.From != "" {
+		fmt.Printf("from %s\n", line.From)
+		if u, err := neturl.Parse(line.From); err == nil && (u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1") {
+			fmt.Println("That page is on this machine, so adopt --check works only here. Adopting from the publisher's published site keeps it working for everyone.")
+		}
+	}
+	fmt.Printf("and its line in %s.\n\nCommit both with the plan that says why we adopt it. A view of ours that cites the copy says how we stand to it.\n", site.SourcesFile)
 }

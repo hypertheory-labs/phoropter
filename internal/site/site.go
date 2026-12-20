@@ -92,6 +92,7 @@ type Site struct {
 	Snapshots []*Snapshot  // tabby
 	Guides    []*RepoGuide // ottoman
 	Published []*Published // percaline
+	Adopted   []*Adopted   // holland
 	Context   *Context     // what resolving one more document needs, for the draft
 }
 
@@ -361,6 +362,7 @@ func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
 	site.Snapshots = ReadSnapshots(site)
 	site.Guides = ReadGuides(site)
 	site.Published = ReadPublished(site)
+	site.Adopted = ReadAdopted(site)
 	return site, nil
 }
 

@@ -39,15 +39,10 @@ func ReadPublished(s *Site) []*Published {
 		p := &Published{RepoGuide: &RepoGuide{File: f, Name: rel}, Bytes: text}
 		p.Href = PublishedDir + "/" + publishedSlug(rel) + "/"
 		p.Copy = path.Base(f)
-		switch {
-		case strings.HasSuffix(f, ".md"):
-			p.Kind = "markdown"
+		p.Kind = kindOf(f, text)
+		if p.Kind == "markdown" {
 			p.Markdown = text
 			p.Title, p.Opening = guideTitle(text)
-		case utf8.ValidString(text) && !strings.ContainsRune(text, 0):
-			p.Kind = "text"
-		default:
-			p.Kind = "other"
 		}
 		if p.Title == "" {
 			p.Title = rel
@@ -55,14 +50,7 @@ func ReadPublished(s *Site) []*Published {
 		p.Source = rawURL(s.RepoURL, cx.Generated.SHA, f)
 		guideHistory(s, p.RepoGuide)
 		guideEntries(s, p.RepoGuide)
-		for _, sn := range s.Snapshots {
-			for _, it := range sn.Items {
-				if it.Anchor != nil && it.Anchor.Target.File == f {
-					p.FacedBy = append(p.FacedBy, sn)
-					break
-				}
-			}
-		}
+		p.FacedBy = facedBy(s, f)
 		out = append(out, p)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return localeLess(out[i].Title, out[j].Title) })
@@ -123,28 +111,10 @@ func PublishedPage(s *Site, p *Published) Page {
 	} else {
 		facts += "\n<dt>At this commit</dt><dd class=\"note\">no raw address: origin isn’t a host phoropter recognizes (GitHub, or Codeberg)</dd>"
 	}
-	var faced []string
-	for _, sn := range p.FacedBy {
-		view := ""
-		if sn.View != "" {
-			view = `: <span itemprop="snapshotView">` + inline(firstSentence(sn.View)) + `</span>`
-		}
-		faced = append(faced, fmt.Sprintf(`<li><a itemprop="facedBy" href="%s">%s</a>%s</li>`, Rel(here, sn.Href), inline(sn.Title), view))
-	}
-	facing := `<p class="note">No view cites it. A publisher keeps a view of what it promises, with this file as evidence.</p>`
-	if len(faced) > 0 {
-		facing = `<ul class="list">` + strings.Join(faced, "\n") + `</ul>`
-	}
-	sections := "\n<section id=\"facing\"><h2>The views facing it</h2>\n<p class=\"meta\">Each view whose evidence cites it: what the publisher thinks it promises, and how sure.</p>\n" + facing + "\n</section>"
-	var body string
-	switch p.Kind {
-	case "markdown":
-		body = block(p.Markdown)
-	case "text":
-		body = "<pre><code>" + esc(p.Bytes) + "</code></pre>"
-	default:
-		body = `<p class="note">Not text: fetch it from the links above.</p>`
-	}
+	sections := facingSection(here, p.FacedBy,
+		"Each view whose evidence cites it: what the publisher thinks it promises, and how sure.",
+		"No view cites it. A publisher keeps a view of what it promises, with this file as evidence.")
+	body := productBody(p.Kind, p.Markdown, p.Bytes)
 	return productPage(s, p.RepoGuide, productShape{
 		up: PublishedDir + "/", upLabel: "published", itemprop: "publishedPage",
 		restsOn: "Every entry anchored at it, oldest first: the reasons it doesn’t carry itself.",
@@ -185,4 +155,55 @@ func danglingLinks(file, text string) []string {
 		}
 	}
 	return out
+}
+
+// kindOf: markdown is shown as a page, other text as text, the rest listed.
+func kindOf(file, text string) string {
+	switch {
+	case strings.HasSuffix(file, ".md"):
+		return "markdown"
+	case utf8.ValidString(text) && !strings.ContainsRune(text, 0):
+		return "text"
+	}
+	return "other"
+}
+
+// facedBy is every view whose evidence cites file.
+func facedBy(s *Site, file string) []*Snapshot {
+	var out []*Snapshot
+	for _, sn := range s.Snapshots {
+		for _, it := range sn.Items {
+			if it.Anchor != nil && it.Anchor.Target.File == file {
+				out = append(out, sn)
+				break
+			}
+		}
+	}
+	return out
+}
+
+func facingSection(here string, views []*Snapshot, meta, none string) string {
+	var faced []string
+	for _, sn := range views {
+		view := ""
+		if sn.View != "" {
+			view = `: <span itemprop="snapshotView">` + inline(firstSentence(sn.View)) + `</span>`
+		}
+		faced = append(faced, fmt.Sprintf(`<li><a itemprop="facedBy" href="%s">%s</a>%s</li>`, Rel(here, sn.Href), inline(sn.Title), view))
+	}
+	list := `<p class="note">` + none + `</p>`
+	if len(faced) > 0 {
+		list = `<ul class="list">` + strings.Join(faced, "\n") + `</ul>`
+	}
+	return "\n<section id=\"facing\"><h2>The views facing it</h2>\n<p class=\"meta\">" + meta + "</p>\n" + list + "\n</section>"
+}
+
+func productBody(kind, markdown, bytes string) string {
+	switch kind {
+	case "markdown":
+		return block(markdown)
+	case "text":
+		return "<pre><code>" + esc(bytes) + "</code></pre>"
+	}
+	return `<p class="note">Not text: fetch it from the links above.</p>`
 }
