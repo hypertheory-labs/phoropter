@@ -1,24 +1,47 @@
 ---
-at: 44c7185
+at: 2594f23
 ---
 
-# A lens is the workshop's; phoropter keeps only its syntax
+# A lens lives for a session, holds what a draft would weigh, and is the workshop's
 
-**View (Claude, retaken after barathea, not yet read by Jeff):** a lens is the workshop's: phoropter doesn't read, serve or check one. What phoropter keeps is the syntax, one reference per line as `where:` writes it, with notes under any item and prose after the list, because a snapshot's evidence is written in it and `affected` prints its answers in it, so a workshop can take them in as lenses. What a lens is for, how long it lives and how it ends is phoropter-ui's view now. The limits Jeff set while lenses were phoropter's still stand wherever lenses live: not a tracking list, and a proto-plan, not a saved query.
+**View (Claude, retaken when serge brought the workshop home, from phoropter-ui's last take of lenses and this view's last take after barathea; not yet read by Jeff):**
+a lens is the pair's whiteboard for one session, never testimony, and it belongs to the
+workshop at `/s/`: the record doesn't read, serve or check one, and a built site never shows
+one. It says where the pair is heading and holds the evidence a draft would weigh, each item
+with a why. It may point at what isn't grounded (another lens, a thought, an issue), because
+it goes; whatever should outlast it lands in a view, a plan or a guide. The workshop arranges
+it by the views that hold its items, and what no view holds is the bucket, the gap a draft is
+about. A lens lives for the session: when a plan lands, what it didn't take is carried into
+the next lens, folded into a view, or let go. Nothing in a lens changes behind anyone's back:
+the other answers with notes beside it, and asks for it to go with a note, carried out
+between sessions. The record still keeps the syntax, one reference per line as `where:`
+writes it, because a snapshot's evidence is written in it and `affected` prints its answers
+in it, so the workshop takes them in as lenses. When this view was last taken, the live view
+of lenses was another repository's; now it's here.
 
-Read this when someone asks phoropter to do something with a lens, or changes the reference syntax, which snapshots and `affected` share with the workshop.
+Read this when the workshop changes what a lens holds or how it ends, when someone asks the
+record to do something with a lens, or when the reference syntax changes.
 
-How sure we are: the line is a day old. phoropter-ui has owned lenses since its matelasse plan and asked for this in #18. Whether anything phoropter-ui reads went with them is barathea's open guess.
+How sure we are: the shape is phoropter-ui's, from days of sessions there. In this repository
+lenses have been used the whole time, by hand: the adopting-and-publishing lens was pinned,
+worked and retired in two days, its open items moved to the magnets file. Through the
+workshop here, only the first afternoon.
 
-What it's for: keeping the syntax stable for the workshop, and pointing at the view of lenses that's alive, phoropter-ui's `snapshots/lenses.md` ("A lens lives for a session, and holds what a draft would weigh"). If phoropter ever stops sharing the syntax, this view is deleted.
+Evidence wanted: a lens begun in `/s/` and ended there, with what it ended in said.
 
+What it's for: one view of lenses, in the repository that serves them.
+
+- `ui/src/renderers/lenses.tsx`
+    quote: `bucket: { item: LensItemText; heldBy: string[]; nearTo: string[] }[];`
+    What no view holds: the gap a draft is about.
+- `internal/workshop/lensesapi.go`
+    The lens writes, all into `drafts/lenses/`.
+- `https://github.com/hypertheory-labs/phoropter-ui/blob/fe1c849b7a8c6b7e249df5737e20f48a18047619/snapshots/lenses.md`
+    Its last take there, with how each part was earned.
 - `` plans/2026-11-01-percale.md › A lens is a markdown file of references, the syntax `where:` already uses ``
-    The syntax, still phoropter's.
-- `plans/2026-11-01-lawn.md › Prose after the list belongs to the lens, and nothing is dropped`
+    The syntax, still the record's.
 - `plans/2026-11-20-chambray.md`
-    `affected` prints a lens, as a snapshot to prune: "harpoon, not smart folders". Still true, and now its main way into a workshop.
+    `affected` prints a lens.
 - `plans/2026-12-18-barathea.md › Phoropter stops serving and checking lenses`
-- `plans/2026-12-18-barathea.md › Notes on a landed plan go too, and the guide says to use a lens in their place`
-    A lens is now how anyone says old plans matter. That's more weight on lenses, held by a tool phoropter doesn't own.
-- `plans/2026-11-01-percale.md › The dev server shows lenses, and a built site never does`
-    Against: retired by barathea. It stays as evidence of why the line moved: a record that served lenses pulled readers toward them.
+    The record's pages still don't.
+- `` plans/2026-12-21-serge.md › Barathea's premise is reworded: the workshop is beside the record, behind `/s/` ``
