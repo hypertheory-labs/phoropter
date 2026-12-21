@@ -161,8 +161,8 @@ go test -count=1 ./...             # everything; -count=1, since many tests read
 ./bin/phoropter                    # serve phoropter's own plans, and the workshop
 ```
 
-The tests read `../mock-control` for the golden comparison, and skip what needs it when
-it isn't there.
+The tests need nothing beside this repository: they build what they read from its own
+history or from repositories they write.
 
 The workshop's client is TypeScript in `ui/` (React and Vite, run with Deno 2). The
 binary embeds its build, `ui/dist/`, which is committed, so `go install` needs no build

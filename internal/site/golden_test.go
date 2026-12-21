@@ -8,15 +8,10 @@ package site
 
 import (
 	"fmt"
-	"io"
-	"maps"
-	"net/http"
 	"net/url"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -350,62 +345,10 @@ func buildGolden(t *testing.T, repoDir, ref string) map[string]string {
 	return pagesIn(t, out)
 }
 
-const mockControl = "../../../mock-control"
-
-func TestGoldenMockControl(t *testing.T) {
-	if _, err := os.Stat(mockControl); err != nil {
-		t.Skip("no ../mock-control")
-	}
-	golden, got := pagesIn(t, "../../testdata/golden/mock-control-f02528f"), buildGolden(t, mockControl, "f02528f")
-	homeMoved(t, golden, got)
-	compare(t, golden, got, nil)
-}
-
 func TestGoldenPhoropter(t *testing.T) {
 	golden, got := pagesIn(t, "../../testdata/golden/phoropter-8b23da6"), buildGolden(t, "../..", "8b23da6")
 	homeMoved(t, golden, got)
 	compare(t, golden, got, nil)
-}
-
-// The dev server's pages: a draft with prompts and notes, and a landed plan
-// with notes, on a clone of mock-control with the golden drafts/ in it.
-func TestGoldenServed(t *testing.T) {
-	if _, err := os.Stat(mockControl); err != nil {
-		t.Skip("no ../mock-control")
-	}
-	// Named as the golden pages' clone was, since a site is named for its directory.
-	clone := filepath.Join(t.TempDir(), "golden-clone")
-	if out, err := exec.Command("git", "clone", "-q", mockControl, clone).CombinedOutput(); err != nil {
-		t.Fatal(string(out))
-	}
-	os.MkdirAll(filepath.Join(clone, "drafts"), 0o755)
-	inputs, _ := os.ReadDir("../../testdata/golden/drafts-input")
-	for _, e := range inputs {
-		b, _ := os.ReadFile(filepath.Join("../../testdata/golden/drafts-input", e.Name()))
-		os.WriteFile(filepath.Join(clone, "drafts", e.Name()), b, 0o644)
-	}
-	repo := &Repo{Dir: clone}
-	served, err := Serve(ServeOptions{Repo: repo, Ref: "f02528f", Out: t.TempDir(), Port: 4290, Store: NewStore(repo, t.TempDir(), nil), Guide: testGuide})
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer served.Server.Close()
-	got := map[string]string{}
-	golden := pagesIn(t, "../../testdata/golden/served-mock-control")
-	for _, rel := range append(slices.Collect(maps.Keys(golden)), lists...) {
-		res, err := http.Get(served.URL + strings.TrimSuffix(rel, "index.html"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		b, _ := io.ReadAll(res.Body)
-		res.Body.Close()
-		got[rel] = string(b)
-	}
-	// When the draft was read is the one value that differs by nature. The
-	// lenses link came after the golden pages were made (percale).
-	skip := func(l string) bool { return strings.Contains(l, ".readAt[") || strings.HasPrefix(l, "link lenses ->") }
-	homeMoved(t, golden, got)
-	compare(t, golden, got, skip)
 }
 
 // repositoryAdded is chenille's deliberate change: every page's header links

@@ -51,7 +51,9 @@ pace with the work, not coverage.
   (publishing, adopting). Don't bring norn paths or tooling back.
 - **When you refer to a plan in prose, say what it's about**, not just its name. A
   sentence made of plan names reads as Dr. Seuss.
-- **Test data:** `~/Projects/mock-control` (its own plans in `plans/`), and aide's
+- **Test data:** the tests need nothing beside this repository (doupioni retired the
+  mock-control golden pages; mock-control is a class library whose plans phoropter was
+  first built against, and its clone may sit one level up). For reading by hand, aide's
   `plans/`, which are mostly plan-to-plan anchors.
 - **The rels and microdata are a public API.** The profile defines them, and readers
   other than a browser depend on them. Renaming one breaks someone; it's a plan, not a
@@ -123,8 +125,9 @@ pace with the work, not coverage.
   needs Go 1.25+ and scip-go, which moved to
   `github.com/scip-code/scip-go` (`go install …/cmd/scip-go@latest`); it reads 0.1 and
   0.2 alike.
-- **Running:** `go test ./...` runs everything, the golden comparison included (the
-  tests read `../mock-control`, and skip what needs it when it isn't there). Gate a
+- **Running:** `go test ./...` runs everything, the golden comparison included, with
+  nothing needed beside this repository (doupioni). A skipped test still reports `ok`, so
+  read `-v` before saying something passed. Gate a
   commit on `go test -count=1 ./...`: many tests read git, which the test cache can't
   see, and a cached pass hid a failing test from organdy to poplin.
   `phoropter ../mock-control --at 90c65b9` serves mock-control's older plans. `npm
