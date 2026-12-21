@@ -17,6 +17,8 @@ import { useKeys } from "./keys.tsx";
 import { withZoom } from "./zoom.tsx";
 import { Backdrop, faceFrom, raisedFrom, stackFrom, stackHref } from "../renderers/session.tsx";
 import { Icon } from "./Icon.tsx";
+import { say } from "./status.ts";
+import { NewLensButton } from "../renderers/session.tsx";
 
 // Each row's kind as an icon, beside its words (lockram).
 const rowIcon = (r: { kind: string; path: string }) =>
@@ -100,7 +102,6 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
   const [mode, setMode] = useState<"filter" | "list">("list");
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState<Set<string>>(new Set());
-  const [said, setSaid] = useState<string | undefined>();
   const input = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   // While a row you opened is being weighed, the palette waits behind it, query and all;
@@ -287,17 +288,16 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
 
   const act = async (what: "open" | "show" | "fold" | "insert" | "add" | "copy" | "focus") => {
     if (!row) return;
-    setSaid(undefined);
     try {
       if (what === "show") {
         // `o`: open it to the right, even a view.
         onClose();
         const loc = router.state.location;
-        const onHome = loc.pathname === `/s/${site}/`;
+        const onHome = loc.pathname === "/s/";
         const face = onHome ? faceFrom(loc.search) : "session";
         if (local && (focus || face !== "session")) {
-          router.navigate({ href: stackHref(`/s/${site}/`, [...(onHome ? stackFrom(loc.search) : []), row.path], face) });
-        } else router.navigate({ href: `/s/${site}/${row.path}` });
+          router.navigate({ href: stackHref("/s/", [...(onHome ? stackFrom(loc.search) : []), row.path], face) });
+        } else router.navigate({ href: `/s/${row.path}` });
         return;
       }
       if (what === "fold") {
@@ -310,7 +310,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
       if (what === "open") {
         if (row.kind === "face") {
           onClose();
-          router.navigate({ href: `/s/${site}/${row.path}` });
+          router.navigate({ href: `/s/${row.path}` });
           return;
         }
         if (row.kind === "code") {
@@ -325,19 +325,19 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
         // In a session, what you open from the library is weighed: raised, over the lens,
         // with the palette waiting behind it.
         const loc = router.state.location;
-        const onHome = loc.pathname === `/s/${site}/`;
+        const onHome = loc.pathname === "/s/";
         const face = onHome ? faceFrom(loc.search) : "session";
         if (!inSession) onClose();
         if (inSession) {
-          router.navigate({ href: stackHref(`/s/${site}/`, onHome ? stackFrom(loc.search) : [], face, [row.path]) });
+          router.navigate({ href: stackHref("/s/", onHome ? stackFrom(loc.search) : [], face, [row.path]) });
           return;
         }
         if (local && (focus || face !== "session")) {
           const here = onHome ? stackFrom(loc.search) : [];
-          router.navigate({ href: stackHref(`/s/${site}/`, [...here, row.path], face) });
+          router.navigate({ href: stackHref("/s/", [...here, row.path], face) });
           return;
         }
-        router.navigate({ href: `/s/${site}/${row.path}` });
+        router.navigate({ href: `/s/${row.path}` });
       } else if (what === "insert" && canInsert) {
         const ref = await referenceFor(row);
         onClose();
@@ -349,23 +349,23 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
           ? await post({ action: "append", lens: { file: into! }, plan: row.plan, entry: row.entry })
           : await post({ action: "append", lens: { file: into! }, reference: row.fixed });
         client.invalidateQueries({ queryKey: ["page", site] });
-        setSaid(`${r.added ? "Brought into" : "Already in"} ${into}${viewToo?.added ? `, with its view ${row.view}` : ""}.`);
+        say(`${r.added ? "Brought into" : "Already in"} ${into}${viewToo?.added ? `, with its view ${row.view}` : ""}.`);
       } else if (what === "focus" && canFocus) {
         await post({ action: "focus", file: settingDown ? null : row.fixed });
         client.invalidateQueries({ queryKey: ["focus"] });
         client.invalidateQueries({ queryKey: ["page", site] });
         // A new focus is a new session: the panels close, and it's panel 1 (Jeff).
         onClose();
-        router.navigate({ href: `/s/${site}/` });
+        router.navigate({ href: "/s/" });
       } else if (what === "copy") {
         const ref = await referenceFor(row);
         await navigator.clipboard.writeText(ref).then(
-          () => setSaid(`Copied: ${ref}`),
-          () => setSaid(`For Claude: ${ref}`),
+          () => say(`Copied: ${ref}`),
+          () => say(`For Claude: ${ref}`),
         );
       }
     } catch (e) {
-      setSaid((e as Error).message);
+      say((e as Error).message);
     }
   };
 
@@ -390,7 +390,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
       // back to the session; setting it down is f's. o opens it to look at.
       if (settingDown) {
         onClose();
-        router.navigate({ href: `/s/${site}/` });
+        router.navigate({ href: "/s/" });
         return;
       }
       return act(canFocus ? "focus" : "open");
@@ -456,6 +456,10 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
       <p className="border-b border-sky-200 bg-sky-50 px-4 py-1.5 text-xs font-semibold text-sky-900">
         {start?.lenses ? "changing the focus" : "the library"}
       </p>
+      {/* Starting a lens is something you look for, so it's here (tarpaulin). */}
+      {!start?.lenses && site === "local" && (
+        <div className="border-b border-stone-200 px-2 py-1.5"><NewLensButton onMade={onClose} /></div>
+      )}
       <div className="border-b border-stone-200 p-2">
         {start?.lenses && <p className="mb-1 text-xs font-semibold text-stone-600">Change the focus? It ends the session you're in.</p>}
         <input
@@ -511,7 +515,6 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
         )}
         {!loading && rows.length === 0 && !(isCode && !local) && <li className="px-3 py-2 text-stone-500">Nothing matches.</li>}
       </ul>
-      {said && <p className="border-t border-stone-200 p-2 font-mono text-xs text-emerald-700">{said}</p>}
     </div>
     </div>
     </div>

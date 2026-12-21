@@ -8,7 +8,7 @@ import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { post } from "../renderers/lenses.tsx";
 import { Library, type LibraryStart } from "./Library.tsx";
-import { KeyList, modeKeys, ModeLine, readMode } from "./modes.tsx";
+import { KeyList, modeKeys, readMode, StatusLine } from "./modes.tsx";
 import { useRefresh } from "./api.ts";
 
 /** Jeff's preference: after a short pause, as nvim's which-key (brocade). */
@@ -192,7 +192,8 @@ function press(action: string): boolean {
 export function KeysProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = useLocation({ select: (l) => l.pathname });
-  const site = pathname.match(/^\/s\/([^/]+)\//)?.[1] ?? "local";
+  // One site since the tabs went (tarpaulin): the record served here.
+  const site = "local";
   const [libraryOpen, setLibraryOpenRaw] = useState(false);
   const [libraryStart, setLibraryStart] = useState<LibraryStart | undefined>();
   const setLibraryOpen = useCallback((open: boolean) => {
@@ -219,7 +220,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
   });
 
   const refresh = useRefresh();
-  const go = useCallback((path: string) => router.navigate({ href: `/s/${site}/${path}` }), [router, site]);
+  const go = useCallback((path: string) => router.navigate({ href: `/s/${path}` }), [router, site]);
 
   const bindings: Binding[] = [
     { key: "e", label: "the library", insert: true, run: () => setLibraryOpen(!libraryOpen) },
@@ -423,7 +424,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         </div>
       )}
       {libraryOpen && <Library site={site} start={libraryStart} onClose={() => setLibraryOpen(false)} />}
-      <ModeLine libraryOpen={libraryOpen} focus={focus.data} />
+      <StatusLine libraryOpen={libraryOpen} focus={focus.data} />
     </KeysContext.Provider>
   );
 }

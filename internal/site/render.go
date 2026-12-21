@@ -981,9 +981,11 @@ func layout(s *Site, here, title, main, header string) Page {
 at <data itemprop="commit" value="%s"><code>%s</code></data>
 <span class="meta">%s</span>`, esc(s.RepoName), s.Generated.SHA, esc(s.Generated.Short), s.Generated.SHA)
 	}
+	// The repository first, so a narrow browser tab still says which it is,
+	// and the commit last (tarpaulin).
 	pageTitle := provenance
 	if here != "" {
-		pageTitle = strings.ReplaceAll(title, "`", "") + " · " + provenance
+		pageTitle = s.RepoName + " · " + strings.ReplaceAll(title, "`", "") + " · " + s.Generated.Short
 	}
 	return Page{Href: here, Title: title, HTML: fmt.Sprintf(`<!doctype html>
 <html lang="en">

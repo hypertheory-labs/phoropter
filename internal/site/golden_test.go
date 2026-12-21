@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -108,6 +109,7 @@ func compare(t *testing.T, golden, got map[string]string, skip func(line string)
 		gs, gp := dump(t, g, rel)
 		hs, hp := dump(t, h, rel)
 		gs, hs = statusAdded(gs, hs)
+		gs = titleRestated(gs)
 		hs = traceAdded(hs)
 		hs = repositoryAdded(hs)
 		hs = restatedAnswers(rel, gs, hs)
@@ -185,6 +187,23 @@ func statusAdded(golden, got []string) ([]string, []string) {
 		h = append(h, l)
 	}
 	return g, h
+}
+
+// titleRestated writes a golden page's title the way tarpaulin does: the
+// repository first, then the page, then the commit, so a narrow browser tab
+// keeps the repository. "X · repo at sha" becomes "repo · X · sha"; the home
+// page's "repo at sha" stays.
+var goldenTitleRE = regexp.MustCompile(`^title = (.+) · (\S+) at (\S+)$`)
+
+func titleRestated(golden []string) []string {
+	out := make([]string, len(golden))
+	for i, l := range golden {
+		if m := goldenTitleRE.FindStringSubmatch(l); m != nil {
+			l = "title = " + m[2] + " · " + m[1] + " · " + m[3]
+		}
+		out[i] = l
+	}
+	return out
 }
 
 // pagesAdded is the pages added on purpose since the golden sites were built,

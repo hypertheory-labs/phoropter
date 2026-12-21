@@ -4,9 +4,14 @@
 // keys that share an act with another, or mean something else by the work.
 
 import { useEffect, useState } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { pageQuery } from "./api.ts";
+import { pageQuery, sitesQuery } from "./api.ts";
+import { onSay } from "./status.ts";
+import { ThemeToggle } from "./theme.tsx";
+import { Icon } from "./Icon.tsx";
+import { type Face, faceFrom } from "../renderers/session.tsx";
+import { resolvePath } from "../lens/resolve.ts";
 
 export type Mode = "Normal" | "Insert" | "Weighing" | "Looking";
 export type Place = "panels" | "a page" | "a pinned look" | "the sheet" | "the library" | "enhance" | "a text box" | "the library's filter" | "a look";
@@ -136,13 +141,13 @@ export type Work = "drafting" | "session" | "tending" | "sorting" | "exploring";
 
 export function useWork(focus: string | null | undefined): { work: Work; words: string } {
   const { pathname, search } = useRouterState({ select: (s) => s.location });
-  const face = pathname === "/s/local/" ? (search as { face?: string }).face : undefined;
+  const face = pathname === "/s/" ? (search as { face?: string }).face : undefined;
   // A draft up turns the home to it: the home is the draft (drugget).
   const draft = useQuery({ ...pageQuery("local", "draft/"), retry: false });
   const up = draft.data && draft.data.status < 400 && draft.data.page.kind === "draft";
   if (face === "views") return { work: "tending", words: "tending views" };
   if (face === "questions") return { work: "sorting", words: "sorting questions" };
-  if (up && pathname === "/s/local/") return { work: "drafting", words: "drafting" };
+  if (up && pathname === "/s/") return { work: "drafting", words: "drafting" };
   if (focus) return { work: "session", words: `in a session · ${focus.replace(/^.*\//, "").replace(/\.md$/, "")}` };
   return { work: "exploring", words: "exploring" };
 }
@@ -176,15 +181,26 @@ export function KeyList({ keys }: { keys: ModeKey[] }) {
   );
 }
 
-/** One word for the mode, the context beside it, and on a click what the mode's keys do. */
-export function ModeLine({ libraryOpen, focus }: { libraryOpen: boolean; focus: string | null | undefined }) {
+/** The status line (tarpaulin): all the way across the bottom, as vim's. On the left the mode
+ * and the place, and the work, whose words are the faces you can turn to; in the middle a passing
+ * message; on the right the theme and the gear. A click on the mode says what its keys do. */
+export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus: string | null | undefined }) {
   const { mode, place } = useMode(libraryOpen);
   const [open, setOpen] = useState(false);
   const { work, words } = useWork(focus);
+  const message = useMessage();
+  const sites = useQuery(sitesQuery);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const repo = sites.data?.sites.find((x) => x.local)?.title ?? "phoropter";
+  const path = decodeURI(pathname.replace(/^\/s\/?/, "")).replace(/\/$/, "");
+  // The browser tab says which repository first, then where you are (tarpaulin).
+  useEffect(() => {
+    document.title = `${repo} · ${path || words}`;
+  }, [repo, path, words]);
   return (
-    <div className="fixed bottom-3 left-3 z-[60] flex flex-col items-start gap-1.5" data-mode={mode}>
+    <div className="fixed inset-x-0 bottom-0 z-[60]" data-mode={mode}>
       {open && (
-        <div className="w-96 rounded-lg border border-stone-300 bg-white p-3 shadow-xl">
+        <div className="absolute bottom-full left-2 mb-1.5 w-96 rounded-lg border border-stone-300 bg-white p-3 shadow-xl">
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">
             {mode}, in {place}
           </p>
@@ -194,21 +210,91 @@ export function ModeLine({ libraryOpen, focus }: { libraryOpen: boolean; focus: 
           </p>
         </div>
       )}
-      <button
-        type="button"
-        tabIndex={-1}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 rounded-full border border-stone-300 bg-white/95 py-0.5 pl-0.5 pr-3 text-xs shadow"
-        title="What this mode's keys do, and what the work adds"
-      >
-        <span className={`rounded-full px-2 py-0.5 font-semibold uppercase tracking-wide ${tone[mode]}`}><span className="mr-1.5 inline-block rounded border border-current px-1 leading-tight">{mode[0]}</span>{mode}</span>
-        <span className="text-stone-500">{place}</span>
+      <div className="flex items-center gap-3 border-t border-stone-300 bg-stone-100/95 px-2 py-1 text-xs">
+        <button
+          type="button"
+          tabIndex={-1}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setOpen(!open)}
+          className="flex items-center gap-2"
+          title="What this mode's keys do, and what the work adds"
+        >
+          <span className={`rounded-full px-2 py-0.5 font-semibold uppercase tracking-wide ${tone[mode]}`}><span className="mr-1.5 inline-block rounded border border-current px-1 leading-tight">{mode[0]}</span>{mode}</span>
+          <span className="text-stone-500">{place}</span>
+        </button>
         <span className="text-stone-300">·</span>
-        <span className={work === "exploring" ? "italic text-stone-500" : "font-semibold text-stone-800"} data-work={work}>
-          {words}
-        </span>
-      </button>
+        <Faces work={work} words={words} />
+        <span className="min-w-0 flex-1 truncate text-center text-emerald-700" role="status">{message}</span>
+        <ThemeToggle />
+        <Gear />
+      </div>
     </div>
+  );
+}
+
+/** The latest passing message, while it lasts. */
+function useMessage(): string | undefined {
+  const [text, setText] = useState<string | undefined>();
+  useEffect(() => onSay(setText), []);
+  return text;
+}
+
+/** The work, as the faces you can turn to (tarpaulin): the one you're on in bold, the others as
+ * links, and the draft when one is up. Away from the home, the work's own words, as before. */
+function Faces({ work, words }: { work: Work; words: string }) {
+  const location = useRouterState({ select: (s) => s.location });
+  const onHome = location.pathname === "/s/";
+  const draft = useQuery({ ...pageQuery("local", "draft/"), retry: false });
+  const hasDraft = !!draft.data && draft.data.status < 400 && draft.data.page.kind === "draft";
+  const face = onHome ? faceFrom(location.search) : undefined;
+  const faces: { face: Face; label: string }[] = [
+    { face: "session", label: "session" },
+    { face: "views", label: "views" },
+    { face: "questions", label: "questions" },
+    ...(hasDraft ? [{ face: "draft" as Face, label: "draft" }] : []),
+  ];
+  return (
+    <span className="flex items-baseline gap-1.5" data-work={work} title={words}>
+      {faces.map((f, i) => (
+        <span key={f.face} className="flex items-baseline gap-1.5">
+          {i > 0 && <span className="text-stone-300">·</span>}
+          <Link
+            to="/s/$"
+            params={{ _splat: "" }}
+            search={f.face === "session" ? {} : { face: f.face }}
+            className={face === f.face ? "font-semibold text-stone-900" : "text-sky-700 hover:underline"}
+          >
+            {f.label}
+          </Link>
+        </span>
+      ))}
+      {!onHome && <span className={work === "exploring" ? "italic text-stone-500" : "text-stone-500"}>· {words}</span>}
+    </span>
+  );
+}
+
+/** The gear (tarpaulin): what the bar held that isn't for every minute. The icons' credits
+ * (serge), the repository and the guide from the record's own links, and the record itself. */
+function Gear() {
+  const [open, setOpen] = useState(false);
+  const home = useQuery(pageQuery("local", ""));
+  const links = home.data?.page.links ?? [];
+  const repository = links.find((l) => l.rel.includes("repository"));
+  const guide = links.find((l) => l.rel.includes("help"));
+  const item = "block rounded px-2 py-1 text-left text-stone-700 hover:bg-stone-100";
+  return (
+    <span className="relative">
+      <button type="button" onClick={() => setOpen(!open)} title="The record, the repository, the guide, credits" className="rounded px-1.5 py-0.5 text-stone-500 hover:bg-stone-200">
+        <Icon name="gear" />
+      </button>
+      {open && (
+        <span className="absolute bottom-full right-0 mb-1.5 flex w-56 flex-col rounded-lg border border-stone-300 bg-white p-1.5 shadow-xl" onClick={() => setOpen(false)}>
+          <a className={item} href="/" target="_blank" rel="noreferrer">the record <Icon name="external" /></a>
+          {guide && <Link className={item} to="/s/$" params={{ _splat: resolvePath("", guide.href) }}>the guide</Link>}
+          {repository && <a className={item} href={repository.href} target="_blank" rel="noreferrer">the repository <Icon name="external" /></a>}
+          <a className={item} href="/s/credits" target="_blank" rel="noreferrer">credits for the icons <Icon name="external" /></a>
+        </span>
+      )}
+    </span>
   );
 }

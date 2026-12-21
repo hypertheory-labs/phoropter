@@ -129,9 +129,9 @@ function Gone({ site, path, status }: { site: string; path: string; status: numb
           : `This page isn't there: the site answered ${status}.`}
       </p>
       <p className="flex gap-3">
-        <Link to="/s/$site/$" params={{ site, _splat: "" }} className="underline">home</Link>
+        <Link to="/s/$" params={{ _splat: "" }} className="underline">home</Link>
         {path === "draft/" && (
-          <Link to="/s/$site/$" params={{ site, _splat: "plans/" }} className="underline">the plans, newest last</Link>
+          <Link to="/s/$" params={{ _splat: "plans/" }} className="underline">the plans, newest last</Link>
         )}
       </p>
     </div>

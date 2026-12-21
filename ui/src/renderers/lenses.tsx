@@ -1216,7 +1216,7 @@ function LensEnds({ file, answering }: { file: string; answering: Answering | un
     await post({ action: "focus", file: null });
     client.invalidateQueries({ queryKey: ["focus"] });
     client.invalidateQueries({ queryKey: ["page", "local"] });
-    router.navigate({ href: "/s/local/" });
+    router.navigate({ href: "/s/" });
   };
   return (
     <span className="flex items-baseline gap-2">
@@ -1450,7 +1450,7 @@ export function NewLens({ firstCommit }: { firstCommit?: string }) {
     onSuccess: (r: { slug: string }) => {
       client.invalidateQueries({ queryKey: ["page", ctx.site] });
       client.invalidateQueries({ queryKey: ["settings"] });
-      router.navigate({ href: `/s/${ctx.site}/lenses/${r.slug}/` });
+      router.navigate({ href: `/s/lenses/${r.slug}/` });
     },
   });
   if (!ctx.local) return null;

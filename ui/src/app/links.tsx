@@ -40,7 +40,7 @@ export function resolveHref(ctx: PageContextValue, href: string): { internal: bo
   const url = new URL(href, `${virtualOrigin}/${ctx.path}`);
   if (url.origin === virtualOrigin) {
     // The query rides along: `?from=` says which entry a file's page was reached from (lampas).
-    return { internal: true, href: `/s/${ctx.site}${url.pathname}${url.search}${url.hash}` };
+    return { internal: true, href: `/s${url.pathname}${url.search}${url.hash}` };
   }
   return { internal: false, href: url.href };
 }
@@ -65,7 +65,7 @@ export function HyperLink(
   const panel = useContext(PanelContext);
   const router = useRouter();
   const target = resolveHref(ctx, href);
-  const onSite = `/s/${ctx.site}/`;
+  const onSite = "/s/";
   if (!target.internal) {
     return (
       <a href={target.href} rel={`${rel ?? ""} noreferrer`.trim()} target="_blank" className={className}>

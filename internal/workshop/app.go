@@ -71,6 +71,8 @@ func (w *Workshop) Serve(dist fs.FS, credits []byte) http.Handler {
 // saved theme on <html>.
 func (w *Workshop) Page(index string) string {
 	meta := `<meta name="phoropter-workshop" content="` + html.EscapeString(w.Token) + `">`
+	// The tab says which repository before the client says more (tarpaulin).
+	index = strings.Replace(index, "<title>phoropter workshop</title>", "<title>"+html.EscapeString(w.LocalTitle)+" · workshop</title>", 1)
 	return w.Themed(strings.Replace(index, "<head>", "<head>\n    "+meta, 1))
 }
 

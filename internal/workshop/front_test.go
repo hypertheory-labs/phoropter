@@ -19,7 +19,7 @@ func TestSergeFront(t *testing.T) {
 	w := New(t.TempDir(), "x")
 	w.Settings = filepath.Join(t.TempDir(), "settings.json")
 	dist := fstest.MapFS{
-		"index.html":    {Data: []byte("<!doctype html><html lang=\"en\"><head><title>w</title></head><body></body></html>")},
+		"index.html":    {Data: []byte("<!doctype html><html lang=\"en\"><head><title>phoropter workshop</title></head><body></body></html>")},
 		"assets/app.js": {Data: []byte("console.log(1)")},
 	}
 	front := Front(record, w.Serve(dist, []byte("credit")))
@@ -39,6 +39,9 @@ func TestSergeFront(t *testing.T) {
 	page := get("/s/", nil)
 	if page.Header().Get("Content-Security-Policy") != CSPWorkshop || !strings.Contains(page.Body.String(), `<meta name="phoropter-workshop" content="`+w.Token+`">`) || !strings.Contains(page.Body.String(), `data-theme="system"`) {
 		t.Errorf("the workshop's page carries the token and theme, and can't be framed:\n%v\n%s", page.Header(), page.Body)
+	}
+	if !strings.Contains(page.Body.String(), "<title>x · workshop</title>") {
+		t.Errorf("the tab says which repository first (tarpaulin)")
 	}
 	if rec := get("/s/local/plans/x/", nil); !strings.Contains(rec.Body.String(), w.Token) {
 		t.Errorf("a path the client routes is the workshop's page")

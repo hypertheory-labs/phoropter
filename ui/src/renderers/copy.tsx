@@ -8,6 +8,7 @@ import { type Item, text } from "../microdata/microdata.ts";
 import { GenericItem } from "./generic.tsx";
 import type { RendererProps } from "./registry.tsx";
 import { Icon } from "../app/Icon.tsx";
+import { say } from "../app/status.ts";
 
 const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-xs text-stone-600 hover:bg-stone-100";
 
@@ -37,7 +38,9 @@ export function CopyAction({ entry, fixed, label = "copy for Claude" }: { entry?
       const value = fixed ?? await referenceFor(ctx.copy!, entry);
       try {
         await navigator.clipboard.writeText(value);
-        setShown({ text: value, copied: true });
+        // Said on the status line for a few seconds, not kept beside the button (tarpaulin).
+        setShown(undefined);
+        say(`copied: ${value}`);
       } catch {
         // No clipboard (not a secure context, or refused): show it, selected, to copy by hand.
         setShown({ text: value, copied: false });
@@ -57,18 +60,14 @@ export function CopyAction({ entry, fixed, label = "copy for Claude" }: { entry?
       >
         <Icon name="copy" className="mr-1" />{label}
       </button>
-      {shown && (
-        shown.copied
-          ? <code className="truncate text-xs text-emerald-700" title={shown.text}>copied: {shown.text}</code>
-          : (
-            <input
-              readOnly
-              autoFocus
-              value={shown.text}
-              onFocus={(e) => e.target.select()}
-              className="min-w-[20rem] rounded border border-stone-300 px-1 font-mono text-xs"
-            />
-          )
+      {shown && !shown.copied && (
+        <input
+          readOnly
+          autoFocus
+          value={shown.text}
+          onFocus={(e) => e.target.select()}
+          className="min-w-[20rem] rounded border border-stone-300 px-1 font-mono text-xs"
+        />
       )}
       {error && <span className="text-xs text-rose-700">{error}</span>}
     </span>

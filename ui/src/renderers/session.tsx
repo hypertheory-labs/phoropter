@@ -62,7 +62,7 @@ export function useSetFocus() {
     onSuccess: (file) => {
       client.setQueryData(["focus"], file);
       client.invalidateQueries({ queryKey: ["page", "local"] });
-      router.navigate({ href: "/s/local/" });
+      router.navigate({ href: "/s/" });
     },
   });
 }
@@ -384,7 +384,7 @@ function useBring(site: string, path: string, focus?: string) {
 function cursorPath(site: string, within = "[data-sheet]"): string | undefined {
   const a = document.querySelector<HTMLAnchorElement>(`${within} .key-cursor a[href]`);
   const href = a?.getAttribute("href");
-  const onSite = `/s/${site}/`;
+  const onSite = "/s/";
   return href?.startsWith(onSite) ? href.slice(onSite.length) : undefined;
 }
 
@@ -533,7 +533,7 @@ function useHeldLook(site: string, raise: (path: string) => void): [Looked | und
       if (document.querySelector("[data-zoom]")) return;
       const a = lookTarget(pointer.current);
       const href = a?.getAttribute("href") ?? "";
-      const onSite = `/s/${site}/`;
+      const onSite = "/s/";
       if (href.startsWith(onSite)) return setLooking({ path: href.slice(onSite.length) });
       // Nothing on the site to look at: the stop itself, in the wide sheet (zibeline).
       if (document.querySelector("[data-sheet]")) return;
@@ -910,29 +910,6 @@ export function faceFrom(search: unknown): Face {
 
 const faceTitle: Record<Face, string> = { session: "Session", views: "Views to tend", questions: "Open questions", draft: "The draft" };
 
-/** The three words in the top bar: the face panel 1 holds, and the others. */
-export function FaceSwitch() {
-  const location = useLocation();
-  const onHome = location.pathname === "/s/local/";
-  const face = onHome ? faceFrom(location.search) : undefined;
-  return (
-    <span className="flex items-baseline gap-1 pb-1.5 text-xs">
-      {(["session", "views", "questions"] as const).map((f, i) => (
-        <span key={f} className="flex items-baseline gap-1">
-          {i > 0 && <span className="text-stone-300">·</span>}
-          <Link
-            to="/s/$site/$"
-            params={{ site: "local", _splat: "" }}
-            search={f === "session" ? {} : { face: f }}
-            className={face === f ? "font-semibold text-stone-900" : "text-sky-700 hover:underline"}
-          >
-            {f}
-          </Link>
-        </span>
-      ))}
-    </span>
-  );
-}
 
 /** Every view, last taken first, each with how far behind it is and the plans that moved it. */
 function ViewsFace() {
@@ -1048,7 +1025,7 @@ function GuessPanel({ site, path }: { site: string; path: string }) {
     onSuccess: () => {
       client.invalidateQueries({ queryKey: ["focus"] });
       client.invalidateQueries({ queryKey: ["page", "local"] });
-      router.navigate({ href: "/s/local/" });
+      router.navigate({ href: "/s/" });
     },
   });
   if (!q.data) return <p className="text-sm text-stone-500">Reading…</p>;
@@ -1146,27 +1123,11 @@ export function LensIndex() {
   );
 }
 
-// the top bar (matelasse, after Jeff tried it): the site's own links, and a new lens
+// a new lens, in the palette now (tarpaulin)
 
-/** The guide and the repository, from the site's home page. */
-export function SiteLinks({ site }: { site: string }) {
-  const home = useQuery(pageQuery(site, ""));
-  const links = home.data?.page.links ?? [];
-  const guide = links.find((l) => l.rel.includes("help"));
-  const repository = links.find((l) => l.rel.includes("repository"));
-  const link = "pb-1.5 text-xs text-sky-700 hover:underline";
-  return (
-    <span className="flex items-baseline gap-3">
-      {guide && (
-        <Link to="/s/$site/$" params={{ site, _splat: resolvePath("", guide.href) }} className={link}>guide</Link>
-      )}
-      {repository && <a href={repository.href} target="_blank" rel="noreferrer" className={link}>repository <Icon name="external" /></a>}
-    </span>
-  );
-}
-
-/** "+ new lens": its name and where it's heading; by default it's the session from then on. */
-export function NewLensButton() {
+/** "+ new lens": its name and where it's heading; by default it's the session from then on.
+ * It lives in the palette now (tarpaulin), its form in the palette's own flow. */
+export function NewLensButton({ onMade }: { onMade?: () => void } = {}) {
   const client = useQueryClient();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -1185,20 +1146,23 @@ export function NewLensButton() {
       setOpen(false);
       setName("");
       setDirection("");
-      router.navigate({ href: session ? "/s/local/" : `/s/local/${lensPath(file)}` });
+      onMade?.();
+      router.navigate({ href: session ? "/s/" : `/s/${lensPath(file)}` });
     },
   });
   return (
-    <span className="relative pb-1">
+    <span className="block">
       <button type="button" className={button} onClick={() => setOpen(!open)}><Icon name="new-lens" className="mr-1" />new lens</button>
       {open && (
         <form
-          className="absolute right-0 z-40 mt-1 w-96 space-y-2 rounded border border-stone-300 bg-white p-3 shadow-xl"
+          className="mt-2 space-y-2 rounded border border-stone-300 bg-white p-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (name.trim()) make.mutate();
           }}
           onKeyDown={(e) => {
+            // The palette's own keys stay out of the form.
+            e.stopPropagation();
             if (e.key === "Escape") setOpen(false);
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && name.trim()) make.mutate();
           }}
