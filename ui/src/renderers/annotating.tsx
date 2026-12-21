@@ -35,8 +35,8 @@ function useNotes() {
   });
 }
 
-const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-xs text-stone-600 hover:bg-stone-100";
-const primary = "rounded bg-stone-800 px-2 py-0.5 text-xs text-white hover:bg-stone-700 disabled:opacity-50";
+const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-label text-ink-soft hover:bg-stone-100";
+const primary = "rounded bg-stone-800 px-2 py-0.5 text-label text-white hover:bg-stone-700 disabled:opacity-50";
 
 /**
  * A text box: ctrl+enter saves; esc leaves the box and keeps what's typed (brocade, after
@@ -64,7 +64,7 @@ export function NoteEditor(
   useEditor({ insert: (t) => insertAt(ref.current, value, setValue, t), cancel });
   return (
     <div className="w-full space-y-1 rounded border border-amber-300 bg-amber-50 p-2">
-      <div className="text-xs font-medium text-amber-900">{label}</div>
+      <div className="text-label font-medium text-amber-900">{label}</div>
       {children}
       <textarea
         ref={ref}
@@ -80,10 +80,10 @@ export function NoteEditor(
             ref.current?.blur();
           }
         }}
-        className="w-full rounded border border-stone-300 bg-white p-2 font-mono text-sm"
+        className="w-full rounded border border-stone-300 bg-white p-2 font-mono text-detail"
         placeholder="Markdown. ctrl+enter saves; esc leaves the box; ctrl+space e finds a reference."
       />
-      {error && <p className="text-xs text-rose-700">{error}</p>}
+      {error && <p className="text-label text-rose-700">{error}</p>}
       <div className="flex gap-2">
         <button type="button" className={primary} disabled={busy} onClick={() => onSave(value)}>Save</button>
         <button type="button" className={button} onClick={cancel} data-key-action="cancel">Cancel</button>
@@ -165,28 +165,28 @@ function Prompt({ item }: RendererProps) {
   return (
     <div className="ml-6 space-y-2 rounded-lg border border-violet-200 bg-violet-50 p-3">
       <p className="font-medium">
-        <span className="mr-2 rounded bg-violet-200 px-1.5 py-0.5 text-xs font-semibold text-violet-900">{kind}</span>
+        <span className="mr-2 rounded bg-violet-200 px-1.5 py-0.5 text-label font-semibold text-violet-900">{kind}</span>
         {all(item, "text")[0] && <SafeHtml element={all(item, "text")[0].element} as="span" />}
       </p>
       {options.length > 0 && !answerEl && (
-        <ul className="list-disc pl-6 text-sm">{options.map((o, i) => <li key={i}>{o}</li>)}</ul>
+        <ul className="list-disc pl-6 text-detail">{options.map((o, i) => <li key={i}>{o}</li>)}</ul>
       )}
       {all(item, "fallback")[0] && (
-        <div className="text-sm text-stone-600">
+        <div className="text-detail text-ink-soft">
           <span className="font-semibold">If unanswered:</span>{" "}
           <SafeHtml element={all(item, "fallback")[0].element} as="span" />
         </div>
       )}
       {answerEl && fallbackStands
-        ? <p className="rounded bg-white p-2 text-sm text-emerald-800">✓ You let the fallback stand.</p>
+        ? <p className="rounded bg-white p-2 text-detail text-emerald-800">✓ You let the fallback stand.</p>
         : answerEl
         ? (
-          <div className="rounded bg-white p-2 text-sm">
-            <span className="font-mono text-xs text-stone-400">answer</span>
+          <div className="rounded bg-white p-2 text-detail">
+            <span className="font-mono text-label text-ink-faint">answer</span>
             <SafeHtml element={answerEl} />
           </div>
         )
-        : <p className="text-xs text-stone-500">Not answered yet.</p>}
+        : <p className="text-label text-ink-faint">Not answered yet.</p>}
       {ctx.annotate && !open && (
         <div className="flex gap-2">
           <button type="button" className={button} onClick={() => setOpen(true)}>{answerEl ? "answer again" : "answer"}</button>
@@ -211,7 +211,7 @@ function Prompt({ item }: RendererProps) {
           }}
         >
           {kind === "Affirm" && (
-            <div className="flex gap-3 text-sm">
+            <div className="flex gap-3 text-detail">
               {[true, false].map((v) => (
                 <label key={String(v)} className="flex items-center gap-1">
                   <input type="radio" checked={yes === v} onChange={() => setYes(v)} /> {v ? "Yes" : "No"}
@@ -220,7 +220,7 @@ function Prompt({ item }: RendererProps) {
             </div>
           )}
           {kind === "Select" && (
-            <div className="space-y-0.5 text-sm">
+            <div className="space-y-0.5 text-detail">
               {options.map((o, i) => (
                 <label key={i} className="flex items-center gap-2">
                   <input
@@ -252,9 +252,9 @@ function Annotation({ item }: RendererProps) {
   const note = { heading, quote };
   const comment = all(item, "comment")[0];
   return (
-    <aside className="ml-6 space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+    <aside className="ml-6 space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-3 text-detail">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-mono text-xs text-amber-800">{heading}</span>
+        <span className="font-mono text-label text-amber-800">{heading}</span>
         {ctx.annotate && editing === undefined && (
           <span className="flex gap-1">
             <button
@@ -274,7 +274,7 @@ function Annotation({ item }: RendererProps) {
           </span>
         )}
       </div>
-      {quote && <blockquote className="border-l-4 border-amber-300 pl-2 font-mono text-xs whitespace-pre-wrap text-stone-600">{quote}</blockquote>}
+      {quote && <blockquote className="border-l-4 border-amber-300 pl-2 font-mono text-label whitespace-pre-wrap text-ink-soft">{quote}</blockquote>}
       {editing === undefined
         ? comment && <SafeHtml element={comment.element} />
         : (
@@ -287,7 +287,7 @@ function Annotation({ item }: RendererProps) {
             onSave={(t) => notes.mutate({ action: "edit", note, text: t }, { onSuccess: () => setEditing(undefined) })}
           />
         )}
-      {editing === undefined && notes.error && <p className="text-xs text-rose-700">{notes.error.message}</p>}
+      {editing === undefined && notes.error && <p className="text-label text-rose-700">{notes.error.message}</p>}
     </aside>
   );
 }

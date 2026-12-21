@@ -53,7 +53,7 @@ export function ItemView({ item, name }: RendererProps) {
         <select
           aria-label={`Renderer for ${name}`}
           title={`How to draw "${name}"`}
-          className="renderer-switch absolute -top-2 right-0 z-10 rounded border border-stone-300 bg-white px-1 text-[10px] text-stone-500"
+          className="renderer-switch absolute -top-2 right-0 z-10 rounded border border-stone-300 bg-white px-1 text-label text-ink-faint"
           value={chosen.id}
           onChange={(e) =>
             save.mutate({ renderers: { ...settings.renderers, [name]: e.target.value } })}

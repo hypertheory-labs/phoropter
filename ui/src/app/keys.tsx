@@ -395,38 +395,38 @@ export function KeysProvider({ children }: { children: ReactNode }) {
       {children}
       {pending && showWhichKey && (
         <div className="fixed bottom-4 right-4 z-50 w-96 rounded-lg border border-stone-300 bg-white p-3 shadow-xl">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
+          <p className="mb-2 text-label font-semibold uppercase tracking-wide text-ink-faint">
             {pending.insert ? "ctrl+space" : "space"} …
           </p>
-          <ul className="space-y-1 text-sm">
+          <ul className="space-y-1 text-detail">
             {offered.map((b) => (
               <li key={b.key} className="flex gap-3">
-                <kbd className="w-5 rounded bg-stone-200 text-center font-mono text-xs leading-5">{b.key}</kbd>
+                <kbd className="w-5 rounded bg-stone-200 text-center font-mono text-label leading-5">{b.key}</kbd>
                 <span>
                   {b.label}
-                  {b.odd && <span className="text-xs italic text-amber-700"> · {b.odd}</span>}
+                  {b.odd && <span className="text-label italic text-amber-700"> · {b.odd}</span>}
                 </span>
               </li>
             ))}
           </ul>
           {!pending.insert && stopButtons(outlined.current).length > 0 && (
             <div className="mt-2 border-t border-stone-200 pt-2">
-              <p className="mb-1 text-xs text-stone-400">This stop's buttons:</p>
-              <ul className="space-y-1 text-sm">
+              <p className="mb-1 text-label text-ink-faint">This stop's buttons:</p>
+              <ul className="space-y-1 text-detail">
                 {stopButtons(outlined.current).map((b, i) => (
                   <li key={i} className="flex gap-3">
-                    <kbd className="w-5 rounded bg-stone-200 text-center font-mono text-xs leading-5">{i + 1}</kbd>
+                    <kbd className="w-5 rounded bg-stone-200 text-center font-mono text-label leading-5">{i + 1}</kbd>
                     <span>{b.label}</span>
                   </li>
                 ))}
               </ul>
             </div>
           )}
-          {pending.insert ? <p className="mt-2 text-xs text-stone-400">esc closes</p> : (
+          {pending.insert ? <p className="mt-2 text-label text-ink-faint">esc closes</p> : (
             <div className="mt-2 border-t border-stone-200 pt-2">
-              <p className="mb-1 text-xs text-stone-400">{readMode(libraryOpen).mode}, with no leader:</p>
+              <p className="mb-1 text-label text-ink-faint">{readMode(libraryOpen).mode}, with no leader:</p>
               <KeyList keys={modeKeys[readMode(libraryOpen).place]} />
-              <p className="mt-1 text-xs text-stone-400">esc closes</p>
+              <p className="mt-1 text-label text-ink-faint">esc closes</p>
             </div>
           )}
         </div>

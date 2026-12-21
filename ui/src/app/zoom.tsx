@@ -63,7 +63,7 @@ export function HistoryButton({ file, taken }: { file: string; taken: string }) 
   return (
     <button
       type="button"
-      className="rounded border border-stone-300 bg-white px-1.5 py-0 text-xs text-stone-600 hover:bg-stone-100"
+      className="rounded border border-stone-300 bg-white px-1.5 py-0 text-label text-ink-soft hover:bg-stone-100"
       onClick={() => open({ file, commit: taken })}
       data-key-action="zoom"
       title="The view's takes, one after another (z)"
@@ -77,7 +77,7 @@ export function HistoryButton({ file, taken }: { file: string; taken: string }) 
 export function EnhanceButton({ target }: { target: ZoomTarget }) {
   const ctx = usePageContext();
   const open = useZoomNav();
-  const button = "rounded border border-stone-300 bg-white px-1.5 py-0 text-xs text-stone-600 hover:bg-stone-100";
+  const button = "rounded border border-stone-300 bg-white px-1.5 py-0 text-label text-ink-soft hover:bg-stone-100";
   if (ctx.local) {
     return (
       <button type="button" className={button} onClick={() => open(target)} data-key-action="zoom" title="The code in its file (z)">
@@ -185,8 +185,8 @@ function Timeline({ t, standing, marked, touching }: {
   };
   const roleWord: Record<string, string> = { base: "began", "as-built head": "landed", generated: "now" };
   return (
-    <div className="flex items-stretch gap-1 overflow-x-auto border-b border-stone-800 px-4 py-1.5 text-xs">
-      <span className="self-center pr-1 text-stone-400">timeline</span>
+    <div className="flex items-stretch gap-1 overflow-x-auto border-b border-stone-800 px-4 py-1.5 text-label">
+      <span className="self-center pr-1 text-ink-faint">timeline</span>
       {ordered.map((sha) => {
         const events = at.get(sha) ?? [];
         const c = meta.get(sha);
@@ -209,7 +209,7 @@ function Timeline({ t, standing, marked, touching }: {
             type="button"
             title={title}
             onClick={() => open({ file: t.file, commit: sha, start: lines, end: undefined, entry: t.entry }, true)}
-            className={`shrink-0 rounded px-2 py-0.5 text-left ${on ? "bg-sky-700 text-white" : "bg-stone-800 text-stone-300 hover:bg-stone-700"} ${
+            className={`shrink-0 rounded px-2 py-0.5 text-left ${on ? "bg-sky-700 text-white" : "bg-stone-800 text-ink-soft hover:bg-stone-700"} ${
               isMarked ? "ring-2 ring-amber-400" : ""
             }`}
           >
@@ -217,7 +217,7 @@ function Timeline({ t, standing, marked, touching }: {
               {touches && <span className="mr-1 inline-block size-2 rounded-full bg-sky-400" title="An entry on the selected lines began or landed here" />}
               {isNow ? "now" : fmt(c?.date)}
             </span>
-            <span className="block text-[10px] opacity-70">
+            <span className="block text-label">
               {sha.slice(0, 7)}
               {began > 0 && ` · ${began} began`}
               {landed > 0 && ` · ${landed} landed`}
@@ -226,7 +226,7 @@ function Timeline({ t, standing, marked, touching }: {
         );
       })}
       {markedStops.size > 0 && (
-        <span className="self-center whitespace-nowrap pl-2 text-[11px] text-stone-400">
+        <span className="self-center whitespace-nowrap pl-2 text-label text-ink-faint">
           <span className="mr-1 inline-block size-2 rounded-sm ring-2 ring-amber-400" />
           {text(standing.find((s) => s.key === marked)!.item, "title")}
         </span>
@@ -245,7 +245,7 @@ const kindColor: Record<string, { bar: string; band: string; text: string }> = {
   Changed: { bar: "bg-violet-400", band: "bg-violet-400/15", text: "text-violet-300" },
   Answered: { bar: "bg-emerald-400", band: "bg-emerald-400/15", text: "text-emerald-300" },
 };
-const colorOf = (kind?: string) => kindColor[kind ?? ""] ?? { bar: "bg-stone-400", band: "bg-stone-400/15", text: "text-stone-300" };
+const colorOf = (kind?: string) => kindColor[kind ?? ""] ?? { bar: "bg-stone-400", band: "bg-stone-400/15", text: "text-ink-soft" };
 
 interface Standing {
   key: string;
@@ -346,23 +346,23 @@ function Card({ s, pinned, active, onActive, touched }: {
       onMouseEnter={() => onActive(s.key)}
       onMouseLeave={() => onActive(undefined)}
     >
-      <div className="text-[11px] uppercase tracking-wide text-stone-400">
+      <div className="text-label uppercase tracking-wide text-ink-faint">
         <span className={c.text}>{s.kind}</span> · {text(s.item, "plan")}{pinned && " · you came in by"}
       </div>
-      <button type="button" className="text-left text-sm text-stone-100 hover:underline" onClick={() => onActive(s.key, true)}>
+      <button type="button" className="text-left text-detail text-ink hover:underline" onClick={() => onActive(s.key, true)}>
         {text(s.item, "title")}
       </button>
-      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-stone-400">
+      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-label text-ink-faint">
         <span>{where}</span>
         {reason && (
           <button type="button" className="text-sky-300 hover:underline" onClick={() => setOpen(!open)}>{open ? "hide why" : "why"}</button>
         )}
-        <HyperLink href={all(s.item, "url")[0]?.kind === "value" ? (all(s.item, "url")[0] as { value: string }).value : ""} className="hover:text-white">
+        <HyperLink href={all(s.item, "url")[0]?.kind === "value" ? (all(s.item, "url")[0] as { value: string }).value : ""} className="hover:text-ink">
           its plan <Icon name="external" />
         </HyperLink>
         <button
           type="button"
-          className="rounded bg-stone-700 px-1.5 text-stone-200 hover:bg-stone-600"
+          className="rounded bg-stone-700 px-1.5 text-ink hover:bg-stone-600"
           onClick={() =>
             referenceOf(s.item, s.url).then(
               (reference) =>
@@ -373,8 +373,8 @@ function Card({ s, pinned, active, onActive, touched }: {
           take
         </button>
       </div>
-      {open && reason && <SafeHtml element={reason.element} className="mt-1 text-xs leading-5 text-stone-300" />}
-      {error && <p className="text-xs text-rose-300">{error}</p>}
+      {open && reason && <SafeHtml element={reason.element} className="mt-1 text-label leading-5 text-ink-soft" />}
+      {error && <p className="text-label text-rose-300">{error}</p>}
     </li>
   );
 }
@@ -406,11 +406,11 @@ function Margin({ t, standing, active, onActive, sel, touching }: {
   }, [touchKey]);
   return (
     <aside ref={list} className="h-full space-y-2 overflow-y-auto p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
+      <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">
         Standing on this file ({standing.length}), {banded} at lines here
       </p>
       {sel && touching && (
-        <p className="rounded bg-sky-900/50 px-2 py-1 text-xs text-sky-100">
+        <p className="rounded bg-sky-900/50 px-2 py-1 text-label text-sky-100">
           {Math.min(sel.a, sel.b) === Math.max(sel.a, sel.b) ? `Line ${sel.a}` : `Lines ${Math.min(sel.a, sel.b)}–${Math.max(sel.a, sel.b)}`}:{" "}
           {touching.size === 0
             ? "no entry stands on them here."
@@ -423,7 +423,7 @@ function Margin({ t, standing, active, onActive, sel, touching }: {
           <Card key={s.key} s={s} pinned={false} active={active === s.key} onActive={onActive} touched={touching && touching.has(s.key)} />
         ))}
       </ul>
-      <p className="text-[11px] text-stone-500">In the order they landed. Unmarked lines aren't lesser: no entry covers them.</p>
+      <p className="text-label text-ink-faint">In the order they landed. Unmarked lines aren't lesser: no entry covers them.</p>
     </aside>
   );
 }
@@ -451,14 +451,14 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
   if (code.error) {
     const m = (code.error as Error).message;
     return (
-      <p className="p-4 text-sm text-stone-300">
+      <p className="p-4 text-detail text-ink-soft">
         {/exists on disk, but not in|does not exist in/.test(m)
           ? `${t.file} isn't there at ${t.commit.slice(0, 7)}: the work that made it hadn't landed yet.`
           : m}
       </p>
     );
   }
-  if (!code.data) return <p className="p-4 text-sm text-stone-400">Reading {t.file} at {t.commit.slice(0, 7)}…</p>;
+  if (!code.data) return <p className="p-4 text-detail text-ink-faint">Reading {t.file} at {t.commit.slice(0, 7)}…</p>;
   const lines = code.data.text.replace(/\n$/, "").split("\n");
   const lo = sel ? Math.min(sel.a, sel.b) : 0, hi = sel ? Math.max(sel.a, sel.b) : 0;
   const bands = standing.flatMap((s) => s.here && "lines" in s.here ? [{ key: s.key, kind: s.kind, a: s.here.lines[0], b: s.here.lines[1] }] : []);
@@ -466,7 +466,7 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
   return (
     <div ref={box} className="relative">
       {sel && (
-        <div className="sticky top-0 z-10 flex items-center gap-2 bg-stone-800 px-3 py-1 text-xs text-stone-200">
+        <div className="sticky top-0 z-10 flex items-center gap-2 bg-stone-800 px-3 py-1 text-label text-ink">
           lines {lo}–{hi}
           <button
             type="button"
@@ -478,10 +478,10 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
           >
             take these lines
           </button>
-          <button type="button" className="text-stone-400 hover:text-white" onClick={() => setSel(undefined)}>clear</button>
+          <button type="button" className="text-ink-faint hover:text-ink" onClick={() => setSel(undefined)}>clear</button>
         </div>
       )}
-      <pre className="code-view py-2 text-xs leading-5">
+      <pre className="code-view py-2 text-label leading-5">
         {lines.map((line, i) => {
           const n = i + 1;
           const isMarked = !!t.start && n >= t.start && n <= (t.end ?? t.start);
@@ -507,7 +507,7 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
                 ))}
               </span>
               <span
-                className="line-number inline-block w-12 shrink-0 cursor-pointer select-none pr-3 text-right hover:text-white"
+                className="line-number inline-block w-12 shrink-0 cursor-pointer select-none pr-3 text-right"
                 title="Click to start a selection; shift-click to end it"
                 onClick={(e) => setSel(e.shiftKey && sel ? { a: sel.a, b: n } : { a: n, b: n })}
               >
@@ -657,7 +657,7 @@ function Cart({ onLeave }: { onLeave: () => void }) {
   const chosen = picked ?? keys.openLens ?? settings?.lastLens ?? lenses[0]?.file ?? "";
   if (!items_.length) {
     return (
-      <p className="text-xs text-stone-400">
+      <p className="text-label text-ink-faint">
         {status ? <span className="mr-2 text-emerald-300">{status}</span> : null}
         Nothing taken. "take" an entry, or click line numbers to take lines.
       </p>
@@ -686,21 +686,21 @@ function Cart({ onLeave }: { onLeave: () => void }) {
   };
   return (
     <div className="space-y-2">
-      <ul className="space-y-0.5 text-xs text-stone-200">
+      <ul className="space-y-0.5 text-label text-ink">
         {items_.map((i, n) => (
           <li key={n} className="flex items-baseline gap-2">
-            <span className="text-stone-500">{i.kind === "entry" ? "entry" : "code"}</span>
+            <span className="text-ink-faint">{i.kind === "entry" ? "entry" : "code"}</span>
             <code className="flex-1 truncate">{i.kind === "entry" ? i.reference : codeLine(i)}</code>
-            <button type="button" className="text-stone-500 hover:text-white" onClick={() => setCart(items_.filter((_, m) => m !== n))}><Icon name="close" /></button>
+            <button type="button" className="text-ink-faint hover:text-ink" onClick={() => setCart(items_.filter((_, m) => m !== n))}><Icon name="close" /></button>
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center gap-2 text-xs">
+      <div className="flex flex-wrap items-center gap-2 text-label">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="a new lens's name"
-          className="rounded border border-stone-600 bg-stone-800 px-1.5 py-0.5 text-stone-100"
+          className="rounded border border-stone-600 bg-stone-800 px-1.5 py-0.5 text-ink"
         />
         <button
           type="button"
@@ -722,26 +722,26 @@ function Cart({ onLeave }: { onLeave: () => void }) {
             <select
               value={chosen}
               onChange={(e) => setPicked(e.target.value)}
-              className="max-w-[16rem] rounded border border-stone-600 bg-stone-800 px-1 py-0.5 text-stone-100"
+              className="max-w-[16rem] rounded border border-stone-600 bg-stone-800 px-1 py-0.5 text-ink"
             >
               {lenses.map((l) => <option key={l.file} value={l.file}>{l.title}</option>)}
             </select>
             <button
               type="button"
-              className="rounded bg-stone-700 px-2 py-0.5 text-stone-100 hover:bg-stone-600"
+              className="rounded bg-stone-700 px-2 py-0.5 text-ink hover:bg-stone-600"
               onClick={() => into(chosen).catch((e) => setStatus(e.message))}
             >
               add to this lens
             </button>
           </span>
         )}
-        <button type="button" className="rounded bg-stone-700 px-2 py-0.5 text-stone-100 hover:bg-stone-600" onClick={copy}>
+        <button type="button" className="rounded bg-stone-700 px-2 py-0.5 text-ink hover:bg-stone-600" onClick={copy}>
           <Icon name="copy" className="mr-1" />copy for Claude
         </button>
-        <button type="button" className="text-stone-400 hover:text-white" onClick={() => setCart([])}>empty</button>
-        <button type="button" className="text-stone-400 hover:text-white" onClick={onLeave}>leave</button>
+        <button type="button" className="text-ink-faint hover:text-ink" onClick={() => setCart([])}>empty</button>
+        <button type="button" className="text-ink-faint hover:text-ink" onClick={onLeave}>leave</button>
       </div>
-      {status && <p className="text-xs text-emerald-300">{status}</p>}
+      {status && <p className="text-label text-emerald-300">{status}</p>}
     </div>
   );
 }
@@ -768,20 +768,20 @@ export function Zoom() {
   return (
     // The same sheet as every weighing, over the same ground: wide, for code, and dark inside.
     <div className="fixed inset-0 z-50 flex flex-col bg-stone-900/45 p-6 pt-12 backdrop-blur-[2px] backdrop-grayscale-[70%]" data-zoom>
-      <div className="mx-auto flex min-h-0 w-[min(110rem,100%)] flex-1 flex-col overflow-hidden rounded-lg border border-sky-300 bg-stone-900 text-stone-100 shadow-2xl">
-        <header className="flex flex-wrap items-baseline gap-2 border-b border-sky-800 bg-sky-950 px-4 py-1.5 text-xs text-sky-100">
+      <div className="mx-auto flex min-h-0 w-[min(110rem,100%)] flex-1 flex-col overflow-hidden rounded-lg border border-ground-edge bg-stone-900 text-ink shadow-2xl">
+        <header className="flex flex-wrap items-baseline gap-2 border-b border-ground-line bg-ground-strong px-4 py-1.5 text-label text-ground-ink">
           <span className="font-semibold">weighing</span>
           <code>{t.file}</code>
-          <code className="text-sky-200/70">@{t.commit.slice(0, 7)}</code>
-          <span className="text-sky-200/70">{isViewFile(t.file) ? "the view's takes, as git keeps them" : "the app's reading of git, nobody's claim"}</span>
-          <button type="button" className="ml-auto text-sky-200/80 hover:text-sky-50" onClick={leave}>esc back</button>
+          <code className="text-ground-ink/80">@{t.commit.slice(0, 7)}</code>
+          <span className="text-ground-ink/80">{isViewFile(t.file) ? "the view's takes, as git keeps them" : "the app's reading of git, nobody's claim"}</span>
+          <button type="button" className="ml-auto text-ground-ink/80 hover:text-ground-ink" onClick={leave}>esc back</button>
         </header>
         {isViewFile(t.file)
           ? <ViewHistory key={t.file} file={t.file} commit={t.commit} onStop={(sha) => nav({ file: t.file, commit: sha }, true)} />
           : <Inside key={t.file} t={t} />}
         {!isViewFile(t.file) && (
           <footer className="border-t border-stone-700 px-4 py-2">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-400">Bringing back</p>
+            <p className="mb-1 text-label font-semibold uppercase tracking-wide text-ink-faint">Bringing back</p>
             <Cart onLeave={leave} />
           </footer>
         )}

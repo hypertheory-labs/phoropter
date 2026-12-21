@@ -22,21 +22,21 @@ function Standing({ item, from, file }: { item: Item; from?: boolean; file?: str
   return (
     <li className={`py-1 ${from ? "rounded border border-sky-300 bg-sky-50 px-2" : ""}`} data-entry-block>
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="rounded bg-sky-100 px-1.5 py-0.5 text-xs font-semibold text-sky-800">{text(item, "kind")}</span>
+        <span className="rounded bg-sky-100 px-1.5 py-0.5 text-label font-semibold text-sky-800">{text(item, "kind")}</span>
         {url?.kind === "value"
           ? <HyperLink href={url.value} className="font-medium text-sky-800 hover:underline">{text(item, "title")}</HyperLink>
           : <span>{text(item, "title")}</span>}
-        <span className="text-xs text-stone-500">
+        <span className="text-label text-ink-faint">
           in {text(item, "plan")}, {text(item, "date")}, <code>{text(item, "added")?.slice(0, 7)}</code>
         </span>
         {/* Phoropter's word, not a claim of the app's: the anchor was written `where (new)`. */}
         {isNew && (
-          <span className="rounded bg-emerald-100 px-1.5 text-xs text-emerald-800" title="Its anchor was written where (new): made by the work">
+          <span className="rounded bg-emerald-100 px-1.5 text-label text-emerald-800" title="Its anchor was written where (new): made by the work">
             new
           </span>
         )}
         {text(item, "where") && text(item, "where") !== file && (
-          <code className="text-xs text-stone-400">{text(item, "where")}</code>
+          <code className="text-label text-ink-faint">{text(item, "where")}</code>
         )}
       </div>
     </li>
@@ -92,17 +92,17 @@ function FilePage({ item }: RendererProps) {
   const before = at >= 0 ? standing.slice(0, at) : [];
   const since = at >= 0 ? standing.slice(at + 1) : [];
   const name = text(item, "name") ?? text(item, "file");
-  const section = "text-xs font-semibold uppercase tracking-wide text-stone-500";
+  const section = "text-label font-semibold uppercase tracking-wide text-ink-faint";
   return (
     <article className="max-w-4xl space-y-4">
       <header className="space-y-1">
         <p className={section}>A {text(item, "kind") ?? "file"}</p>
-        <h1 className="flex flex-wrap items-baseline gap-2 font-mono text-xl">
+        <h1 className="flex flex-wrap items-baseline gap-2 font-mono text-heading">
           {name}
           {name && <CopyAction fixed={name} label="copy" />}
           {name && <HandOff name={name} entry={pinned} entryPath={pinned ? pathOf(pinned) : undefined} />}
         </h1>
-        <p className="text-sm text-stone-500">
+        <p className="text-detail text-ink-faint">
           {standing.length} {standing.length === 1 ? "entry stands" : "entries stand"} on it
           {standing.length > 0 && `, from ${new Set(standing.map((e) => text(e, "plan"))).size} plans`}.
         </p>
@@ -118,20 +118,20 @@ function FilePage({ item }: RendererProps) {
               <p className={section}>Here before it</p>
               {before.length
                 ? <ul>{before.map((e, i) => <Standing key={i} item={e} file={name} />)}</ul>
-                : <p className="text-sm text-stone-500">Nothing: it came first.</p>}
+                : <p className="text-detail text-ink-faint">Nothing: it came first.</p>}
             </section>
             <section className="space-y-1">
               <p className={section}>Built on it since, in the order it landed</p>
               {since.length
                 ? <ol className="border-l-2 border-stone-200 pl-3">{since.map((e, i) => <Standing key={i} item={e} file={name} />)}</ol>
-                : <p className="text-sm text-stone-500">Nothing since.</p>}
+                : <p className="text-detail text-ink-faint">Nothing since.</p>}
             </section>
           </>
         )
         : (
           <section className="space-y-1">
             <p className={section}>Standing on it, in the order it landed</p>
-            {from && <p className="text-xs text-stone-500">The entry you came from isn't among them.</p>}
+            {from && <p className="text-label text-ink-faint">The entry you came from isn't among them.</p>}
             <ol className="border-l-2 border-stone-200 pl-3">{standing.map((e, i) => <Standing key={i} item={e} file={name} />)}</ol>
           </section>
         )}

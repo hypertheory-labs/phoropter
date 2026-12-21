@@ -40,3 +40,40 @@
   --color-ground-ink: var(--ground-ink);
   --color-ground-ink-soft: var(--ground-ink-soft);
 }
+
+/* Ink: the text's colours, one for each distance from the point. "ink" is what you came to
+   read, "ink-soft" what goes with it, "ink-faint" the hints and labels. Even the faint one is
+   at least 4.5 to 1 on every surface the client draws, so there's nothing fainter to reach for. */
+:root {
+  --ink: oklch(21.6% 0.006 56);
+  --ink-soft: oklch(39% 0.01 67);
+  --ink-faint: oklch(49% 0.012 67);
+}
+:root.dark {
+  --ink: oklch(95.5% 0.002 60);
+  --ink-soft: oklch(83% 0.006 56);
+  --ink-faint: oklch(71% 0.01 56);
+}
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+}
+@layer base {
+  ::placeholder { color: var(--ink-faint); opacity: 1; }
+}
+
+/* Sizes, by what the text is. Five, and nothing smaller than a label. Text with no size of its
+   own is body, the page's 16px. */
+@theme {
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.25;
+  --text-heading: 1.1875rem;
+  --text-heading--line-height: 1.35;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-detail: 0.90625rem;
+  --text-detail--line-height: 1.5;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
+}

@@ -17,16 +17,16 @@ export function ValueView({ value }: { value: Extract<Value, { kind: "value" }> 
     return (
       <HyperLink href={value.value} rel={rel}>
         {(el.textContent ?? "").trim() || value.value}
-        {rel && <span className="ml-1 font-mono text-[10px] text-stone-400">{rel}</span>}
+        {rel && <span className="ml-1 font-mono text-label text-ink-faint">{rel}</span>}
       </HyperLink>
     );
   }
-  if (tag === "meta") return <span className="font-mono text-sm">{value.value}</span>;
+  if (tag === "meta") return <span className="font-mono text-detail">{value.value}</span>;
   if (tag === "data" || tag === "time") {
-    return <span title={value.value} className="font-mono text-sm">{(el.textContent ?? "").trim() || value.value}</span>;
+    return <span title={value.value} className="font-mono text-detail">{(el.textContent ?? "").trim() || value.value}</span>;
   }
   if (el.children.length > 0 && !plainTags.has(tag)) return <SafeHtml element={el} />;
-  if (tag === "pre" || tag === "code") return <code className="whitespace-pre-wrap font-mono text-sm">{value.value}</code>;
+  if (tag === "pre" || tag === "code") return <code className="whitespace-pre-wrap font-mono text-detail">{value.value}</code>;
   return <span>{value.value}</span>;
 }
 
@@ -40,7 +40,7 @@ export function GenericItem({ item, skip = [] }: { item: Item; skip?: string[] }
     <dl className="grid grid-cols-[minmax(6rem,max-content)_1fr] gap-x-3 gap-y-1 rounded border border-dashed border-stone-300 p-2">
       {names.map((name) => (
         <div key={name} className="contents">
-          <dt className="pt-0.5 font-mono text-xs text-stone-500">{name}</dt>
+          <dt className="pt-0.5 font-mono text-label text-ink-faint">{name}</dt>
           <dd className="min-w-0 space-y-1">
             {item.values.filter((v) => v.name === name).map((v, i) =>
               v.kind === "item"

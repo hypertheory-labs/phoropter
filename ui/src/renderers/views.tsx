@@ -29,7 +29,7 @@ function Prose({ item, name }: { item: Item; name: string }) {
   const v = all(item, name)[0];
   if (!v) return null;
   return (
-    <div className="space-y-2 text-stone-700">
+    <div className="space-y-2 text-ink-soft">
       {Array.from(v.element.children).map((el, i) => {
         const first = el.firstChild;
         const m = first?.nodeType === 3 ? labelled.exec(first.textContent ?? "") : null;
@@ -40,7 +40,7 @@ function Prose({ item, name }: { item: Item; name: string }) {
         }
         return (
           <div key={i}>
-            {m && <span className="mr-1.5 rounded bg-stone-200 px-1.5 py-0.5 text-xs font-semibold text-stone-700">{m[1]}</span>}
+            {m && <span className="mr-1.5 rounded bg-stone-200 px-1.5 py-0.5 text-label font-semibold text-ink-soft">{m[1]}</span>}
             <SafeHtml element={shown} as="span" />
           </div>
         );
@@ -64,11 +64,11 @@ function Citation({ cite }: { cite: Item }) {
   const commit = text(cite, "commit");
   return (
     <>
-      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">citation</span>
+      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-label font-semibold text-amber-900">citation</span>
       {href
-        ? <a href={href} target="_blank" rel="noreferrer" className="break-all text-sm text-sky-800 hover:underline">{href}</a>
-        : <code className="text-sm">{text(cite, "written")}</code>}
-      <span className="text-xs text-stone-500">{commit ? `at ${commit.slice(0, 7)}` : "at no commit"}</span>
+        ? <a href={href} target="_blank" rel="noreferrer" className="break-all text-detail text-sky-800 hover:underline">{href}</a>
+        : <code className="text-detail">{text(cite, "written")}</code>}
+      <span className="text-label text-ink-faint">{commit ? `at ${commit.slice(0, 7)}` : "at no commit"}</span>
     </>
   );
 }
@@ -98,15 +98,15 @@ function Evidence({ item }: { item: Item }) {
         {target && target.kind === "value"
           ? (
             <>
-              {title && <span className="rounded bg-sky-100 px-1.5 py-0.5 text-xs font-semibold text-sky-800">{kind}</span>}
+              {title && <span className="rounded bg-sky-100 px-1.5 py-0.5 text-label font-semibold text-sky-800">{kind}</span>}
               <HyperLink href={target.value} className="font-medium text-sky-800 hover:underline">{title || kind}</HyperLink>
-              <span className="text-xs text-stone-500">{beside(target.element)}</span>
+              <span className="text-label text-ink-faint">{beside(target.element)}</span>
             </>
           )
           : other && other.kind === "value"
           ? (
             <>
-              <span className="rounded bg-violet-100 px-1.5 py-0.5 text-xs font-semibold text-violet-800">view</span>
+              <span className="rounded bg-violet-100 px-1.5 py-0.5 text-label font-semibold text-violet-800">view</span>
               <HyperLink href={other.value} className="font-medium text-sky-800 hover:underline">{other.element.textContent}</HyperLink>
             </>
           )
@@ -114,26 +114,26 @@ function Evidence({ item }: { item: Item }) {
           ? <Citation cite={cite} />
           : (
             <>
-              <span className="rounded bg-stone-200 px-1.5 py-0.5 text-xs font-semibold text-stone-700">{codeKind(where, generated)}</span>
-              <code className="text-sm">{where}</code>
+              <span className="rounded bg-stone-200 px-1.5 py-0.5 text-label font-semibold text-ink-soft">{codeKind(where, generated)}</span>
+              <code className="text-detail">{where}</code>
             </>
           )}
         {status && status !== "found" && status !== "no-quote" && (
-          <span className="rounded bg-rose-100 px-1.5 text-xs text-rose-800" title={generated && text(generated, "note")}>{status}</span>
+          <span className="rounded bg-rose-100 px-1.5 text-label text-rose-800" title={generated && text(generated, "note")}>{status}</span>
         )}
         {where && <CopyAction fixed={where} label="copy" />}
       </div>
       {note && (
         <SafeHtml
           element={note.element}
-          className={`mt-1 text-sm ${against ? "rounded bg-rose-50 px-2 py-1 text-rose-900" : "text-stone-700"}`}
+          className={`mt-1 text-detail ${against ? "rounded bg-rose-50 px-2 py-1 text-rose-900" : "text-ink-soft"}`}
         />
       )}
       {isCode && generated && <div className="mt-1"><ItemView name="view" item={generated} /></div>}
       {isCode && (
         explainedBy.length
           ? (
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-label text-ink-faint">
               explained by{" "}
               {explainedBy.map((e, i) =>
                 e.kind === "value" && (
@@ -146,10 +146,10 @@ function Evidence({ item }: { item: Item }) {
             </p>
           )
           // A fact, not a fault: "unexplained isn't lesser" (phoropter, 2026-12-17).
-          : <p className="mt-1 text-xs text-stone-500">No plan explains this code yet.</p>
+          : <p className="mt-1 text-label text-ink-faint">No plan explains this code yet.</p>
       )}
       {reaches.length > 0 && (
-        <ul className="mt-1 space-y-0.5 border-l border-stone-200 pl-3 text-sm">
+        <ul className="mt-1 space-y-0.5 border-l border-stone-200 pl-3 text-detail">
           {reaches.map((r, i) => {
             if (r.kind !== "value") return null;
             const now = beside(r.element);
@@ -157,15 +157,15 @@ function Evidence({ item }: { item: Item }) {
             const file = /\/files\//.test(r.value) ? r.element.textContent?.trim() : undefined;
             return (
               <li key={i} className="flex flex-wrap items-baseline gap-2" data-entry-block>
-                <span className="text-stone-400">↳</span>
+                <span className="text-ink-faint">↳</span>
                 <HyperLink
                   href={target?.kind === "value" ? withFrom(r.value, sitePath(ctx, target.value)) : r.value}
-                  className="font-mono text-xs text-stone-700 hover:underline"
+                  className="font-mono text-label text-ink-soft hover:underline"
                 >
                   {r.element.textContent}
                 </HyperLink>
                 {now && (
-                  <span className={`text-xs ${drifted(now) ? "rounded bg-amber-100 px-1 text-amber-900" : "text-stone-500"}`}>{now}</span>
+                  <span className={`text-label ${drifted(now) ? "rounded bg-amber-100 px-1 text-amber-900" : "text-ink-faint"}`}>{now}</span>
                 )}
                 {file && head && (
                   <EnhanceButton
@@ -199,14 +199,14 @@ function ViewPage({ item }: RendererProps) {
   return (
     <article className="max-w-4xl space-y-4">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">A view · {text(item, "title")}</p>
-        {view && <SafeHtml element={view.element} className="text-xl leading-snug text-stone-900" />}
-        <p className="flex flex-wrap items-baseline gap-2 text-sm text-stone-500">
+        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">A view · {text(item, "title")}</p>
+        {view && <SafeHtml element={view.element} className="text-heading leading-snug text-ink" />}
+        <p className="flex flex-wrap items-baseline gap-2 text-detail text-ink-faint">
           {/* The chip says it; the source keeps the rest of its words. */}
           <span>— {unread ? source.replace(/,?\s*not yet read by [^,)]+/i, "") : source}</span>
-          {unread && <span className="rounded bg-amber-100 px-1.5 text-xs font-medium text-amber-900">not yet read by {unread[1]}</span>}
+          {unread && <span className="rounded bg-amber-100 px-1.5 text-label font-medium text-amber-900">not yet read by {unread[1]}</span>}
         </p>
-        <p className="flex flex-wrap items-baseline gap-x-3 text-xs text-stone-500" data-page-actions>
+        <p className="flex flex-wrap items-baseline gap-x-3 text-label text-ink-faint" data-page-actions>
           <span>at <code>{text(item, "at")?.slice(0, 7)}</code>, taken {text(item, "takenDate")}</span>
           <span>{evidence.length} pieces of evidence</span>
           <span>{text(item, "codeCount") ?? 0} code</span>
@@ -217,7 +217,7 @@ function ViewPage({ item }: RendererProps) {
         </p>
       </header>
       {since.length > 0 && (
-        <section className="rounded border border-amber-300 bg-amber-50 p-3 text-sm">
+        <section className="rounded border border-amber-300 bg-amber-50 p-3 text-detail">
           <p className="mb-1 font-medium text-amber-900">
             Landed since this view: {since.length}. A retake weighs {since.length === 1 ? "it" : "them"}.
           </p>
@@ -226,7 +226,7 @@ function ViewPage({ item }: RendererProps) {
               s.kind === "value" && (
                 <li key={i}>
                   <HyperLink href={s.value} className="text-sky-800 hover:underline">{s.element.textContent}</HyperLink>
-                  <span className="ml-2 text-xs text-stone-500">{beside(s.element)}</span>
+                  <span className="ml-2 text-label text-ink-faint">{beside(s.element)}</span>
                 </li>
               )
             )}
@@ -237,20 +237,20 @@ function ViewPage({ item }: RendererProps) {
       <ol className="space-y-1">{evidence.map((ev, i) => <Evidence key={i} item={ev} />)}</ol>
       <Prose item={item} name="closing" />
       {earlier.length > 0 && (
-        <section className="text-sm text-stone-600">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-stone-500">Earlier takes</p>
+        <section className="text-detail text-ink-soft">
+          <p className="mb-1 text-label font-semibold uppercase tracking-wide text-ink-faint">Earlier takes</p>
           <ul className="space-y-0.5">
             {earlier.map((e, i) => (
               <li key={i}>
-                <code className="text-xs">{text(e, "commit")?.slice(0, 7)}</code> {text(e, "date")}: {text(e, "snapshotView")}
+                <code className="text-label">{text(e, "commit")?.slice(0, 7)}</code> {text(e, "date")}: {text(e, "snapshotView")}
               </li>
             ))}
           </ul>
         </section>
       )}
       {item.values.some((v) => !shown.includes(v.name)) && (
-        <details className="text-sm">
-          <summary className="cursor-pointer text-stone-500">Everything else on the page</summary>
+        <details className="text-detail">
+          <summary className="cursor-pointer text-ink-faint">Everything else on the page</summary>
           <GenericItem item={item} skip={shown} />
         </details>
       )}
@@ -277,14 +277,14 @@ function ViewRow({ item }: RendererProps) {
     <div className="space-y-0.5 border-l-2 border-sky-200 py-1.5 pl-3">
       <div className="flex flex-wrap items-baseline gap-2">
         <HyperLink href={url} className="font-medium text-sky-800 hover:underline">{text(item, "title")}</HyperLink>
-        <span className="text-xs text-stone-500">at <code>{text(item, "at")?.slice(0, 7)}</code></span>
+        <span className="text-label text-ink-faint">at <code>{text(item, "at")?.slice(0, 7)}</code></span>
         {since !== undefined && (
           since > 0
-            ? <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-900">{since} landed since: retake?</span>
-            : <span className="text-xs text-stone-400">nothing landed since</span>
+            ? <span className="rounded bg-amber-100 px-1.5 text-label text-amber-900">{since} landed since: retake?</span>
+            : <span className="text-label text-ink-faint">nothing landed since</span>
         )}
       </div>
-      <p className="text-sm text-stone-600">{text(item, "snapshotView")}</p>
+      <p className="text-detail text-ink-soft">{text(item, "snapshotView")}</p>
     </div>
   );
 }

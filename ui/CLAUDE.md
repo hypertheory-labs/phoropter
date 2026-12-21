@@ -22,5 +22,9 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
   changes with every client change and would conflict on every merge. It's rebuilt on main after
   the merge.
 - **Before committing:** `deno task check` and `deno task test`. Gaps worth knowing: the status
-  line's buttons have no keys yet, and the gear is a magenta square because NoviAir's set we
-  borrowed has no gear (the icons view says why it's loud).
+  line's buttons have no keys yet, and its theme and "more" (the gear) are words, since the set
+  we borrowed has no icon for them.
+- **Colours and sizes come from `src/tokens.css`,** named for their job: the ground's (`ground-*`),
+  the text's (`ink`, `ink-soft`, `ink-faint`) and five sizes (`text-title` to `text-label`). Use
+  those, not Tailwind's `stone` text or `text-xs`. Surfaces, borders, and the kinds' colours
+  haven't moved yet.

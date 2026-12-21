@@ -44,9 +44,9 @@ import { SafeHtml } from "../app/SafeHtml.tsx";
 import { Icon } from "../app/Icon.tsx";
 import { HistoryButton } from "../app/zoom.tsx";
 
-const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-xs text-stone-600 hover:bg-stone-100";
-const primary = "rounded bg-stone-800 px-2 py-0.5 text-xs text-white hover:bg-stone-700 disabled:opacity-50";
-const heading = "text-xs font-semibold uppercase tracking-wide text-stone-500";
+const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-label text-ink-soft hover:bg-stone-100";
+const primary = "rounded bg-stone-800 px-2 py-0.5 text-label text-white hover:bg-stone-700 disabled:opacity-50";
+const heading = "text-label font-semibold uppercase tracking-wide text-ink-faint";
 
 /** The floor showing between panels (Niri's gap), and around them. */
 const gap = 8;
@@ -110,8 +110,8 @@ function Start() {
         if (e.key === "Escape") (document.activeElement as HTMLElement | null)?.blur();
       }}
     >
-      <h1 className="text-2xl font-semibold">What do you want to work on?</h1>
-      <p className="text-xs text-stone-400">i to write here · space e the library</p>
+      <h1 className="text-title font-semibold">What do you want to work on?</h1>
+      <p className="text-label text-ink-faint">i to write here · space e the library</p>
       <textarea
         ref={box}
         value={direction}
@@ -126,10 +126,10 @@ function Start() {
         placeholder="A short name for the session's lens"
         className="w-full rounded border border-stone-300 bg-white px-2 py-1"
       />
-      {begin.error && <p className="text-xs text-rose-700">{begin.error.message}</p>}
+      {begin.error && <p className="text-label text-rose-700">{begin.error.message}</p>}
       <div className="flex items-center gap-3">
         <button type="submit" className={primary} disabled={begin.isPending || !name.trim()}>Start the session</button>
-        <span className="text-sm text-stone-500">
+        <span className="text-detail text-ink-faint">
           or pick a lens in the{" "}
           <button type="button" className="text-sky-800 underline" onClick={() => keys.setLibraryOpen(true)}>library</button>
           {" "}(<kbd>space e</kbd>)
@@ -187,10 +187,10 @@ const asks = (prompts: Item[]) => {
   if (!prompts.length) return null;
   const open = prompts.filter((p) => !has(p, "answer")).length;
   if (open) {
-    return <span className="ml-2 rounded bg-violet-200 px-1.5 py-0.5 text-[11px] font-semibold text-violet-900">? {open === 1 ? "asks you" : `asks you ${open}`}</span>;
+    return <span className="ml-2 rounded bg-violet-200 px-1.5 py-0.5 text-label font-semibold text-violet-900">? {open === 1 ? "asks you" : `asks you ${open}`}</span>;
   }
   const stood = prompts.every(fallbackStands);
-  return <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] text-emerald-800">✓ {stood ? "fallback stands" : "answered"}</span>;
+  return <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-label text-emerald-800">✓ {stood ? "fallback stands" : "answered"}</span>;
 }
 
 function DraftOutline({ draft, focus, focusTitle }: { draft: Item; focus?: string; focusTitle: string }) {
@@ -201,16 +201,16 @@ function DraftOutline({ draft, focus, focusTitle }: { draft: Item; focus?: strin
       <p className={heading}>The draft: the agent's proposal, waiting on you</p>
       <ul>
         <OutlineRow to={draftWholePath}>
-          <span className="text-xl font-semibold">{text(draft, "title")}</span>
+          <span className="text-heading font-semibold">{text(draft, "title")}</span>
           {(wholePrompts.length > 0 || wholeNotes > 0) && (
-            <span className="ml-2 text-xs text-stone-500">
+            <span className="ml-2 text-label text-ink-faint">
               {[promptsSaid(wholePrompts), wholeNotes ? `${wholeNotes} on the whole` : ""].filter(Boolean).join(" · ")}
             </span>
           )}
         </OutlineRow>
       </ul>
-      {intro && <SafeHtml element={intro.element} className="line-clamp-4 text-stone-700" />}
-      <ul className="text-sm">
+      {intro && <SafeHtml element={intro.element} className="line-clamp-4 text-ink-soft" />}
+      <ul className="text-detail">
         {lines.map(({ entry, prompts, notes }) => {
           const kind = text(entry, "kind") ?? "";
           const said = notes ? `${notes} ${notes === 1 ? "note" : "notes"}` : "";
@@ -228,8 +228,8 @@ function DraftOutline({ draft, focus, focusTitle }: { draft: Item; focus?: strin
         })}
       </ul>
       {focus && (
-        <div className="border-t border-stone-200 pt-2 text-sm">
-          <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-500">Answering the session</p>
+        <div className="border-t border-stone-200 pt-2 text-detail">
+          <p className="mb-0.5 text-label font-semibold uppercase tracking-wide text-ink-faint">Answering the session</p>
           <ul>
             <OutlineRow to={lensPath(focus)}>{focusTitle}</OutlineRow>
           </ul>
@@ -242,13 +242,13 @@ function DraftOutline({ draft, focus, focusTitle }: { draft: Item; focus?: strin
 /** The draft as a whole, in panel 2: what's done to the whole of it, and what it is. */
 function DraftWholePanel({ site }: { site: string }) {
   const q = useQuery({ ...pageQuery(site, "draft/"), retry: false });
-  if (q.isPending) return <p className="text-sm text-stone-500">Reading the draft…</p>;
+  if (q.isPending) return <p className="text-detail text-ink-faint">Reading the draft…</p>;
   const page = q.data?.page;
-  if (!page?.main || page.kind !== "draft") return <p className="text-sm text-stone-500">There's no draft now.</p>;
+  if (!page?.main || page.kind !== "draft") return <p className="text-detail text-ink-faint">There's no draft now.</p>;
   return (
     <PageContext.Provider value={contextFor(site, "draft/", page, true)}>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">The draft as a whole</p>
-      <p className="mb-3 font-mono text-xs text-stone-500">drafts/plan.draft.md · its notes, drafts/plan.draft.notes.md</p>
+      <p className="mb-2 text-label font-semibold uppercase tracking-wide text-ink-faint">The draft as a whole</p>
+      <p className="mb-3 font-mono text-label text-ink-faint">drafts/plan.draft.md · its notes, drafts/plan.draft.notes.md</p>
       <DocWhole item={page.main} />
     </PageContext.Provider>
   );
@@ -257,12 +257,12 @@ function DraftWholePanel({ site }: { site: string }) {
 /** One entry of the draft, answered: the entry, its prompts and the notes on it, as the draft's page draws them. */
 function DraftEntryPanel({ site, id }: { site: string; id: string }) {
   const q = useQuery({ ...pageQuery(site, "draft/"), retry: false });
-  if (q.isPending) return <p className="text-sm text-stone-500">Reading the draft…</p>;
+  if (q.isPending) return <p className="text-detail text-ink-faint">Reading the draft…</p>;
   const page = q.data?.page;
-  if (!page?.main || page.kind !== "draft") return <p className="text-sm text-stone-500">There's no draft now.</p>;
+  if (!page?.main || page.kind !== "draft") return <p className="text-detail text-ink-faint">There's no draft now.</p>;
   const body = bodyOf(page.main);
   const at = body.findIndex((v) => v.name === "entry" && v.item.element.id === id);
-  if (at < 0) return <p className="text-sm text-rose-700">That entry isn't in the draft anymore.</p>;
+  if (at < 0) return <p className="text-detail text-rose-700">That entry isn't in the draft anymore.</p>;
   const end = body.findIndex((v, i) => i > at && v.name === "entry");
   const part = body.slice(at, end < 0 ? body.length : end);
   // What's asked of you comes first, the entry under it for context (Jeff: "top of entry").
@@ -271,16 +271,16 @@ function DraftEntryPanel({ site, id }: { site: string; id: string }) {
   return (
     <PageContext.Provider value={contextFor(site, "draft/", page, true)}>
       <div className="space-y-3">
-        <p className="text-xs text-stone-500">
+        <p className="text-label text-ink-faint">
           In the draft, <HyperLink href="/draft/" className="text-sky-800 hover:underline">{text(page.main, "title")}</HyperLink>:
         </p>
         {asked.length > 0 && (
           <section className="-mx-1 space-y-2 rounded-lg border-2 border-violet-400 bg-violet-100/60 p-2">
-            <p className="text-xs font-semibold uppercase tracking-wide text-violet-900">
+            <p className="text-label font-semibold uppercase tracking-wide text-violet-900">
               {asked.length === 1 ? "Asked of you" : `${asked.length} asked of you`}
             </p>
             {asked.map((v, i) => <div key={i} className="[&>div>div]:ml-0"><BodyPart v={v} /></div>)}
-            <p className="text-xs text-violet-900/80">The decision it's about, below.</p>
+            <p className="text-label text-violet-900/80">The decision it's about, below.</p>
           </section>
         )}
         {rest.map((v, i) => <BodyPart key={i} v={v} />)}
@@ -318,7 +318,7 @@ export function Sheet({ label = "weighing", trail, hints, wide, passive, z = "z-
         className={`${passive ? "" : "pointer-events-auto"} flex max-h-full ${wide ? "w-[min(110rem,100%)]" : "w-[48rem] max-w-full"} flex-col self-start overflow-clip rounded-lg border border-ground-edge bg-white shadow-2xl`}
         data-sheet
       >
-        <p className="flex shrink-0 items-baseline gap-2 border-b border-ground-line bg-ground-strong px-4 py-1.5 text-xs text-ground-ink">
+        <p className="flex shrink-0 items-baseline gap-2 border-b border-ground-line bg-ground-strong px-4 py-1.5 text-label text-ground-ink">
           <span className="shrink-0 font-semibold">{label}</span>
           <span className="min-w-0 truncate">{trail.join(" › ")}</span>
           <span className="ml-auto shrink-0 text-ground-ink/80">{hints}</span>
@@ -462,7 +462,7 @@ function BringKey({ site, path, focus }: { site: string; path: string; focus: st
   });
   if (!b.said) return null;
   return (
-    <p className="fixed bottom-3 left-1/2 z-[60] -translate-x-1/2 rounded bg-white/95 px-3 py-1 font-mono text-xs text-emerald-700 shadow">
+    <p className="fixed bottom-3 left-1/2 z-[60] -translate-x-1/2 rounded bg-white/95 px-3 py-1 font-mono text-label text-emerald-700 shadow">
       <Icon name="bring-in" className="mr-1" />{b.said}
     </p>
   );
@@ -472,8 +472,8 @@ function BringKey({ site, path, focus }: { site: string; path: string; focus: st
 function DraftSheet({ site }: { site: string }) {
   const q = useQuery({ ...pageQuery(site, "draft/"), retry: false });
   const main = q.data && q.data.status < 400 && q.data.page.kind === "draft" ? q.data.page.main : undefined;
-  if (q.isPending) return <p className="text-sm text-stone-500">Reading the draft…</p>;
-  if (!main) return <p className="text-sm text-stone-500">There's no draft now.</p>;
+  if (q.isPending) return <p className="text-detail text-ink-faint">Reading the draft…</p>;
+  if (!main) return <p className="text-detail text-ink-faint">There's no draft now.</p>;
   return <DraftOutline draft={main} focusTitle="" />;
 }
 
@@ -636,7 +636,7 @@ function Look({ site, path, focus }: { site: string; path: string; focus?: strin
         hints={b.said ?? (b.can ? "shift+a brings it into the session · let go of shift to put it away" : "let go of shift to put it away")}
       >
         <div className="max-h-full overflow-hidden p-4" data-look>
-          {!main && <p className="text-sm text-stone-500">{q.isError ? `Couldn't read ${page}.` : "Reading…"}</p>}
+          {!main && <p className="text-detail text-ink-faint">{q.isError ? `Couldn't read ${page}.` : "Reading…"}</p>}
           {main && q.data && (
             <PageContext.Provider value={contextFor(site, page, q.data.page, true)}>
               {entry ? <ItemView name="entry" item={entry} /> : <PageBody page={q.data.page} />}
@@ -706,8 +706,8 @@ function PanelPage({ site, path }: { site: string; path: string }) {
   if (paragraph) return <ParagraphPanel {...paragraph} />;
   if (whole) return <WholePanel file={whole} />;
   if (lensFile) return <LensView file={lensFile} compact />;
-  if (q.isPending) return <p className="text-sm text-stone-500">Reading {page}…</p>;
-  if (q.isError) return <p className="text-sm text-rose-700">Couldn't read {page}: {q.error.message}</p>;
+  if (q.isPending) return <p className="text-detail text-ink-faint">Reading {page}…</p>;
+  if (q.isError) return <p className="text-detail text-rose-700">Couldn't read {page}: {q.error.message}</p>;
   return (
     <PageContext.Provider value={contextFor(site, page, q.data.page, true, search ? `?${search}` : "")}>
       <div ref={ref} className="space-y-4">
@@ -764,14 +764,14 @@ function Panel({ index, title, current, onFocus, onClose, children, tools }: {
       onMouseDown={onFocus}
     >
       <div
-        className={`flex items-baseline gap-2 border-b px-4 py-1 text-xs ${
+        className={`flex items-baseline gap-2 border-b px-4 py-1 text-label ${
           current ? "border-ground-line bg-ground-strong text-ground-ink" : "border-ground-line bg-ground-soft text-ground-ink-soft"
         }`}
       >
         <span className="truncate">{title}</span>
         <span className="ml-auto flex shrink-0 gap-2">
           {tools}
-          {onClose && <button type="button" className="hover:text-stone-900" onClick={onClose} title="Close this panel"><Icon name="close" /></button>}
+          {onClose && <button type="button" className="hover:text-ink" onClick={onClose} title="Close this panel"><Icon name="close" /></button>}
         </span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-4" data-panel-scroll>{children}</div>
@@ -851,7 +851,7 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
               ? <DraftOutline draft={draft} focus={focus} focusTitle={lensTitle} />
               : (
                 <>
-                  {focus ? <LensOutline file={focus} /> : <p className="text-sm text-stone-500">No focus lens: the draft answers no session.</p>}
+                  {focus ? <LensOutline file={focus} /> : <p className="text-detail text-ink-faint">No focus lens: the draft answers no session.</p>}
                 </>
               )}
           </div>
@@ -873,7 +873,7 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
                 href={`/${second === draftWholePath || parseDraftEntry(second) ? "draft/" : second}`}
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-stone-900"
+                className="hover:text-ink"
                 title="The record's own page, as an agent reads it, in a new tab"
               >
                 record <Icon name="external" />
@@ -888,7 +888,7 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
         </Panel>
       ) : (
         // The second column waits, so panel 1 never changes width when something opens.
-        <div className="flex min-w-0 flex-1 basis-0 items-center justify-center rounded-lg border border-dashed border-stone-400 text-sm text-stone-500">
+        <div className="flex min-w-0 flex-1 basis-0 items-center justify-center rounded-lg border border-dashed border-stone-400 text-detail text-ink-soft">
           enter on a line opens it here
         </div>
       )}
@@ -937,13 +937,13 @@ function ViewsFace() {
   const sorted = [...views].sort((a, b) => dateOf(b.at).localeCompare(dateOf(a.at)));
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Views to tend</h1>
-      <p className="text-sm text-stone-600">
+      <h1 className="text-heading font-semibold">Views to tend</h1>
+      <p className="text-detail text-ink-soft">
         What we think now, one facet each, last taken first. Behind means entries landed since the take that touch the view;
         whether we moved on or strayed is the retake's to say.
       </p>
-      {pending && <p className="text-sm text-stone-400">Reading the views…</p>}
-      <ul className="text-sm">
+      {pending && <p className="text-detail text-ink-faint">Reading the views…</p>}
+      <ul className="text-detail">
         {sorted.map((v) => {
           const plans = [...new Set(v.sinceEntries.map((s) => /^plans\/([^/]+)\//.exec(s)?.[1]).filter(Boolean))];
           return (
@@ -957,8 +957,8 @@ function ViewsFace() {
                 <span className="font-medium">{v.title}</span>
               </OutlineRow>
               {/* which file it is, so a view named in talk is found by its name (fearnought) */}
-              <p className="ml-12 font-mono text-[11px] text-stone-400">{v.path.replace(/\/$/, ".md")}</p>
-              <p className="ml-12 line-clamp-2 text-xs text-stone-500">{v.sentence}</p>
+              <p className="ml-12 font-mono text-label text-ink-faint">{v.path.replace(/\/$/, ".md")}</p>
+              <p className="ml-12 line-clamp-2 text-label text-ink-faint">{v.sentence}</p>
             </div>
           );
         })}
@@ -988,15 +988,15 @@ function QuestionsFace() {
   const order = [...byPlan.keys()].sort((a, b) => (dateOf.get(b) ?? "").localeCompare(dateOf.get(a) ?? "") || b.localeCompare(a));
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Open questions</h1>
-      <p className="text-sm text-stone-600">
+      <h1 className="text-heading font-semibold">Open questions</h1>
+      <p className="text-detail text-ink-soft">
         Guesses the landed plans left open, under their plans, newest first. One can start a session.
       </p>
-      {home.isPending && <p className="text-sm text-stone-400">Reading…</p>}
-      <div className="space-y-3 text-sm">
+      {home.isPending && <p className="text-detail text-ink-faint">Reading…</p>}
+      <div className="space-y-3 text-detail">
         {order.map((plan) => (
           <div key={plan}>
-            <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-500">{plan}</p>
+            <p className="mb-0.5 text-label font-semibold uppercase tracking-wide text-ink-faint">{plan}</p>
             <ul>
               {byPlan.get(plan)!.map((g, i) => (
                 <OutlineRow key={i} to={guessPath(resolvePath("", text(g, "url") ?? ""))} chip={smallChip("Guess", kindStyle.Guess)}>
@@ -1033,12 +1033,12 @@ function GuessPanel({ site, path }: { site: string; path: string }) {
       router.navigate({ href: "/s/" });
     },
   });
-  if (!q.data) return <p className="text-sm text-stone-500">Reading…</p>;
-  if (!entry) return <p className="text-sm text-rose-700">That guess isn't on its plan's page anymore.</p>;
+  if (!q.data) return <p className="text-detail text-ink-faint">Reading…</p>;
+  if (!entry) return <p className="text-detail text-rose-700">That guess isn't on its plan's page anymore.</p>;
   return (
     <div className="space-y-4">
       <PageContext.Provider value={contextFor(site, page, q.data.page, true)}>
-        <p className="text-xs text-stone-500">
+        <p className="text-label text-ink-faint">
           In <HyperLink href={`/${page}`} className="text-sky-800 hover:underline">{text(main!, "name") ?? page}</HyperLink>:
         </p>
         <ItemView name="entry" item={entry} />
@@ -1050,17 +1050,17 @@ function GuessPanel({ site, path }: { site: string; path: string }) {
           start.mutate();
         }}
       >
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">Start a session from this</p>
+        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">Start a session from this</p>
         <textarea
           value={direction}
           onChange={(e) => setDirection(e.target.value)}
           rows={3}
           placeholder="Where we'd head from this question, in a sentence or two."
-          className="w-full rounded border border-stone-300 bg-white p-2 text-sm"
+          className="w-full rounded border border-stone-300 bg-white p-2 text-detail"
         />
-        {start.error && <p className="text-xs text-rose-700">{start.error.message}</p>}
+        {start.error && <p className="text-label text-rose-700">{start.error.message}</p>}
         <button type="submit" className={primary} disabled={start.isPending}>Start the session</button>
-        <span className="ml-2 text-xs text-stone-500">a lens holding this guess, made the focus</span>
+        <span className="ml-2 text-label text-ink-faint">a lens holding this guess, made the focus</span>
       </form>
     </div>
   );
@@ -1074,7 +1074,7 @@ function Session({ item }: RendererProps) {
   const list = useLensList();
   const draft = useQuery({ ...pageQuery(ctx.site, "draft/"), retry: false, enabled: !!ctx.local });
   if (!ctx.local) return <GenericItem item={item} />;
-  if (list.isPending) return <p className="text-sm text-stone-500">Reading your lenses…</p>;
+  if (list.isPending) return <p className="text-detail text-ink-faint">Reading your lenses…</p>;
   const focus = list.data?.focus;
   const draftItem = draft.data && draft.data.status < 400 && draft.data.page.kind === "draft" ? draft.data.page.main : undefined;
   // The views and the questions need no session (grenadine).
@@ -1095,8 +1095,8 @@ export function LensIndex() {
   const setFocus = useSetFocus();
   return (
     <div className="max-w-3xl space-y-3 p-6">
-      <h1 className="text-2xl font-semibold">Lenses</h1>
-      <p className="text-sm text-stone-500">
+      <h1 className="text-title font-semibold">Lenses</h1>
+      <p className="text-detail text-ink-faint">
         From <code>drafts/lenses/</code>, last touched first. One is the focus: the session.
       </p>
       <ul className="space-y-2">
@@ -1106,23 +1106,23 @@ export function LensIndex() {
           <li key={l.file} className={`rounded p-2 ${l.file === list.data?.focus ? "bg-amber-50 ring-1 ring-amber-300" : ""}`}>
             <div className="flex flex-wrap items-baseline gap-2">
               <HyperLink href={`/${lensPath(l.file)}`} className="font-medium text-sky-800 hover:underline">{l.title}</HyperLink>
-              <span className="text-xs text-stone-500">{l.count} items</span>
+              <span className="text-label text-ink-faint">{l.count} items</span>
               {l.dropAskedBy
                 ? (
-                  <span className="rounded bg-rose-100 px-1.5 text-xs text-rose-800">
+                  <span className="rounded bg-rose-100 px-1.5 text-label text-rose-800">
                     {l.dropAskedBy === list.data?.me ? "asked to drop" : `${l.dropAskedBy} asks to drop`}
                   </span>
                 )
-                : l.waiting && <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-900">notes waiting</span>}
+                : l.waiting && <span className="rounded bg-amber-100 px-1.5 text-label text-amber-900">notes waiting</span>}
               {l.file === list.data?.focus
-                ? <span className="rounded bg-amber-200 px-1.5 text-xs font-semibold text-amber-900">focus</span>
+                ? <span className="rounded bg-amber-200 px-1.5 text-label font-semibold text-amber-900">focus</span>
                 : <button type="button" className={button} onClick={() => setFocus.mutate(l.file)}>make this the focus</button>}
             </div>
-            {l.direction && <p className="line-clamp-2 text-sm text-stone-600">{l.direction}</p>}
+            {l.direction && <p className="line-clamp-2 text-detail text-ink-soft">{l.direction}</p>}
           </li>
         ))}
       </ul>
-      {setFocus.error && <p className="text-xs text-rose-700">{setFocus.error.message}</p>}
+      {setFocus.error && <p className="text-label text-rose-700">{setFocus.error.message}</p>}
       <NewLens />
     </div>
   );
@@ -1178,19 +1178,19 @@ export function NewLensButton({ onMade }: { onMade?: () => void } = {}) {
             onChange={(e) => setDirection(e.target.value)}
             rows={3}
             placeholder="Where it's heading, in a sentence or two."
-            className="w-full rounded border border-stone-300 p-2 text-sm"
+            className="w-full rounded border border-stone-300 p-2 text-detail"
           />
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="A short name"
-            className="w-full rounded border border-stone-300 px-2 py-1 text-sm"
+            className="w-full rounded border border-stone-300 px-2 py-1 text-detail"
           />
-          <label className="flex items-center gap-2 text-xs text-stone-600">
+          <label className="flex items-center gap-2 text-label text-ink-soft">
             <input type="checkbox" checked={session} onChange={(e) => setSession(e.target.checked)} />
             make it the focus: the session, from now
           </label>
-          {make.error && <p className="text-xs text-rose-700">{make.error.message}</p>}
+          {make.error && <p className="text-label text-rose-700">{make.error.message}</p>}
           <div className="flex gap-2">
             <button type="submit" className={primary} disabled={make.isPending || !name.trim()}>Make it</button>
             <button type="button" className={button} onClick={() => setOpen(false)}>Cancel</button>

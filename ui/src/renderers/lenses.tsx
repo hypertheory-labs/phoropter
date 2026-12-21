@@ -29,8 +29,8 @@ import { Icon } from "../app/Icon.tsx";
 /** Whether a lens shows its items' code (bengaline): on, with a switch to read it as a list. */
 const CodeShown = createContext(false);
 
-const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-xs text-stone-600 hover:bg-stone-100";
-const primary = "rounded bg-stone-800 px-2 py-0.5 text-xs text-white hover:bg-stone-700 disabled:opacity-50";
+const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-label text-ink-soft hover:bg-stone-100";
+const primary = "rounded bg-stone-800 px-2 py-0.5 text-label text-white hover:bg-stone-700 disabled:opacity-50";
 
 export async function post(body: LensRequest) {
   const res = await fetch("/api/lenses", {
@@ -50,7 +50,7 @@ export const kindStyle: Record<string, string> = {
   Changed: "bg-violet-100 text-violet-800",
   Chose: "bg-teal-100 text-teal-800",
   Answered: "bg-emerald-100 text-emerald-800",
-  Plan: "bg-stone-200 text-stone-700",
+  Plan: "bg-stone-200 text-ink-soft",
 };
 
 // answering a lens (shalloon, then cheesecloth): notes beside the lens, in the annotating
@@ -183,8 +183,8 @@ function PlacedNotes({ notes }: { notes: LensNote[] }) {
             />
           )
           : (
-            <div key={i} className="ml-4 rounded border-l-2 border-amber-400 bg-amber-50 px-2 py-1 text-sm">
-              <div className="flex items-baseline gap-2 text-xs text-amber-900">
+            <div key={i} className="ml-4 rounded border-l-2 border-amber-400 bg-amber-50 px-2 py-1 text-detail">
+              <div className="flex items-baseline gap-2 text-label text-amber-900">
                 <span className="font-medium">{n.author}</span>
                 {asksToDrop(n.comment) && <span className="rounded bg-rose-100 px-1 text-rose-800">asks to drop</span>}
                 <span className="ml-auto flex gap-1">
@@ -228,7 +228,7 @@ function PlaceActions({ place, noteLabel, onNote, className }: {
       >
         <Icon name="drop" className="mr-1" />drop
       </button>
-      {error && <span className="text-xs text-rose-700">{error}</span>}
+      {error && <span className="text-label text-rose-700">{error}</span>}
     </span>
   );
 }
@@ -252,7 +252,7 @@ function Add() {
             onDone={() => answering.setAdding(false)}
             onSave={(t) => answering.write({ action: "lens-add", label, text: t })}
           >
-            <label className="flex items-baseline gap-2 text-xs text-amber-900">
+            <label className="flex items-baseline gap-2 text-label text-amber-900">
               label
               <input
                 list="lens-labels"
@@ -278,9 +278,9 @@ export const labelled = /^([A-Z][\w'’ ]{0,30}?)(\s*\([^)]*\))?:\s+/;
 function Prose({ blocks, section }: { blocks: string[]; section: Section }) {
   const answering = useContext(AnsweringContext);
   if (!blocks.length) return null;
-  if (!answering) return <SafeHtml element={md(blocks.join("\n\n"))} className="text-stone-700" />;
+  if (!answering) return <SafeHtml element={md(blocks.join("\n\n"))} className="text-ink-soft" />;
   return (
-    <div className="text-stone-700">
+    <div className="text-ink-soft">
       {blocks.map((b, i) => {
         // A block is one paragraph, list or fence: its first element is what's drawn.
         const el = md(b);
@@ -310,12 +310,12 @@ function Paragraph({ element, section, index }: { element: Element; section: Sec
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           {label && (
-            <span className="mr-1.5 rounded bg-stone-200 px-1.5 py-0.5 text-xs font-semibold text-stone-700" title={label.source}>
+            <span className="mr-1.5 rounded bg-stone-200 px-1.5 py-0.5 text-label font-semibold text-ink-soft" title={label.source}>
               {label.word}
             </span>
           )}
           <SafeHtml element={shown} as="span" />
-          {label?.source && <span className="ml-1 text-xs text-stone-400">{label.source}</span>}
+          {label?.source && <span className="ml-1 text-label text-ink-faint">{label.source}</span>}
         </div>
         <PlaceActions place={place} noteLabel="reply" onNote={() => setReplying(true)} className="prose-actions shrink-0" />
       </div>
@@ -354,7 +354,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
   const router = useRouter();
   const place: Place = { kind: "item", reference: item.reference, nth: item.nth };
   const chip = (label: string, style: string) => (
-    <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${style}`}>{label}</span>
+    <span className={`rounded px-1.5 py-0.5 text-label font-semibold ${style}`}>{label}</span>
   );
   return (
     <div className="space-y-1 border-b border-stone-100 py-2" data-entry-block>
@@ -365,8 +365,8 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
             <HyperLink href={resolved.href} rel="lens-item" className="font-medium text-sky-800 hover:underline">
               {resolved.title}
             </HyperLink>
-            <span className="text-xs text-stone-500">in {resolved.plan}</span>
-            {resolved.open && <span className="rounded bg-stone-100 px-1 text-xs">open</span>}
+            <span className="text-label text-ink-faint">in {resolved.plan}</span>
+            {resolved.open && <span className="rounded bg-stone-100 px-1 text-label">open</span>}
           </>
         )}
         {resolved.kind === "plan" && (
@@ -375,13 +375,13 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
             <HyperLink href={resolved.href} rel="lens-item" className="font-medium text-sky-800 hover:underline">
               {resolved.title}
             </HyperLink>
-            <span className="text-xs text-stone-500">{resolved.plan}, whole</span>
+            <span className="text-label text-ink-faint">{resolved.plan}, whole</span>
           </>
         )}
         {item.isNew && (
           <>
             {chip("View to take", "border border-dashed border-indigo-400 text-indigo-800")}
-            <code className="text-sm">{item.reference}</code>
+            <code className="text-detail">{item.reference}</code>
           </>
         )}
         {resolved.kind === "view" && (
@@ -395,7 +395,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
         {resolved.kind === "code" && (
           <>
             {chip("Code", "bg-stone-800 text-stone-100")}
-            <code className="text-sm">{resolved.file}</code>
+            <code className="text-detail">{resolved.file}</code>
             {head && (
               <a
                 className={button}
@@ -414,22 +414,22 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
         {resolved.kind === "web" && (
           <a href={resolved.href} target="_blank" rel="noreferrer" className="text-sky-800 hover:underline">{resolved.href}</a>
         )}
-        {resolved.kind === "pending" && <span className="text-sm text-stone-400">reading…</span>}
-        {resolved.kind === "problem" && !item.isNew && <span className="text-sm text-rose-700" title={resolved.problem}>{item.reference}</span>}
+        {resolved.kind === "pending" && <span className="text-detail text-ink-faint">reading…</span>}
+        {resolved.kind === "problem" && !item.isNew && <span className="text-detail text-rose-700" title={resolved.problem}>{item.reference}</span>}
       </div>
       {((why && why.length > 0) || (alsoUnder && alsoUnder.length > 0)) && (
-        <p className="text-[11px] text-stone-400">
+        <p className="text-label text-ink-faint">
           {why?.join("; ")}
           {alsoUnder && alsoUnder.length > 0 && <span className="ml-1 rounded bg-indigo-50 px-1 text-indigo-700">also under {alsoUnder.join(", ")}</span>}
         </p>
       )}
-      {resolved.kind === "view" && resolved.sentence && !asHead && <p className="ml-4 text-sm text-stone-600">{resolved.sentence}</p>}
-      {item.note && <SafeHtml element={md(item.note)} className="ml-4 border-l-2 border-amber-300 pl-2 text-sm" />}
+      {resolved.kind === "view" && resolved.sentence && !asHead && <p className="ml-4 text-detail text-ink-soft">{resolved.sentence}</p>}
+      {item.note && <SafeHtml element={md(item.note)} className="ml-4 border-l-2 border-amber-300 pl-2 text-detail" />}
       {codeShown && resolved.kind === "entry" && <EntryCode href={resolved.href} />}
       <div className="flex flex-wrap items-baseline gap-2">
         {/* Under its own heading, the entry's title says it already; "copy" still carries it. */}
-        {!(asHead && resolved.kind === "entry") && <code className="font-mono text-[11px] text-stone-400">{item.reference}</code>}
-        {resolved.kind === "problem" && !item.isNew && <span className="text-[11px] text-rose-600">{resolved.problem}</span>}
+        {!(asHead && resolved.kind === "entry") && <code className="font-mono text-label text-ink-faint">{item.reference}</code>}
+        {resolved.kind === "problem" && !item.isNew && <span className="text-label text-rose-600">{resolved.problem}</span>}
         <CopyAction fixed={item.reference} label="copy" />
         {answering && <PlaceActions place={place} noteLabel="note" onNote={() => setNoting(true)} />}
       </div>
@@ -561,7 +561,7 @@ function useArrangement(lens: LensText | undefined, resolved: (r: string) => Res
 /** The whole lens by view, every item drawn with its note and actions: the lens's own page. */
 function ByView({ lens, resolved }: { lens: LensText; resolved: (r: string) => Resolved }) {
   const { arrangement } = useArrangement(lens, resolved);
-  if (!arrangement) return <p className="text-sm text-stone-400">Reading the views…</p>;
+  if (!arrangement) return <p className="text-detail text-ink-faint">Reading the views…</p>;
   const { groups, bucket, touches } = arrangement;
   const home = new Map<string, string>();
   for (const g of groups) for (const m of g.members) if (!home.has(keyOf(m.item))) home.set(keyOf(m.item), g.key);
@@ -575,35 +575,35 @@ function ByView({ lens, resolved }: { lens: LensText; resolved: (r: string) => R
           key={g.key}
           className={`space-y-1 rounded-lg border p-3 ${g.kind === "within" ? "border-indigo-200 bg-white" : "border-dashed border-indigo-300 bg-indigo-50/30"}`}
         >
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">{groupLabel[g.kind]}</p>
+          <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">{groupLabel[g.kind]}</p>
           <div className="flex flex-wrap items-baseline gap-2">
             {g.href
-              ? <HyperLink href={g.href} className="text-lg font-semibold text-sky-800 hover:underline">{g.title}</HyperLink>
-              : <span className="text-lg font-semibold text-stone-700">{g.title}</span>}
-            {g.since && g.since !== "0" && <span className="rounded bg-amber-100 px-1 text-xs text-amber-900">{g.since} landed since</span>}
+              ? <HyperLink href={g.href} className="text-heading font-semibold text-sky-800 hover:underline">{g.title}</HyperLink>
+              : <span className="text-heading font-semibold text-ink-soft">{g.title}</span>}
+            {g.since && g.since !== "0" && <span className="rounded bg-amber-100 px-1 text-label text-amber-900">{g.since} landed since</span>}
           </div>
-          {g.sentence && <p className="text-sm text-stone-700">{g.sentence}</p>}
+          {g.sentence && <p className="text-detail text-ink-soft">{g.sentence}</p>}
           <LensItem item={g.head} resolved={resolved(g.head.reference)} asHead />
           <div className="ml-3 border-l-2 border-indigo-100 pl-3">
             {g.members.map((m) =>
               home.get(keyOf(m.item)) === g.key
                 ? <LensItem key={keyOf(m.item)} item={m.item} resolved={resolved(m.item.reference)} why={m.why} alsoUnder={elsewhere(m.item, g.key)} />
                 : (
-                  <p key={keyOf(m.item)} className="py-1 text-xs text-stone-400">
+                  <p key={keyOf(m.item)} className="py-1 text-label text-ink-faint">
                     {m.item.reference} · drawn under {titleOf.get(home.get(keyOf(m.item))!)}
                   </p>
                 )
             )}
             {!g.members.length && (
-              <p className="py-1 text-sm text-stone-400">{g.kind === "new" ? "Nothing written under it yet." : "It holds no item of the lens yet."}</p>
+              <p className="py-1 text-detail text-ink-faint">{g.kind === "new" ? "Nothing written under it yet." : "It holds no item of the lens yet."}</p>
             )}
           </div>
         </section>
       ))}
       {bucket.length > 0 && (
         <section className="space-y-1 rounded-lg border border-dashed border-stone-300 bg-stone-100/50 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">The bucket</p>
-          <p className="text-xs text-stone-500">
+          <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">The bucket</p>
+          <p className="text-label text-ink-faint">
             No view of this session holds these. Each is noise to drop, an anchor too weak to land, or evidence for a view nobody
             has taken.
           </p>
@@ -612,7 +612,7 @@ function ByView({ lens, resolved }: { lens: LensText; resolved: (r: string) => R
       )}
       {touches.length > 0 && (
         <section className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">Also touches</p>
+          <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">Also touches</p>
           {touches.map((t) => <TouchedView key={t.view.href} touched={t} resolved={resolved} />)}
         </section>
       )}
@@ -626,13 +626,13 @@ function TouchedView({ touched, resolved }: { touched: Touched; resolved: (r: st
     <div className="space-y-0.5">
       <div className="flex flex-wrap items-baseline gap-2">
         <HyperLink href={view.href} className="font-medium text-sky-800 hover:underline">{view.title}</HyperLink>
-        {view.since && view.since !== "0" && <span className="rounded bg-amber-100 px-1 text-xs text-amber-900">{view.since} landed since</span>}
+        {view.since && view.since !== "0" && <span className="rounded bg-amber-100 px-1 text-label text-amber-900">{view.since} landed since</span>}
       </div>
-      <p className="text-sm text-stone-500">{view.sentence}</p>
-      <ul className="ml-3 text-sm">
+      <p className="text-detail text-ink-faint">{view.sentence}</p>
+      <ul className="ml-3 text-detail">
         {members.map((m) => (
-          <li key={keyOf(m.item)} className="text-stone-600">
-            {titleOf(m.item, resolved(m.item.reference))} <span className="text-xs text-stone-400">{m.why.join("; ")}</span>
+          <li key={keyOf(m.item)} className="text-ink-soft">
+            {titleOf(m.item, resolved(m.item.reference))} <span className="text-label text-ink-faint">{m.why.join("; ")}</span>
           </li>
         ))}
       </ul>
@@ -696,7 +696,7 @@ export function OutlineRow({ to, chip, children, hint: h, indent, also }: {
         {chip}
         <span className="min-w-0 flex-1">
           {children}
-          {h && <span className="ml-2 text-xs text-stone-400">{h}</span>}
+          {h && <span className="ml-2 text-label text-ink-faint">{h}</span>}
         </span>
       </button>
       {also && <span className="sr-only">{also}</span>}
@@ -720,7 +720,7 @@ function ParagraphRow({ to, block }: { to: string; block: string }) {
         type="button"
         data-key-action="open"
         onClick={(e) => (e.stopPropagation(), panel?.open(to))}
-        className="absolute right-1 top-0.5 rounded px-1 text-xs text-stone-400 opacity-0 group-hover:opacity-100 [.key-cursor>&]:opacity-100"
+        className="absolute right-1 top-0.5 rounded px-1 text-label text-ink-faint opacity-0 group-hover:opacity-100 [.key-cursor>&]:opacity-100"
         title="Open it to the right, to answer it"
       >
         <Icon name="open-right" />
@@ -730,7 +730,7 @@ function ParagraphRow({ to, block }: { to: string; block: string }) {
 }
 
 export const smallChip = (label: string, style: string) => (
-  <span className={`shrink-0 rounded px-1 text-[10px] font-semibold ${style}`}>{label}</span>
+  <span className={`shrink-0 rounded px-1 text-label font-semibold ${style}`}>{label}</span>
 );
 
 function itemChip(item: LensItemText, r: Resolved) {
@@ -751,14 +751,14 @@ function LabelledBlock({ block, oneLine }: { block: string; oneLine?: boolean })
   return (
     <span className={`flex items-baseline gap-1.5 ${oneLine ? "min-w-0" : ""}`}>
       {m && (
-        <span className="shrink-0 rounded bg-stone-200 px-1.5 text-[10px] font-semibold text-stone-700" title={m[2]?.trim()}>
+        <span className="shrink-0 rounded bg-stone-200 px-1.5 text-label font-semibold text-ink-soft" title={m[2]?.trim()}>
           {m[1]}
         </span>
       )}
       <SafeHtml
         element={oneLine ? mdInline(body.replace(/\s+/g, " ")) : md(body)}
         as="span"
-        className={oneLine ? "truncate text-stone-600" : ""}
+        className={oneLine ? "truncate text-ink-soft" : ""}
       />
     </span>
   );
@@ -772,7 +772,7 @@ export function LensOutline({ file }: { file: string }) {
   const resolved = (r: string): Resolved => resolution.get(r) ?? { kind: "pending" };
   const { arrangement } = useArrangement(lens, resolved);
   const waiting = useWaiting().has(file);
-  if (!lens) return <p className="text-sm text-stone-500">Reading {file}…</p>;
+  if (!lens) return <p className="text-detail text-ink-faint">Reading {file}…</p>;
   // An item with no note says so: the why is the note under it (fustian).
   const row = (item: LensItemText, indent = false, h?: string) => (
     <OutlineRow
@@ -791,31 +791,31 @@ export function LensOutline({ file }: { file: string }) {
         {/* The heading is the lens as a whole: enter opens what it is and what's done to it (osnaburg). */}
         <OutlineRow to={wholePanelPath(file)}>
           <span className="flex items-baseline gap-2">
-            <span className="text-xl font-semibold"><SafeHtml element={mdInline(lens.title)} as="span" /></span>
-            {waiting && <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-900">notes waiting</span>}
-            <span className="ml-auto text-xs text-stone-400 opacity-0 group-hover:opacity-100 [.key-cursor_&]:opacity-100"><Icon name="open-right" /></span>
+            <span className="text-heading font-semibold"><SafeHtml element={mdInline(lens.title)} as="span" /></span>
+            {waiting && <span className="rounded bg-amber-100 px-1.5 text-label text-amber-900">notes waiting</span>}
+            <span className="ml-auto text-label text-ink-faint opacity-0 group-hover:opacity-100 [.key-cursor_&]:opacity-100"><Icon name="open-right" /></span>
           </span>
-          <span className="block text-xs opacity-60">
+          <span className="block text-label">
             <code className="font-mono">{file.replace(/^drafts\/lenses\//, "")}</code>
             {lens.repository && <> · at <code>{lens.repository}</code></>}
           </span>
         </OutlineRow>
       </ul>
       {lens.intro.length > 0 && (
-        <div className="space-y-1 text-stone-700">
+        <div className="space-y-1 text-ink-soft">
           {/* Each of the lens's paragraphs is a stop: the app owns its lenses, notes and all (zibeline). */}
           {lens.intro.map((b, i) => <ParagraphRow key={i} to={paragraphPanelPath(file, "intro", i)} block={b} />)}
         </div>
       )}
-      {!arrangement && <p className="text-sm text-stone-400">Reading the views…</p>}
+      {!arrangement && <p className="text-detail text-ink-faint">Reading the views…</p>}
       {arrangement && (
-        <div className="space-y-3 text-sm">
+        <div className="space-y-3 text-detail">
           {(["within", "new"] as const).map((kind) => {
             const gs = arrangement.groups.filter((g) => g.kind === kind);
             if (!gs.length) return null;
             return (
               <div key={kind}>
-                <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+                <p className="mb-0.5 text-label font-semibold uppercase tracking-wide text-ink-faint">
                   {kind === "within" ? "Working within" : "Views to take"}
                 </p>
                 <ul>
@@ -826,7 +826,7 @@ export function LensOutline({ file }: { file: string }) {
                         chip={smallChip(kind === "within" ? "View" : "to take", kind === "within" ? viewStyle : "border border-dashed border-indigo-400 text-indigo-800")}
                       >
                         <span className="font-medium">{g.title}</span>
-                        {g.since && g.since !== "0" && <span className="ml-2 rounded bg-amber-100 px-1 text-xs text-amber-900">{g.since} landed since</span>}
+                        {g.since && g.since !== "0" && <span className="ml-2 rounded bg-amber-100 px-1 text-label text-amber-900">{g.since} landed since</span>}
                       </OutlineRow>
                       {g.members.map((m) => row(m.item, true))}
                     </div>
@@ -837,14 +837,14 @@ export function LensOutline({ file }: { file: string }) {
           })}
           {arrangement.bucket.length > 0 && (
             <div>
-              <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wide text-stone-500">The bucket</p>
+              <p className="mb-0.5 text-label font-semibold uppercase tracking-wide text-ink-faint">The bucket</p>
               <ul>{arrangement.bucket.map((b) => row(b.item, false, hint(b)))}</ul>
             </div>
           )}
           {arrangement.touches.length > 0 && (
             <ul>
               <OutlineRow to={touchesPanelPath(file)}>
-                <span className="text-stone-500">
+                <span className="text-ink-faint">
                   Also touches {arrangement.touches.length} {arrangement.touches.length === 1 ? "view" : "views"}:{" "}
                   {arrangement.touches.map((t) => t.view.title).join(", ")}
                 </span>
@@ -873,10 +873,10 @@ export function TouchesPanel({ file }: { file: string }) {
   const resolution = useResolution(ctx.site, lens?.items.map((i) => i.reference) ?? []);
   const resolved = (r: string): Resolved => resolution.get(r) ?? { kind: "pending" };
   const { arrangement } = useArrangement(lens, resolved);
-  if (!arrangement) return <p className="text-sm text-stone-400">Reading the views…</p>;
+  if (!arrangement) return <p className="text-detail text-ink-faint">Reading the views…</p>;
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold">Views this session touches, but doesn't name</h2>
+      <h2 className="text-heading font-semibold">Views this session touches, but doesn't name</h2>
       {arrangement.touches.map((t) => <TouchedView key={t.view.href} touched={t} resolved={resolved} />)}
     </div>
   );
@@ -890,10 +890,10 @@ function AskWhy({ place }: { place: Place }) {
   if (!answering) return null;
   const asked = answering.notesAt(place).some((n) => n.comment.startsWith(whyAsk));
   return (
-    <p className="flex flex-wrap items-baseline gap-2 text-sm text-stone-500">
+    <p className="flex flex-wrap items-baseline gap-2 text-detail text-ink-faint">
       Nothing says why it's here.
       {asked
-        ? <span className="text-xs text-amber-800">asked</span>
+        ? <span className="text-label text-amber-800">asked</span>
         : (
           <button
             type="button"
@@ -904,7 +904,7 @@ function AskWhy({ place }: { place: Place }) {
             ask why
           </button>
         )}
-      {error && <span className="text-xs text-rose-700">{error}</span>}
+      {error && <span className="text-label text-rose-700">{error}</span>}
     </p>
   );
 }
@@ -913,17 +913,17 @@ function AskWhy({ place }: { place: Place }) {
 export function ParagraphPanel({ file, section, index }: { file: string; section: Section; index: number }) {
   const lens = useLensText(file).data?.lens;
   const answering = useAnswering(file);
-  if (!lens || !answering) return <p className="text-sm text-stone-500">Reading {file}…</p>;
+  if (!lens || !answering) return <p className="text-detail text-ink-faint">Reading {file}…</p>;
   const block = lens[section][index];
-  if (block === undefined) return <p className="text-sm text-rose-700">That paragraph isn't in {file} anymore.</p>;
+  if (block === undefined) return <p className="text-detail text-rose-700">That paragraph isn't in {file} anymore.</p>;
   const el = md(block);
   return (
     <section className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+      <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">
         In this session, {section === "intro" ? "the lens's" : "its closing"} paragraph {index + 1}
       </p>
       <AnsweringContext.Provider value={answering}>
-        <div className="text-stone-700">
+        <div className="text-ink-soft">
           <Paragraph element={el.children.length === 1 ? el.firstElementChild! : el} section={section} index={index} />
         </div>
       </AnsweringContext.Provider>
@@ -941,29 +941,29 @@ export function WholePanel({ file }: { file: string }) {
   const answering = useAnswering(file);
   const list = useLensList();
   const [editing, setEditing] = useState(false);
-  if (!lens) return <p className="text-sm text-stone-500">Reading {file}…</p>;
+  if (!lens) return <p className="text-detail text-ink-faint">Reading {file}…</p>;
   const isFocus = list.data?.focus === file;
   return (
     <section className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/40 p-3" data-entry-block>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+      <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">
         {isFocus ? "In this session, the lens as a whole" : "The lens as a whole"}
       </p>
-      <h2 className="text-xl font-semibold"><SafeHtml element={mdInline(lens.title)} as="span" /></h2>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm text-stone-600">
-        <dt className="text-stone-400">file</dt>
+      <h2 className="text-heading font-semibold"><SafeHtml element={mdInline(lens.title)} as="span" /></h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-detail text-ink-soft">
+        <dt className="text-ink-faint">file</dt>
         <dd className="flex items-baseline gap-2"><code className="font-mono">{file}</code><CopyAction fixed={file} /></dd>
-        {lens.repository && <><dt className="text-stone-400">written at</dt><dd><code>{lens.repository}</code></dd></>}
-        <dt className="text-stone-400">notes</dt>
+        {lens.repository && <><dt className="text-ink-faint">written at</dt><dd><code>{lens.repository}</code></dd></>}
+        <dt className="text-ink-faint">notes</dt>
         <dd>
           <code className="font-mono">{file.replace(/\.md$/, ".notes.md")}</code>
-          {answering && answering.count === 0 && <span className="ml-2 text-stone-400">none waiting</span>}
+          {answering && answering.count === 0 && <span className="ml-2 text-ink-faint">none waiting</span>}
         </dd>
       </dl>
       {editing
         ? <LensEditor file={file} onDone={() => setEditing(false)} />
         : (
           <>
-            <div className="flex flex-wrap items-baseline gap-2 text-sm" data-page-actions>
+            <div className="flex flex-wrap items-baseline gap-2 text-detail" data-page-actions>
               <button type="button" className={button} onClick={() => setEditing(true)}><Icon name="edit" className="mr-1" />edit</button>
               {answering && <button type="button" className={button} onClick={() => answering.setAdding(true)}><Icon name="note" className="mr-1" />add a note</button>}
               <LensEnds file={file} answering={answering} />
@@ -971,7 +971,7 @@ export function WholePanel({ file }: { file: string }) {
             <AnsweringContext.Provider value={answering}>
               {answering && answering.loose.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-xs text-stone-500">Notes whose quote isn't in the lens anymore:</p>
+                  <p className="text-label text-ink-faint">Notes whose quote isn't in the lens anymore:</p>
                   <PlacedNotes notes={answering.loose} />
                 </div>
               )}
@@ -990,14 +990,14 @@ export function LensItemPanel({ file, nth, reference }: { file: string; nth: num
   const item = lens?.items.find((i) => i.reference === reference && i.nth === nth);
   const resolution = useResolution(ctx.site, item ? [item.reference] : []);
   const answering = useAnswering(file);
-  if (!lens) return <p className="text-sm text-stone-500">Reading {file}…</p>;
-  if (!item) return <p className="text-sm text-rose-700">That item isn't in {file} anymore.</p>;
+  if (!lens) return <p className="text-detail text-ink-faint">Reading {file}…</p>;
+  if (!item) return <p className="text-detail text-rose-700">That item isn't in {file} anymore.</p>;
   const r = resolution.get(item.reference) ?? { kind: "pending" as const };
   return (
     // z on the item, with no code of its own, opens its first anchor's (keys.tsx).
     <div className="space-y-4" data-zoom-falls-through>
       <section className="rounded-lg border border-amber-200 bg-amber-50/40 p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">In this session</p>
+        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">In this session</p>
         <AnsweringContext.Provider value={answering}>
           <CodeShown.Provider value={false}>
             <LensItem item={item} resolved={r} asHead={r.kind === "entry"} />
@@ -1035,18 +1035,18 @@ function ItemThing({ resolved, item }: { resolved: Resolved; item: LensItemText 
             enhance
           </button>
         )}
-        <HyperLink href={`/files/${resolved.file}/`} className="text-sm text-sky-800 hover:underline">its file page</HyperLink>
+        <HyperLink href={`/files/${resolved.file}/`} className="text-detail text-sky-800 hover:underline">its file page</HyperLink>
       </div>
     );
   }
-  if (item.isNew) return <p className="text-sm text-stone-500">A view nobody has taken yet: there's nothing to show past the lens.</p>;
+  if (item.isNew) return <p className="text-detail text-ink-faint">A view nobody has taken yet: there's nothing to show past the lens.</p>;
   if (!page || !q.data) return null;
   const main = q.data.page.main;
   if (resolved.kind === "entry" && main) {
     const entry = items(main, "entry").find((e) => e.element.id === resolved.href.split("#")[1]);
     return (
       <PageContext.Provider value={contextFor(ctx.site, page, q.data.page, !!ctx.local)}>
-        <p className="text-xs text-stone-500">
+        <p className="text-label text-ink-faint">
           In <HyperLink href={`/${page}`} className="text-sky-800 hover:underline">{resolved.plan}</HyperLink>:
         </p>
         {entry ? <ItemView name="entry" item={entry} /> : null}
@@ -1114,18 +1114,18 @@ export function LensView({ file, compact, footer }: { file: string; compact?: bo
     return () => keys.setOpenLens(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file]);
-  if (read.isError) return <p className="text-sm text-rose-700">Couldn't read {file}: {read.error.message}</p>;
-  if (!lens) return <p className="text-sm text-stone-500">Reading {file}…</p>;
+  if (read.isError) return <p className="text-detail text-rose-700">Couldn't read {file}: {read.error.message}</p>;
+  if (!lens) return <p className="text-detail text-ink-faint">Reading {file}…</p>;
   const keep = filters.find((f) => f.id === filter)!.keep;
   const resolved = (r: string): Resolved => resolution.get(r) ?? { kind: "pending" };
   return (
     <article className="max-w-4xl space-y-3">
       {/* The lens's own header is its first stop: entering lands here, Tab walks its buttons. */}
       <header className="space-y-3 rounded" data-entry-block>
-      <h1 className={compact ? "text-xl font-semibold" : "text-2xl font-semibold"}>
+      <h1 className={compact ? "text-heading font-semibold" : "text-title font-semibold"}>
         <SafeHtml element={mdInline(lens.title)} as="span" />
       </h1>
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-stone-500" data-page-actions>
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-detail text-ink-faint" data-page-actions>
         <code className="font-mono">{file}</code>
         {lens.repository && <span>repository <code>{lens.repository}</code></span>}
         <span>{lens.items.length} items</span>
@@ -1144,7 +1144,7 @@ export function LensView({ file, compact, footer }: { file: string; compact?: bo
           </button>
         )}
         {answering && answering.count > 0 && (
-          <span className="rounded bg-amber-100 px-1.5 text-xs text-amber-900" title={file.replace(/\.md$/, ".notes.md")}>
+          <span className="rounded bg-amber-100 px-1.5 text-label text-amber-900" title={file.replace(/\.md$/, ".notes.md")}>
             {answering.count} {answering.count === 1 ? "note" : "notes"} waiting
           </span>
         )}
@@ -1158,7 +1158,7 @@ export function LensView({ file, compact, footer }: { file: string; compact?: bo
           <AnsweringContext.Provider value={answering}>
             {answering && answering.loose.length > 0 && (
               <div className="space-y-1">
-                <p className="text-xs text-stone-500">Notes whose quote isn't in the lens anymore:</p>
+                <p className="text-label text-ink-faint">Notes whose quote isn't in the lens anymore:</p>
                 <PlacedNotes notes={answering.loose} />
               </div>
             )}
@@ -1169,13 +1169,13 @@ export function LensView({ file, compact, footer }: { file: string; compact?: bo
               </CodeShown.Provider>
             )}
             {!byView && lens.items.length > 0 && (
-              <div className="flex gap-1 text-xs">
+              <div className="flex gap-1 text-label">
                 {filters.map((f) => (
                   <button
                     key={f.id}
                     type="button"
                     onClick={() => setFilter(f.id)}
-                    className={`rounded px-2 py-0.5 ${f.id === filter ? "bg-stone-800 text-white" : "bg-stone-200 text-stone-700"}`}
+                    className={`rounded px-2 py-0.5 ${f.id === filter ? "bg-stone-800 text-white" : "bg-stone-200 text-ink-soft"}`}
                   >
                     {f.label} <span className="opacity-60">{lens.items.filter((i) => f.keep(resolved(i.reference))).length}</span>
                   </button>
@@ -1222,7 +1222,7 @@ function LensEnds({ file, answering }: { file: string; answering: Answering | un
     <span className="flex items-baseline gap-2">
       {isFocus && <button type="button" className={button} onClick={() => setDown().catch((e) => setError(e.message))}><Icon name="set-focus-down" className="mr-1" />set the focus down</button>}
       {asked
-        ? <span className="rounded bg-rose-100 px-1.5 text-xs text-rose-800">{asked === list.data?.me ? "asked to drop" : `${asked} asks to drop`}</span>
+        ? <span className="rounded bg-rose-100 px-1.5 text-label text-rose-800">{asked === list.data?.me ? "asked to drop" : `${asked} asks to drop`}</span>
         : answering && (
           <button
             type="button"
@@ -1240,7 +1240,7 @@ function LensEnds({ file, answering }: { file: string; answering: Answering | un
             <Icon name="drop" className="mr-1" />drop this lens
           </button>
         )}
-      {error && <span className="text-xs text-rose-700">{error}</span>}
+      {error && <span className="text-label text-rose-700">{error}</span>}
     </span>
   );
 }
@@ -1249,7 +1249,7 @@ function LensEnds({ file, answering }: { file: string; answering: Answering | un
 export function LensScreen({ file }: { file: string }) {
   return (
     <div className="space-y-4 p-6">
-      <p className="border-b border-stone-200 pb-2 text-xs text-stone-500">
+      <p className="border-b border-stone-200 pb-2 text-label text-ink-faint">
         A lens, read from <code>{file}</code>: the pair's whiteboard, not testimony.
       </p>
       <LensView file={file} />
@@ -1288,13 +1288,13 @@ function LensEditor({ file, onDone }: { file: string; onDone: () => void }) {
       },
     },
   );
-  if (!state) return <p className="text-sm text-stone-500">Reading {file}…</p>;
+  if (!state) return <p className="text-detail text-ink-faint">Reading {file}…</p>;
   const cancel = () => {
     if (state.text === state.original || confirm("Throw away your changes to the lens?")) onDone();
   };
   return (
     <div className="space-y-2 rounded border border-amber-300 bg-amber-50 p-2">
-      <p className="text-xs text-amber-900">
+      <p className="text-label text-amber-900">
         Notes go indented under their item; prose after the list is the lens's closing. ctrl+enter saves; esc leaves the
         box; ctrl+space e finds a reference.
       </p>
@@ -1312,12 +1312,12 @@ function LensEditor({ file, onDone }: { file: string; onDone: () => void }) {
             ref.current?.blur();
           }
         }}
-        className="w-full rounded border border-stone-300 bg-white p-2 font-mono text-sm"
+        className="w-full rounded border border-stone-300 bg-white p-2 font-mono text-detail"
       />
-      {save.error && <p className="text-xs text-rose-700">{save.error.message}</p>}
+      {save.error && <p className="text-label text-rose-700">{save.error.message}</p>}
       {conflict !== undefined && (
         <div className="space-y-1">
-          <pre className="max-h-64 overflow-auto rounded bg-white p-2 text-xs">{conflict}</pre>
+          <pre className="max-h-64 overflow-auto rounded bg-white p-2 text-label">{conflict}</pre>
           <button
             type="button"
             className={button}
@@ -1395,20 +1395,20 @@ export function LensAction({ entry }: { entry?: Item }) {
       >
         <Icon name="add-to-lens" className="mr-1" />lens{entry ? "" : " (whole plan)"}
       </button>
-      {done && <span className="ml-2 text-xs text-emerald-700">{done}</span>}
+      {done && <span className="ml-2 text-label text-emerald-700">{done}</span>}
       {open && (
         <div className="absolute left-0 z-30 mt-1 w-72 space-y-1 rounded border border-stone-300 bg-white p-2 shadow-lg">
-          {list.isPending && <p className="text-xs text-stone-500">Reading your lenses…</p>}
+          {list.isPending && <p className="text-label text-ink-faint">Reading your lenses…</p>}
           {lenses.map((l) => (
             <button
               key={l.file}
               type="button"
               disabled={add.isPending}
               onClick={() => add.mutate({ file: l.file })}
-              className="block w-full rounded px-2 py-1 text-left text-sm hover:bg-stone-100"
+              className="block w-full rounded px-2 py-1 text-left text-detail hover:bg-stone-100"
             >
               {l.title}
-              {l.file === settings?.lastLens && <span className="ml-2 text-xs text-stone-400">last used</span>}
+              {l.file === settings?.lastLens && <span className="ml-2 text-label text-ink-faint">last used</span>}
             </button>
           ))}
           <form
@@ -1424,11 +1424,11 @@ export function LensAction({ entry }: { entry?: Item }) {
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
               placeholder="a new lens's name"
-              className="min-w-0 flex-1 rounded border border-stone-300 px-2 py-0.5 text-sm"
+              className="min-w-0 flex-1 rounded border border-stone-300 px-2 py-0.5 text-detail"
             />
             <button type="submit" className={primary} disabled={add.isPending || !name.trim()}>new</button>
           </form>
-          {add.error && <p className="text-xs text-rose-700">{add.error.message}</p>}
+          {add.error && <p className="text-label text-rose-700">{add.error.message}</p>}
         </div>
       )}
     </span>
@@ -1482,9 +1482,9 @@ export function NewLens({ firstCommit }: { firstCommit?: string }) {
         onChange={(e) => setIntro(e.target.value)}
         rows={4}
         placeholder="Where it's heading, in a sentence or two: “here's where I'd like to head today”. Whoever fills it starts here."
-        className="w-full rounded border border-stone-300 bg-white p-2 font-mono text-sm"
+        className="w-full rounded border border-stone-300 bg-white p-2 font-mono text-detail"
       />
-      {create.error && <p className="text-xs text-rose-700">{create.error.message}</p>}
+      {create.error && <p className="text-label text-rose-700">{create.error.message}</p>}
       <div className="flex gap-2">
         <button type="submit" className={primary} disabled={create.isPending || !name.trim()}>Create</button>
         <button type="button" className={button} onClick={cancel}>Cancel</button>

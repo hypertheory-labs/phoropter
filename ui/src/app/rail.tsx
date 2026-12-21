@@ -49,12 +49,12 @@ export function Rail({ focus, libraryOpen }: { focus: string | null | undefined;
       onMouseDown={(e) => e.preventDefault()}
       onClick={() => router.navigate({ href: "/s/" })}
       title={`${kind}: ${title}. ${onGround ? "You're on it." : "Back to it (space h)."}`}
-      className={`fixed bottom-8 left-0 top-0 z-[55] flex w-8 items-center justify-center border-r ${tone} hover:brightness-95`}
+      className={`fixed bottom-7 left-0 top-0 z-[55] flex w-8 items-center justify-center border-r ${tone} hover:brightness-95`}
       data-rail={onGround ? "on" : "off"}
     >
-      <span className="whitespace-nowrap text-xs font-semibold [writing-mode:vertical-rl] rotate-180">
+      <span className="whitespace-nowrap text-label font-semibold [writing-mode:vertical-rl] rotate-180">
         {kind}: {title}
-        {!onGround && <span className="ml-2 font-normal opacity-70">· space h</span>}
+        {!onGround && <span className="ml-2 font-normal opacity-85">· space h</span>}
       </span>
     </button>
   );

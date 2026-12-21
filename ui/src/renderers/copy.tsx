@@ -10,7 +10,7 @@ import type { RendererProps } from "./registry.tsx";
 import { Icon } from "../app/Icon.tsx";
 import { say } from "../app/status.ts";
 
-const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-xs text-stone-600 hover:bg-stone-100";
+const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text-label text-ink-soft hover:bg-stone-100";
 
 async function referenceFor(copy: NonNullable<ReturnType<typeof usePageContext>["copy"]>, entry?: Item) {
   const res = await fetch("/api/reference", {
@@ -66,10 +66,10 @@ export function CopyAction({ entry, fixed, label = "copy for Claude" }: { entry?
           autoFocus
           value={shown.text}
           onFocus={(e) => e.target.select()}
-          className="min-w-[20rem] rounded border border-stone-300 px-1 font-mono text-xs"
+          className="min-w-[20rem] rounded border border-stone-300 px-1 font-mono text-label"
         />
       )}
-      {error && <span className="text-xs text-rose-700">{error}</span>}
+      {error && <span className="text-label text-rose-700">{error}</span>}
     </span>
   );
 }

@@ -28,10 +28,10 @@ function Links({ item, names }: { item: Item; names: string[] }) {
   );
   if (!links.length) return null;
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+    <div className="flex flex-wrap gap-x-3 gap-y-1 text-detail">
       {links.map((v, i) => (
         <span key={i}>
-          <span className="mr-1 font-mono text-xs text-stone-400">{v.name}</span>
+          <span className="mr-1 font-mono text-label text-ink-faint">{v.name}</span>
           <ValueView value={v} />
         </span>
       ))}
@@ -48,7 +48,7 @@ function PlaceLink({ anchor }: { anchor: Item }) {
   const from = entryId ? `${ctx.path}#${entryId}` : undefined;
   return (
     <span>
-      <span className="mr-1 font-mono text-xs text-stone-400">place</span>
+      <span className="mr-1 font-mono text-label text-ink-faint">place</span>
       <HyperLink href={withFrom(place.value, from)} rel="anchored-at" className="text-sky-800 hover:underline">
         {place.element.textContent}
       </HyperLink>
@@ -68,13 +68,13 @@ const kindStyle: Record<string, string> = {
   Changed: "bg-violet-100 text-violet-800",
   Chose: "bg-teal-100 text-teal-800",
   Answered: "bg-emerald-100 text-emerald-800",
-  Plan: "bg-stone-200 text-stone-700",
+  Plan: "bg-stone-200 text-ink-soft",
 };
 
 function KindBadge({ kind }: { kind?: string }) {
   if (!kind) return null;
   return (
-    <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${kindStyle[kind] ?? "bg-stone-100 text-stone-700"}`}>
+    <span className={`rounded px-1.5 py-0.5 text-label font-semibold ${kindStyle[kind] ?? "bg-stone-100 text-ink-soft"}`}>
       {kind}
     </span>
   );
@@ -87,15 +87,15 @@ const entryShown = ["kind", "title", "anchor", "reason", "source", "verdict", "a
 function Entry({ item }: RendererProps) {
   return (
     <section className="space-y-2 rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
-      <h2 className="flex items-baseline gap-2 text-lg font-semibold">
+      <h2 className="flex items-baseline gap-2 text-heading font-semibold">
         <KindBadge kind={text(item, "kind")} />
         <Rich item={item} name="title" as="span" />
       </h2>
       {items(item, "anchor").map((a, i) => <ItemView key={i} name="anchor" item={a} />)}
       <Rich item={item} name="reason" />
       {text(item, "verdict") && (
-        <p className="text-sm">
-          <span className="font-mono text-xs text-stone-400">verdict</span> <strong>{text(item, "verdict")}</strong>
+        <p className="text-detail">
+          <span className="font-mono text-label text-ink-faint">verdict</span> <strong>{text(item, "verdict")}</strong>
         </p>
       )}
       <Links item={item} names={["answeredBy", "answers", "anchoredBy"]} />
@@ -113,7 +113,7 @@ function EntryLine({ item }: RendererProps) {
     <div className="flex items-baseline gap-2 border-b border-stone-100 py-1">
       <KindBadge kind={text(item, "kind")} />
       <Rich item={item} name="title" as="span" className="font-medium" />
-      {anchors.length > 0 && <span className="truncate font-mono text-xs text-stone-400">{anchors.join(" · ")}</span>}
+      {anchors.length > 0 && <span className="truncate font-mono text-label text-ink-faint">{anchors.join(" · ")}</span>}
     </div>
   );
 }
@@ -131,20 +131,20 @@ function Anchor({ item }: RendererProps) {
   const isNew = text(item, "new") === "true";
   const stop = useContext(AnchorStops);
   return (
-    <div className="space-y-1 rounded border border-stone-200 bg-stone-50 p-2 text-sm" data-entry-block={stop ? "" : undefined}>
+    <div className="space-y-1 rounded border border-stone-200 bg-stone-50 p-2 text-detail" data-entry-block={stop ? "" : undefined}>
       <div className="flex flex-wrap items-baseline gap-2">
-        <span className="font-mono text-xs text-stone-400">{isNew ? "where (new)" : "where"}</span>
+        <span className="font-mono text-label text-ink-faint">{isNew ? "where (new)" : "where"}</span>
         <code className="font-mono">{text(item, "where")}</code>
         <PlaceLink anchor={item} />
         <Links item={item} names={["target"]} />
       </div>
       {first(item, "quote") && (
         <div className="flex items-baseline gap-2">
-          <span className="font-mono text-xs text-stone-400">quote</span>
-          <code className="whitespace-pre-wrap font-mono text-xs">{text(item, "quote")}</code>
+          <span className="font-mono text-label text-ink-faint">quote</span>
+          <code className="whitespace-pre-wrap font-mono text-label">{text(item, "quote")}</code>
         </div>
       )}
-      {first(item, "note") && <Rich item={item} name="note" className="text-stone-600" />}
+      {first(item, "note") && <Rich item={item} name="note" className="text-ink-soft" />}
       {views.length > 0 && (
         <div>
           <div className="flex gap-1">
@@ -153,8 +153,8 @@ function Anchor({ item }: RendererProps) {
                 key={i}
                 type="button"
                 onClick={() => setShown(i)}
-                className={`rounded-t px-2 py-0.5 text-xs ${
-                  i === shown ? "bg-white font-semibold text-stone-800" : "text-stone-500 hover:text-stone-800"
+                className={`rounded-t px-2 py-0.5 text-label ${
+                  i === shown ? "bg-white font-semibold text-ink" : "text-ink-faint hover:text-ink"
                 }`}
               >
                 {text(v, "role")} <StatusDot status={text(v, "status")} />
@@ -203,7 +203,7 @@ function Code({ item }: { item: Item }) {
         const lines = (c.kind === "value" ? c.value : "").replace(/\n$/, "").split("\n");
         const start = starts[i] ?? 1;
         return (
-          <pre key={i} className="code-view overflow-x-auto rounded py-2 text-xs leading-5">
+          <pre key={i} className="code-view overflow-x-auto rounded py-2 text-label leading-5">
             {lines.map((line, j) => (
               <div key={j} className={isMarked(start + j) ? "bg-amber-500/25" : undefined}>
                 <span className="line-number inline-block w-12 select-none pr-3 text-right">{start + j}</span>
@@ -230,12 +230,12 @@ function View({ item }: RendererProps) {
   const target = atCode ? targetOf(item, from ?? (entryId ? `${ctx.path}#${entryId}` : undefined)) : undefined;
   return (
     <div className="space-y-1 rounded-b rounded-tr bg-white p-2">
-      <div className="flex flex-wrap items-baseline gap-2 text-xs text-stone-600">
+      <div className="flex flex-wrap items-baseline gap-2 text-label text-ink-soft">
         {target && <EnhanceButton target={target} />}
         <span className="font-semibold">{text(item, "status")}</span>
         <span className="font-mono">{text(item, "file")}</span>
-        <span className="font-mono text-stone-400" title={text(item, "commit")}>{text(item, "commit")?.slice(0, 7)}</span>
-        {first(item, "note") && <Rich item={item} name="note" as="span" className="text-stone-500" />}
+        <span className="font-mono text-ink-faint" title={text(item, "commit")}>{text(item, "commit")?.slice(0, 7)}</span>
+        {first(item, "note") && <Rich item={item} name="note" as="span" className="text-ink-faint" />}
       </div>
       <Code item={item} />
       <Leftovers item={item} shown={viewShown} />
@@ -256,9 +256,9 @@ function Trace({ item }: RendererProps) {
   const lines = code?.kind === "value" ? code.value.replace(/\n$/, "").split("\n") : [];
   return (
     <div className="space-y-1">
-      <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">{text(item, "note")}</p>
+      <p className="rounded bg-amber-50 px-2 py-1 text-label text-amber-900">{text(item, "note")}</p>
       {lines.length > 0 && (
-        <pre className="code-view overflow-x-auto rounded py-2 text-xs leading-5">
+        <pre className="code-view overflow-x-auto rounded py-2 text-label leading-5">
           {lines.map((line, j) => (
             <div key={j} className={start + j === markedLine ? "bg-amber-500/25" : undefined}>
               <span className="line-number inline-block w-12 select-none pr-3 text-right">{start + j}</span>
@@ -288,7 +288,7 @@ function PlanRow({ item }: RendererProps) {
           </HyperLink>
         )
         : <Rich item={item} name="title" as="span" />}
-      <span className="text-xs text-stone-500">
+      <span className="text-label text-ink-faint">
         {text(item, "name")} · {text(item, "date")}
         {text(item, "entryCount") && <> · {text(item, "entryCount")} entries</>}
       </span>
@@ -337,12 +337,12 @@ export function DocWhole({ item }: { item: Item }) {
   const before = first < 0 ? body : body.slice(0, first);
   return (
     <article className="space-y-4">
-      <h1 className="text-xl font-semibold"><Rich item={item} name="title" as="span" /></h1>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      <h1 className="text-heading font-semibold"><Rich item={item} name="title" as="span" /></h1>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-detail">
         {docFacts.flatMap((name) =>
           all(item, name).map((v, i) => (
             <div key={`${name}${i}`} className="contents">
-              <dt className="font-mono text-xs text-stone-400">{name}</dt>
+              <dt className="font-mono text-label text-ink-faint">{name}</dt>
               <dd>{v.kind === "value" ? <ValueView value={v} /> : <ItemView name={name} item={v.item} />}</dd>
             </div>
           ))
@@ -352,7 +352,7 @@ export function DocWhole({ item }: { item: Item }) {
         <NoteAction />
         <CopyAction label="copy for Claude (the whole draft)" />
       </div>
-      <Rich item={item} name="intro" className="text-stone-700" />
+      <Rich item={item} name="intro" className="text-ink-soft" />
       {before.length > 0 && <div className="space-y-3">{before.map((v, i) => <BodyPart key={i} v={v} />)}</div>}
     </article>
   );
@@ -363,18 +363,18 @@ function PlanPage({ item }: RendererProps) {
   return (
     <article className="space-y-4">
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold"><Rich item={item} name="title" as="span" /></h1>
-        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <h1 className="text-title font-semibold"><Rich item={item} name="title" as="span" /></h1>
+        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-detail">
           {docFacts.flatMap((name) =>
             all(item, name).map((v, i) => (
               <div key={`${name}${i}`} className="flex items-baseline gap-1">
-                <dt className="font-mono text-xs text-stone-400">{name}</dt>
+                <dt className="font-mono text-label text-ink-faint">{name}</dt>
                 <dd>{v.kind === "value" ? <ValueView value={v} /> : <ItemView name={name} item={v.item} />}</dd>
               </div>
             ))
           )}
         </dl>
-        <Rich item={item} name="intro" className="max-w-3xl text-stone-700" />
+        <Rich item={item} name="intro" className="max-w-3xl text-ink-soft" />
         <div className="flex flex-wrap gap-2" data-page-actions>
           <NoteAction />
           <LensAction />
@@ -396,7 +396,7 @@ register(["page:plan", "page:asBuilt", "page:draft"], { id: "document", label: "
 
 function Provenance({ item }: RendererProps) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-stone-500">
+    <div className="flex flex-wrap items-baseline gap-x-2 text-label text-ink-faint">
       <span>{text(item, "repository")}</span>
       {text(item, "file") && <code className="font-mono">{text(item, "file")}</code>}
       {text(item, "commit") && <code className="font-mono" title={text(item, "commit")}>@ {text(item, "commit")?.slice(0, 7)}</code>}

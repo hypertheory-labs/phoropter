@@ -43,7 +43,7 @@ export function PageView({ site, path }: { site: string; path: string }) {
       </PageContext.Provider>
     );
   }
-  if (isPending) return <p className="p-6 text-stone-500">Reading {path || "the home page"}…</p>;
+  if (isPending) return <p className="p-6 text-ink-faint">Reading {path || "the home page"}…</p>;
   if (error) {
     const gone = (error as Error & { status?: number }).status;
     if (gone && gone >= 400) return <div className="p-6"><Gone site={site} path={path} status={gone} /></div>;
@@ -77,14 +77,14 @@ export function PageView({ site, path }: { site: string; path: string }) {
       <div className="space-y-4 p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-2">
           {page.header ? <ItemView name="(header)" item={page.header} /> : <span />}
-          <nav className="flex flex-wrap gap-3 text-xs">
+          <nav className="flex flex-wrap gap-3 text-label">
             {ways.map((l, i) => (
               <HyperLink key={i} href={l.href} rel={l.rel.join(" ")} className="text-sky-700 hover:underline">
                 {l.text || l.rel.join(" ")}
               </HyperLink>
             ))}
             <RendererReset page={page} />
-            {isFetching && <span className="text-stone-400">reading…</span>}
+            {isFetching && <span className="text-ink-faint">reading…</span>}
           </nav>
         </div>
         {status >= 400 && <Gone site={site} path={path} status={status} />}
@@ -122,7 +122,7 @@ export function PageBody({ page }: { page: Page }) {
 /** A page that isn't there, with a way home. A converted draft is the usual one. */
 function Gone({ site, path, status }: { site: string; path: string; status: number }) {
   return (
-    <div className="space-y-1 rounded border border-rose-300 bg-rose-50 p-3 text-sm text-rose-800">
+    <div className="space-y-1 rounded border border-rose-300 bg-rose-50 p-3 text-detail text-rose-800">
       <p>
         {path === "draft/"
           ? "There's no draft now: it was converted into a plan, or taken down."
@@ -170,7 +170,7 @@ function RendererReset({ page }: { page: Page }) {
   return (
     <select
       aria-label="Reset renderer choices"
-      className="rounded border border-stone-300 bg-white px-1 text-xs text-stone-500"
+      className="rounded border border-stone-300 bg-white px-1 text-label text-ink-faint"
       value=""
       onChange={(e) => {
         const drop = e.target.value === "page" ? here : chosen;

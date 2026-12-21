@@ -453,7 +453,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
       onKeyDown={onKey}
       className="pointer-events-auto flex max-h-[70vh] w-[48rem] max-w-full flex-col self-start overflow-hidden rounded-lg border border-ground-edge bg-white shadow-2xl outline-none"
     >
-      <p className="border-b border-ground-line bg-ground-strong px-4 py-1.5 text-xs font-semibold text-ground-ink">
+      <p className="border-b border-ground-line bg-ground-strong px-4 py-1.5 text-label font-semibold text-ground-ink">
         {start?.lenses ? "changing the focus" : "the library"}
       </p>
       {/* Starting a lens is something you look for, so it's here (tarpaulin). */}
@@ -461,7 +461,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
         <div className="border-b border-stone-200 px-2 py-1.5"><NewLensButton onMade={onClose} /></div>
       )}
       <div className="border-b border-stone-200 p-2">
-        {start?.lenses && <p className="mb-1 text-xs font-semibold text-stone-600">Change the focus? It ends the session you're in.</p>}
+        {start?.lenses && <p className="mb-1 text-label font-semibold text-ink-soft">Change the focus? It ends the session you're in.</p>}
         <input
           ref={input}
           value={filter}
@@ -470,12 +470,12 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
           placeholder={start?.lenses ? "Change the focus? Pick a lens…" : "Views, plans, entries, files… @ views · ? questions · # code"}
           className="w-full rounded border border-stone-300 px-2 py-1"
         />
-        <p className="mt-1 text-[11px] text-stone-500">
+        <p className="mt-1 text-label text-ink-faint">
           {loading ? "Reading every plan… " : ""}
           {hints.join(" · ")}
         </p>
       </div>
-      <ul className="flex-1 overflow-y-auto py-1 text-sm">
+      <ul className="flex-1 overflow-y-auto py-1 text-detail">
         {rows.map((r, i) => (
           <li
             key={`${r.kind}:${r.path}`}
@@ -490,7 +490,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
             }`}
           >
             {/* the fold's caret in a gutter of its own, so every row's icon lines up (lockram) */}
-            <span className="w-3 shrink-0 text-stone-400">
+            <span className="w-3 shrink-0 text-ink-faint">
               {((r.kind === "plan" && !filter && !r.view) || (r.kind === "view" && r.children?.length && (!filter.trim() || isViews))) && (
                 <Icon name={open.has(r.path) ? "fold" : "unfold"} size="0.9em" />
               )}
@@ -498,22 +498,22 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
             <Icon
               name={rowIcon(r)}
               size="1.6em"
-              className={i === at && mode === "list" ? "text-sky-600" : "text-stone-400"}
+              className={i === at && mode === "list" ? "text-sky-600" : "text-ink-faint"}
             />
             <div className="min-w-0 flex-1">
-              <div className={`truncate ${r.kind === "code" ? "font-mono text-xs" : ""} ${i === at ? "text-stone-900" : "text-stone-800"}`}>
+              <div className={`truncate ${r.kind === "code" ? "font-mono text-label" : ""} ${i === at ? "text-ink" : "text-ink"}`}>
                 {r.label}
               </div>
-              {r.sub && <div className="truncate text-xs text-stone-500">{r.sub}</div>}
+              {r.sub && <div className="truncate text-label text-ink-faint">{r.sub}</div>}
             </div>
           </li>
         ))}
         {isCode && !local && (
-          <li className="px-3 py-2 text-stone-500">
+          <li className="px-3 py-2 text-ink-faint">
             # finds code in the repository here. Another project's code is a forge link away, from enhance on its views.
           </li>
         )}
-        {!loading && rows.length === 0 && !(isCode && !local) && <li className="px-3 py-2 text-stone-500">Nothing matches.</li>}
+        {!loading && rows.length === 0 && !(isCode && !local) && <li className="px-3 py-2 text-ink-faint">Nothing matches.</li>}
       </ul>
     </div>
     </div>

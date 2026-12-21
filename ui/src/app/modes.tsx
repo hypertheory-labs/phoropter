@@ -161,19 +161,17 @@ export const workAdds: Record<Work, string> = {
   exploring: "nothing to bring into, unless a lens is open: a brings into it",
 };
 
-const tone: Record<Mode, string> = {
-  Normal: "bg-stone-700 text-white",
-  Insert: "bg-emerald-600 text-white",
-  Weighing: "bg-sky-600 text-white",
-  Looking: "bg-violet-600 text-white",
-};
+/** Normal is an outline and every other mode is solid: the one thing on the line that stands out
+ * is that bare keys don't do what they do in Normal. Which mode it is, the letter and word say. */
+const pill = (mode: Mode) =>
+  mode === "Normal" ? "border-ground-edge text-ground-ink" : "border-ground-ink bg-ground-ink text-ground-soft";
 
 export function KeyList({ keys }: { keys: ModeKey[] }) {
   return (
-    <ul className="space-y-0.5 text-xs">
+    <ul className="space-y-0.5 text-label">
       {keys.map((k, i) => (
-        <li key={i} className={k.odd ? "text-amber-700" : "text-stone-500"}>
-          <kbd className="font-mono text-stone-700">{k.key}</kbd> {k.label}
+        <li key={i} className={k.odd ? "text-amber-700" : "text-ink-faint"}>
+          <kbd className="font-mono text-ink-soft">{k.key}</kbd> {k.label}
           {k.odd && <span className="italic"> · {k.odd}</span>}
         </li>
       ))}
@@ -201,16 +199,16 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
     <div className="fixed inset-x-0 bottom-0 z-[60]" data-mode={mode}>
       {open && (
         <div className="absolute bottom-full left-2 mb-1.5 w-96 rounded-lg border border-stone-300 bg-white p-3 shadow-xl">
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">
+          <p className="mb-1.5 text-label font-semibold uppercase tracking-wide text-ink-faint">
             {mode}, in {place}
           </p>
           <KeyList keys={modeKeys[place]} />
-          <p className="mt-2 border-t border-stone-200 pt-2 text-xs text-stone-500">
+          <p className="mt-2 border-t border-stone-200 pt-2 text-label text-ink-faint">
             <span className="font-semibold">{words}</span>: {workAdds[work]}
           </p>
         </div>
       )}
-      <div className="flex items-center gap-3 border-t border-stone-300 bg-stone-100/95 px-2 py-1 text-xs">
+      <div className="flex items-center gap-3 border-t border-ground-line bg-ground-soft px-2 py-1 text-label text-ground-ink-soft">
         <button
           type="button"
           tabIndex={-1}
@@ -219,12 +217,12 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
           className="flex items-center gap-2"
           title="What this mode's keys do, and what the work adds"
         >
-          <span className={`rounded-full px-2 py-0.5 font-semibold uppercase tracking-wide ${tone[mode]}`}><span className="mr-1.5 inline-block rounded border border-current px-1 leading-tight">{mode[0]}</span>{mode}</span>
-          <span className="text-stone-500">{place}</span>
+          <span className={`rounded-full border px-2 font-semibold uppercase tracking-wide ${pill(mode)}`}><span className="mr-1.5 inline-block rounded border border-current px-1 leading-tight">{mode[0]}</span>{mode}</span>
+          <span>{place}</span>
         </button>
-        <span className="text-stone-300">·</span>
+        <span aria-hidden>·</span>
         <Faces work={work} words={words} />
-        <span className="min-w-0 flex-1 truncate text-center text-emerald-700" role="status">{message}</span>
+        <span className="min-w-0 flex-1 truncate text-center font-medium text-ground-ink" role="status">{message}</span>
         <ThemeToggle />
         <Gear />
       </div>
@@ -257,18 +255,18 @@ function Faces({ work, words }: { work: Work; words: string }) {
     <span className="flex items-baseline gap-1.5" data-work={work} title={words}>
       {faces.map((f, i) => (
         <span key={f.face} className="flex items-baseline gap-1.5">
-          {i > 0 && <span className="text-stone-300">·</span>}
+          {i > 0 && <span aria-hidden>·</span>}
           <Link
             to="/s/$"
             params={{ _splat: "" }}
             search={f.face === "session" ? {} : { face: f.face }}
-            className={face === f.face ? "font-semibold text-stone-900" : "text-sky-700 hover:underline"}
+            className={face === f.face ? "font-semibold text-ground-ink underline decoration-2 underline-offset-4" : "hover:text-ground-ink hover:underline"}
           >
             {f.label}
           </Link>
         </span>
       ))}
-      {!onHome && <span className={work === "exploring" ? "italic text-stone-500" : "text-stone-500"}>· {words}</span>}
+      {!onHome && <span className={work === "exploring" ? "italic" : ""}>· {words}</span>}
     </span>
   );
 }
@@ -281,11 +279,11 @@ function Gear() {
   const links = home.data?.page.links ?? [];
   const repository = links.find((l) => l.rel.includes("repository"));
   const guide = links.find((l) => l.rel.includes("help"));
-  const item = "block rounded px-2 py-1 text-left text-stone-700 hover:bg-stone-100";
+  const item = "block rounded px-2 py-1 text-left text-ink-soft hover:bg-stone-100";
   return (
     <span className="relative">
-      <button type="button" onClick={() => setOpen(!open)} title="The record, the repository, the guide, credits" className="rounded px-1.5 py-0.5 text-stone-500 hover:bg-stone-200">
-        <Icon name="gear" />
+      <button type="button" onClick={() => setOpen(!open)} title="The record, the repository, the guide, credits" className="rounded px-1.5 hover:bg-ground-strong hover:text-ground-ink">
+        more
       </button>
       {open && (
         <span className="absolute bottom-full right-0 mb-1.5 flex w-56 flex-col rounded-lg border border-stone-300 bg-white p-1.5 shadow-xl" onClick={() => setOpen(false)}>

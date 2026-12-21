@@ -8,7 +8,7 @@ import { KeysProvider } from "./keys.tsx";
 function Shell() {
   return (
     <KeysProvider>
-      <div className="min-h-screen bg-stone-50 pb-9 text-stone-900">
+      <div className="min-h-screen bg-stone-50 pb-9 text-ink">
         <Outlet />
       </div>
     </KeysProvider>

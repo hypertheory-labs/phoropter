@@ -96,16 +96,16 @@ export function ViewHistory({ file, commit, onStop }: { file: string; commit: st
     return () => removeEventListener("keydown", onKey);
   });
 
-  if (page.isPending) return <p className="p-4 text-sm text-stone-400">Reading the view…</p>;
-  if (!main) return <p className="p-4 text-sm text-stone-400">Couldn't read the view's page.</p>;
+  if (page.isPending) return <p className="p-4 text-detail text-ink-faint">Reading the view…</p>;
+  if (!main) return <p className="p-4 text-detail text-ink-faint">Couldn't read the view's page.</p>;
   const now = takes[at], before = at > 0 ? takes[at - 1] : undefined;
   const added = now && before ? now.evidence.filter((e) => !before.evidence.includes(e)) : [];
   const gone = now && before ? before.evidence.filter((e) => !now.evidence.includes(e)) : [];
   const kept = now ? now.evidence.filter((e) => !added.includes(e)) : [];
   return (
     <>
-      <div className="flex items-stretch gap-1 overflow-x-auto border-b border-stone-800 px-4 py-1.5 text-xs">
-        <span className="self-center pr-1 text-stone-400">takes</span>
+      <div className="flex items-stretch gap-1 overflow-x-auto border-b border-stone-800 px-4 py-1.5 text-label">
+        <span className="self-center pr-1 text-ink-faint">takes</span>
         {stops.map((s, i) => {
           const t = takes[i], prev = i > 0 ? takes[i - 1] : undefined;
           // A take is a commit where `at:` moved; the others are gardening.
@@ -116,27 +116,27 @@ export function ViewHistory({ file, commit, onStop }: { file: string; commit: st
               type="button"
               title={`${s.sha.slice(0, 7)} · ${s.date}\n${subjectOf(s.sha)}`}
               onClick={() => onStop(s.sha)}
-              className={`shrink-0 rounded px-2 py-0.5 text-left ${i === at ? "bg-sky-700 text-white" : "bg-stone-800 text-stone-300 hover:bg-stone-700"} ${
+              className={`shrink-0 rounded px-2 py-0.5 text-left ${i === at ? "bg-sky-700 text-white" : "bg-stone-800 text-ink-soft hover:bg-stone-700"} ${
                 isTake ? "" : "opacity-70"
               }`}
             >
               <span className="block font-mono">{fmt(s.date)} · {s.sha.slice(0, 7)}</span>
-              <span className="block text-[10px] opacity-80">{isTake ? `take at ${t?.at?.slice(0, 7) ?? "?"}` : t ? "gardening" : "…"}</span>
+              <span className="block text-label">{isTake ? `take at ${t?.at?.slice(0, 7) ?? "?"}` : t ? "gardening" : "…"}</span>
             </button>
           );
         })}
-        <span className="self-center pl-2 text-stone-500">← → step</span>
+        <span className="self-center pl-2 text-ink-faint">← → step</span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
-        {!now ? <p className="text-sm text-stone-400">Reading that take…</p> : (
+        {!now ? <p className="text-detail text-ink-faint">Reading that take…</p> : (
           <article className="mx-auto max-w-3xl space-y-5">
-            <p className="text-xs text-stone-400">{subjectOf(stops[at].sha)}</p>
-            <h2 className="text-2xl font-semibold">
+            <p className="text-label text-ink-faint">{subjectOf(stops[at].sha)}</p>
+            <h2 className="text-title font-semibold">
               {before && before.title !== now.title
                 ? <><span className="text-rose-300 line-through decoration-rose-400/70">{before.title}</span> <span className="text-emerald-300">{now.title}</span></>
                 : now.title}
             </h2>
-            <p className="text-xl leading-relaxed">
+            <p className="text-heading leading-relaxed">
               {(before ? wordDiff(before.sentence, now.sentence) : [{ word: now.sentence, kind: "same" as const }]).map((p, i) => (
                 <span
                   key={i}
@@ -146,19 +146,19 @@ export function ViewHistory({ file, commit, onStop }: { file: string; commit: st
                 </span>
               ))}
             </p>
-            <p className="text-sm text-stone-400">— {now.source}</p>
-            <section className="space-y-1 text-sm">
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
+            <p className="text-detail text-ink-faint">— {now.source}</p>
+            <section className="space-y-1 text-detail">
+              <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">
                 Evidence: {now.evidence.length}
                 {before && ` · ${added.length} added, ${gone.length} gone since the stop before`}
               </p>
-              <ul className="space-y-0.5 font-mono text-xs">
+              <ul className="space-y-0.5 font-mono text-label">
                 {added.map((e) => <li key={`+${e}`} className="text-emerald-300">+ {e}</li>)}
                 {gone.map((e) => <li key={`-${e}`} className="text-rose-300/80 line-through">− {e}</li>)}
-                {kept.map((e) => <li key={e} className="text-stone-400">· {e}</li>)}
+                {kept.map((e) => <li key={e} className="text-ink-faint">· {e}</li>)}
               </ul>
             </section>
-            {!before && <p className="text-xs text-stone-500">The first take: nothing before it to compare.</p>}
+            {!before && <p className="text-label text-ink-faint">The first take: nothing before it to compare.</p>}
           </article>
         )}
       </div>
