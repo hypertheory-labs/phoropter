@@ -25,6 +25,8 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
   line's buttons have no keys yet, and its theme and "more" (the gear) are words, since the set
   we borrowed has no icon for them.
 - **Colours and sizes come from `src/tokens.css`,** named for their job: the ground's (`ground-*`),
-  the text's (`ink`, `ink-soft`, `ink-faint`) and five sizes (`text-title` to `text-label`). Use
-  those, not Tailwind's `stone` text or `text-xs`. Surfaces, borders, and the kinds' colours
-  haven't moved yet.
+  the text's (`ink`, `ink-soft`, `ink-faint`), five sizes (`text-title` to `text-label`), reading
+  text (`reading`), and the labels' (`mark-*`, through `kindLook` in `src/renderers/marks.tsx`).
+  Use those, not Tailwind's `stone` text or `text-xs`. Surfaces, borders, links, and the amber,
+  rose and violet boxes haven't moved yet. Colour never carries a meaning alone, and check both
+  themes.

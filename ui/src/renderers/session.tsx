@@ -21,7 +21,6 @@ import {
   LensOutline,
   lensPath,
   LensView,
-  kindStyle,
   NewLens,
   OutlineRow,
   smallChip,
@@ -41,6 +40,7 @@ import { CopyAction } from "./copy.tsx";
 import { bodyOf, BodyPart, DocWhole } from "./phoropter.tsx";
 import { ItemView } from "./registry.tsx";
 import { SafeHtml } from "../app/SafeHtml.tsx";
+import { kindLook } from "./marks.tsx";
 import { Icon } from "../app/Icon.tsx";
 import { HistoryButton } from "../app/zoom.tsx";
 
@@ -218,7 +218,7 @@ function DraftOutline({ draft, focus, focusTitle }: { draft: Item; focus?: strin
             <OutlineRow
               key={entry.element.id}
               to={draftEntryPath(entry.element.id)}
-              chip={smallChip(kind, kindStyle[kind] ?? "bg-stone-100")}
+              chip={smallChip(kind, kindLook(kind))}
               hint={said}
             >
               {text(entry, "title")}
@@ -950,7 +950,7 @@ function ViewsFace() {
             <div key={v.href} className="mb-1">
               <OutlineRow
                 to={v.path}
-                chip={smallChip("View", "bg-indigo-100 text-indigo-800")}
+                chip={smallChip("View", kindLook("View"))}
                 hint={v.sinceEntries.length ? `${v.sinceEntries.length} since: ${plans.join(", ")}` : "up to date"}
                 also={v.file && v.taken ? <HistoryButton file={v.file} taken={v.taken} /> : undefined}
               >
@@ -999,7 +999,7 @@ function QuestionsFace() {
             <p className="mb-0.5 text-label font-semibold uppercase tracking-wide text-ink-faint">{plan}</p>
             <ul>
               {byPlan.get(plan)!.map((g, i) => (
-                <OutlineRow key={i} to={guessPath(resolvePath("", text(g, "url") ?? ""))} chip={smallChip("Guess", kindStyle.Guess)}>
+                <OutlineRow key={i} to={guessPath(resolvePath("", text(g, "url") ?? ""))} chip={smallChip("Guess", kindLook("Guess"))}>
                   {text(g, "title")}
                 </OutlineRow>
               ))}

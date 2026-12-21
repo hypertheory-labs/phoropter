@@ -10,6 +10,7 @@ import { all, type Item, items, text } from "../microdata/microdata.ts";
 import { pageQuery, postJson, useSettings } from "./api.ts";
 import { HyperLink, sitePath, usePageContext } from "./links.tsx";
 import { SafeHtml } from "./SafeHtml.tsx";
+import { kindLook, kindStripe } from "../renderers/marks.tsx";
 import { useKeys } from "./keys.tsx";
 import { useLensList } from "../renderers/lenses.tsx";
 import { Icon } from "./Icon.tsx";
@@ -237,15 +238,6 @@ function Timeline({ t, standing, marked, touching }: {
 
 // the margin speaks (charmeuse): each entry's lines in the code, its reason beside them
 
-const kindColor: Record<string, { bar: string; band: string; text: string }> = {
-  Decision: { bar: "bg-sky-400", band: "bg-sky-400/15", text: "text-sky-300" },
-  Decline: { bar: "bg-rose-400", band: "bg-rose-400/15", text: "text-rose-300" },
-  Guess: { bar: "bg-amber-400", band: "bg-amber-400/20", text: "text-amber-300" },
-  Chose: { bar: "bg-teal-400", band: "bg-teal-400/15", text: "text-teal-300" },
-  Changed: { bar: "bg-violet-400", band: "bg-violet-400/15", text: "text-violet-300" },
-  Answered: { bar: "bg-emerald-400", band: "bg-emerald-400/15", text: "text-emerald-300" },
-};
-const colorOf = (kind?: string) => kindColor[kind ?? ""] ?? { bar: "bg-stone-400", band: "bg-stone-400/15", text: "text-ink-soft" };
 
 interface Standing {
   key: string;
@@ -322,7 +314,7 @@ function Card({ s, pinned, active, onActive, touched }: {
   const [open, setOpen] = useState(pinned);
   const [error, setError] = useState<string | undefined>();
   const reason = s.entry ? all(s.entry, "reason")[0] : undefined;
-  const c = colorOf(s.kind);
+  const c = kindStripe(s.kind);
   const here = s.here;
   const where = !here
     ? "reading…"
@@ -340,14 +332,14 @@ function Card({ s, pinned, active, onActive, touched }: {
   return (
     <li
       data-card={s.key}
-      className={`rounded border-l-4 p-1.5 transition-opacity ${c.bar.replace("bg-", "border-")} ${
+      className={`rounded border-l-4 p-1.5 transition-opacity ${c.edge} ${
         active ? "bg-stone-700/70" : pinned ? "bg-sky-900/40" : ""
       } ${touched === true ? "ring-2 ring-sky-400" : touched === false ? "opacity-35" : ""}`}
       onMouseEnter={() => onActive(s.key)}
       onMouseLeave={() => onActive(undefined)}
     >
       <div className="text-label uppercase tracking-wide text-ink-faint">
-        <span className={c.text}>{s.kind}</span> · {text(s.item, "plan")}{pinned && " · you came in by"}
+        <span className={`rounded px-1 font-semibold normal-case tracking-normal ${kindLook(s.kind)}`}>{s.kind}</span> · {text(s.item, "plan")}{pinned && " · you came in by"}
       </div>
       <button type="button" className="text-left text-detail text-ink hover:underline" onClick={() => onActive(s.key, true)}>
         {text(s.item, "title")}
@@ -492,7 +484,7 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
             <div
               key={n}
               data-line={n}
-              className={`flex ${isSel ? "bg-sky-500/30" : inActive ? colorOf(activeBand.kind).band : isMarked ? "bg-amber-500/25" : ""}`}
+              className={`flex ${isSel ? "bg-sky-500/30" : inActive ? kindStripe(activeBand.kind).band : isMarked ? "bg-amber-500/25" : ""}`}
             >
               <span className="flex w-6 shrink-0 justify-end gap-px pr-1">
                 {on.slice(0, 4).map((b) => (
@@ -500,7 +492,7 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
                     key={b.key}
                     type="button"
                     title={standing.find((s) => s.key === b.key)?.item && text(standing.find((s) => s.key === b.key)!.item, "title")}
-                    className={`w-1 ${colorOf(b.kind).bar} ${active && active !== b.key ? "opacity-40" : ""}`}
+                    className={`w-1 ${kindStripe(b.kind).bar} ${active && active !== b.key ? "opacity-40" : ""}`}
                     onClick={() => onActive(b.key, false)}
                     onMouseEnter={() => onActive(b.key)}
                   />
@@ -571,7 +563,7 @@ function Overview({ t, standing, active, touching, sel, view, onJump }: {
           ? [
             <div
               key={s.key}
-              className={`pointer-events-none absolute left-1 right-1 rounded-sm ${colorOf(s.kind).bar} ${lit(s.key) ? "" : "opacity-25"}`}
+              className={`pointer-events-none absolute left-1 right-1 rounded-sm ${kindStripe(s.kind).bar} ${lit(s.key) ? "" : "opacity-25"}`}
               style={{ top: pct(s.here.lines[0]), height: span(s.here.lines[0], s.here.lines[1]) }}
             />,
           ]

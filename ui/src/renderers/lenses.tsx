@@ -19,6 +19,7 @@ import { pageQuery } from "../app/api.ts";
 import { items } from "../microdata/microdata.ts";
 import { AnchorStops, ItemView } from "./registry.tsx";
 import { SafeHtml } from "../app/SafeHtml.tsx";
+import { kindLook, notYet } from "./marks.tsx";
 import { type Item, text } from "../microdata/microdata.ts";
 import { CopyAction } from "./copy.tsx";
 import { insertAt, useEditor, useKeys } from "../app/keys.tsx";
@@ -42,16 +43,6 @@ export async function post(body: LensRequest) {
   if (!res.ok) throw Object.assign(new Error(reply.error ?? `The server answered ${res.status}.`), { reply });
   return reply;
 }
-
-export const kindStyle: Record<string, string> = {
-  Decision: "bg-sky-100 text-sky-800",
-  Decline: "bg-rose-100 text-rose-800",
-  Guess: "bg-amber-100 text-amber-800",
-  Changed: "bg-violet-100 text-violet-800",
-  Chose: "bg-teal-100 text-teal-800",
-  Answered: "bg-emerald-100 text-emerald-800",
-  Plan: "bg-stone-200 text-ink-soft",
-};
 
 // answering a lens (shalloon, then cheesecloth): notes beside the lens, in the annotating
 // agreement's form, never written into it. One member leaves them; the other dissolves them.
@@ -333,8 +324,6 @@ function Paragraph({ element, section, index }: { element: Element; section: Sec
 
 // one item of a lens (matelasse: from the file, its reference resolved through phoropter's links)
 
-const viewStyle = "bg-indigo-100 text-indigo-800";
-
 function LensItem({ item, resolved, why, alsoUnder, asHead }: {
   item: LensItemText;
   resolved: Resolved;
@@ -361,7 +350,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
       <div className={asHead ? "hidden" : "flex flex-wrap items-baseline gap-2"}>
         {resolved.kind === "entry" && (
           <>
-            {chip(resolved.entryKind, kindStyle[resolved.entryKind] ?? "bg-stone-100")}
+            {chip(resolved.entryKind, kindLook(resolved.entryKind))}
             <HyperLink href={resolved.href} rel="lens-item" className="font-medium text-sky-800 hover:underline">
               {resolved.title}
             </HyperLink>
@@ -371,7 +360,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
         )}
         {resolved.kind === "plan" && (
           <>
-            {chip("Plan", kindStyle.Plan)}
+            {chip("Plan", kindLook("Plan"))}
             <HyperLink href={resolved.href} rel="lens-item" className="font-medium text-sky-800 hover:underline">
               {resolved.title}
             </HyperLink>
@@ -380,13 +369,13 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
         )}
         {item.isNew && (
           <>
-            {chip("View to take", "border border-dashed border-indigo-400 text-indigo-800")}
+            {chip("View to take", notYet)}
             <code className="text-detail">{item.reference}</code>
           </>
         )}
         {resolved.kind === "view" && (
           <>
-            {chip("View", viewStyle)}
+            {chip("View", kindLook("View"))}
             <HyperLink href={resolved.href} rel="lens-item" className="font-medium text-sky-800 hover:underline">
               {resolved.title}
             </HyperLink>
@@ -394,7 +383,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
         )}
         {resolved.kind === "code" && (
           <>
-            {chip("Code", "bg-stone-800 text-stone-100")}
+            {chip("Code", kindLook("Code"))}
             <code className="text-detail">{resolved.file}</code>
             {head && (
               <a
@@ -420,7 +409,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
       {((why && why.length > 0) || (alsoUnder && alsoUnder.length > 0)) && (
         <p className="text-label text-ink-faint">
           {why?.join("; ")}
-          {alsoUnder && alsoUnder.length > 0 && <span className="ml-1 rounded bg-indigo-50 px-1 text-indigo-700">also under {alsoUnder.join(", ")}</span>}
+          {alsoUnder && alsoUnder.length > 0 && <span className="ml-1 rounded bg-mark-quiet px-1 text-mark-quiet-ink">also under {alsoUnder.join(", ")}</span>}
         </p>
       )}
       {resolved.kind === "view" && resolved.sentence && !asHead && <p className="ml-4 text-detail text-ink-soft">{resolved.sentence}</p>}
@@ -573,7 +562,7 @@ function ByView({ lens, resolved }: { lens: LensText; resolved: (r: string) => R
       {groups.map((g) => (
         <section
           key={g.key}
-          className={`space-y-1 rounded-lg border p-3 ${g.kind === "within" ? "border-indigo-200 bg-white" : "border-dashed border-indigo-300 bg-indigo-50/30"}`}
+          className={`space-y-1 rounded-lg border p-3 ${g.kind === "within" ? "border-stone-300 bg-white" : "border-dashed border-stone-400"}`}
         >
           <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">{groupLabel[g.kind]}</p>
           <div className="flex flex-wrap items-baseline gap-2">
@@ -584,7 +573,7 @@ function ByView({ lens, resolved }: { lens: LensText; resolved: (r: string) => R
           </div>
           {g.sentence && <p className="text-detail text-ink-soft">{g.sentence}</p>}
           <LensItem item={g.head} resolved={resolved(g.head.reference)} asHead />
-          <div className="ml-3 border-l-2 border-indigo-100 pl-3">
+          <div className="ml-3 border-l-2 border-stone-200 pl-3">
             {g.members.map((m) =>
               home.get(keyOf(m.item)) === g.key
                 ? <LensItem key={keyOf(m.item)} item={m.item} resolved={resolved(m.item.reference)} why={m.why} alsoUnder={elsewhere(m.item, g.key)} />
@@ -734,8 +723,8 @@ export const smallChip = (label: string, style: string) => (
 );
 
 function itemChip(item: LensItemText, r: Resolved) {
-  if (r.kind === "entry") return smallChip(r.entryKind, kindStyle[r.entryKind] ?? "bg-stone-100");
-  if (r.kind === "plan") return smallChip("Plan", kindStyle.Plan);
+  if (r.kind === "entry") return smallChip(r.entryKind, kindLook(r.entryKind));
+  if (r.kind === "plan") return smallChip("Plan", kindLook("Plan"));
   if (r.kind === "code") return smallChip("Code", "bg-stone-800 text-stone-100");
   if (r.kind === "problem" && !item.isNew) return smallChip("?", "bg-rose-100 text-rose-700");
   return undefined;
@@ -823,7 +812,7 @@ export function LensOutline({ file }: { file: string }) {
                     <div key={g.key}>
                       <OutlineRow
                         to={g.href ? g.href.slice(1) : itemPanelPath(file, g.head)}
-                        chip={smallChip(kind === "within" ? "View" : "to take", kind === "within" ? viewStyle : "border border-dashed border-indigo-400 text-indigo-800")}
+                        chip={smallChip(kind === "within" ? "View" : "to take", kind === "within" ? kindLook("View") : notYet)}
                       >
                         <span className="font-medium">{g.title}</span>
                         {g.since && g.since !== "0" && <span className="ml-2 rounded bg-amber-100 px-1 text-label text-amber-900">{g.since} landed since</span>}

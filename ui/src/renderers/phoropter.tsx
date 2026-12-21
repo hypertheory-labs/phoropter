@@ -11,6 +11,7 @@ import { AnchorStops, ItemView, register, type RendererProps } from "./registry.
 import { NoteAction } from "./annotating.tsx";
 import { LensAction } from "./lenses.tsx";
 import { CopyAction } from "./copy.tsx";
+import { kindLook, StatusMark } from "./marks.tsx";
 
 function first(item: Item, name: string): Value | undefined {
   return item.values.find((v) => v.name === name);
@@ -61,20 +62,10 @@ function Leftovers({ item, shown }: { item: Item; shown: string[] }) {
   return rest ? <GenericItem item={item} skip={shown} /> : null;
 }
 
-const kindStyle: Record<string, string> = {
-  Decision: "bg-sky-100 text-sky-800",
-  Decline: "bg-rose-100 text-rose-800",
-  Guess: "bg-amber-100 text-amber-800",
-  Changed: "bg-violet-100 text-violet-800",
-  Chose: "bg-teal-100 text-teal-800",
-  Answered: "bg-emerald-100 text-emerald-800",
-  Plan: "bg-stone-200 text-ink-soft",
-};
-
 function KindBadge({ kind }: { kind?: string }) {
   if (!kind) return null;
   return (
-    <span className={`rounded px-1.5 py-0.5 text-label font-semibold ${kindStyle[kind] ?? "bg-stone-100 text-ink-soft"}`}>
+    <span className={`rounded px-1.5 py-0.5 text-label font-semibold ${kindLook(kind)}`}>
       {kind}
     </span>
   );
@@ -159,7 +150,7 @@ function Anchor({ item }: RendererProps) {
                   i === shown ? "bg-white font-semibold text-ink" : "text-ink-faint hover:text-ink"
                 }`}
               >
-                {text(v, "role")} <StatusDot status={text(v, "status")} />
+                {text(v, "role")} <StatusMark status={text(v, "status")} />
               </button>
             ))}
           </div>
@@ -174,22 +165,6 @@ function Anchor({ item }: RendererProps) {
 register("anchor", { id: "tabs", label: "views as tabs", component: Anchor });
 
 // view
-
-const statusStyle: Record<string, string> = {
-  found: "bg-emerald-500",
-  "no-quote": "bg-sky-400",
-  "not-found": "bg-amber-500",
-  "no-file": "bg-rose-500",
-  "no-path": "bg-rose-400",
-  "no-entry": "bg-rose-400",
-  "no-symbol": "bg-rose-400",
-  "no-index": "bg-stone-400",
-};
-
-function StatusDot({ status }: { status?: string }) {
-  if (!status) return null;
-  return <span title={status} className={`ml-1 inline-block size-2 rounded-full ${statusStyle[status] ?? "bg-stone-300"}`} />;
-}
 
 const viewShown = ["role", "commit", "status", "file", "matches", "match", "startLine", "endLine", "note", "codeStart", "code", "sameAs"];
 

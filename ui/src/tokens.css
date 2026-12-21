@@ -91,3 +91,46 @@
   --reading-measure: 62ch;
   --reading-gap: 0.8em;
 }
+
+/* Marks: what a label says before it's read (faille). Not a colour per kind: done, declined,
+   open, departed, and quiet for the rest. They differ in fill and lightness as well as hue.
+   A "-bar" is the same look as a thin stripe beside code, seen on dark and on light. */
+:root {
+  --mark-done: oklch(43% 0.03 250);
+  --mark-done-ink: oklch(98% 0.004 250);
+  --mark-open: oklch(82% 0.15 80);
+  --mark-open-ink: oklch(26% 0.05 70);
+  --mark-departed: oklch(47% 0.2 305);
+  --mark-departed-ink: oklch(98% 0.01 305);
+  --mark-quiet: oklch(92% 0.005 60);
+  --mark-quiet-ink: oklch(39% 0.01 67);
+  --mark-gone: oklch(55% 0.2 20);
+
+  --mark-done-bar: oklch(64% 0.05 250);
+  --mark-open-bar: oklch(65% 0.15 65);
+  --mark-departed-bar: oklch(62% 0.2 305);
+  --mark-quiet-bar: oklch(58% 0.01 60);
+}
+:root.dark {
+  --mark-done: oklch(52% 0.035 250);
+  --mark-departed: oklch(52% 0.2 305);
+  --mark-quiet: oklch(30% 0.007 50);
+  --mark-quiet-ink: oklch(83% 0.006 56);
+  --mark-gone: oklch(70% 0.18 20);
+  --mark-open-bar: oklch(74% 0.16 75);
+}
+@theme inline {
+  --color-mark-done: var(--mark-done);
+  --color-mark-done-ink: var(--mark-done-ink);
+  --color-mark-open: var(--mark-open);
+  --color-mark-open-ink: var(--mark-open-ink);
+  --color-mark-departed: var(--mark-departed);
+  --color-mark-departed-ink: var(--mark-departed-ink);
+  --color-mark-quiet: var(--mark-quiet);
+  --color-mark-quiet-ink: var(--mark-quiet-ink);
+  --color-mark-gone: var(--mark-gone);
+  --color-mark-done-bar: var(--mark-done-bar);
+  --color-mark-open-bar: var(--mark-open-bar);
+  --color-mark-departed-bar: var(--mark-departed-bar);
+  --color-mark-quiet-bar: var(--mark-quiet-bar);
+}

@@ -13,6 +13,7 @@ import { CopyAction, SnapshotPage } from "./copy.tsx";
 import { GenericItem } from "./generic.tsx";
 import { labelled } from "./lenses.tsx";
 import { codeKind } from "./evidence.ts";
+import { kindLook } from "./marks.tsx";
 import { ItemView, register, type RendererProps } from "./registry.tsx";
 
 /** The text phoropter puts beside a link, as the profile says it does ("as text beside it"). */
@@ -64,7 +65,7 @@ function Citation({ cite }: { cite: Item }) {
   const commit = text(cite, "commit");
   return (
     <>
-      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-label font-semibold text-amber-900">citation</span>
+      <span className="rounded bg-mark-quiet px-1.5 py-0.5 text-label font-semibold text-mark-quiet-ink">citation</span>
       {href
         ? <a href={href} target="_blank" rel="noreferrer" className="break-all text-detail text-sky-800 hover:underline">{href}</a>
         : <code className="text-detail">{text(cite, "written")}</code>}
@@ -98,7 +99,7 @@ function Evidence({ item }: { item: Item }) {
         {target && target.kind === "value"
           ? (
             <>
-              {title && <span className="rounded bg-sky-100 px-1.5 py-0.5 text-label font-semibold text-sky-800">{kind}</span>}
+              {title && <span className={`rounded px-1.5 py-0.5 text-label font-semibold ${kindLook(kind)}`}>{kind}</span>}
               <HyperLink href={target.value} className="font-medium text-sky-800 hover:underline">{title || kind}</HyperLink>
               <span className="text-label text-ink-faint">{beside(target.element)}</span>
             </>
@@ -106,7 +107,7 @@ function Evidence({ item }: { item: Item }) {
           : other && other.kind === "value"
           ? (
             <>
-              <span className="rounded bg-violet-100 px-1.5 py-0.5 text-label font-semibold text-violet-800">view</span>
+              <span className="rounded bg-mark-quiet px-1.5 py-0.5 text-label font-semibold text-mark-quiet-ink">view</span>
               <HyperLink href={other.value} className="font-medium text-sky-800 hover:underline">{other.element.textContent}</HyperLink>
             </>
           )
@@ -114,7 +115,7 @@ function Evidence({ item }: { item: Item }) {
           ? <Citation cite={cite} />
           : (
             <>
-              <span className="rounded bg-stone-200 px-1.5 py-0.5 text-label font-semibold text-ink-soft">{codeKind(where, generated)}</span>
+              <span className="rounded bg-mark-quiet px-1.5 py-0.5 text-label font-semibold text-mark-quiet-ink">{codeKind(where, generated)}</span>
               <code className="text-detail">{where}</code>
             </>
           )}
