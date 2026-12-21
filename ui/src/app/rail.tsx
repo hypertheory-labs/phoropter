@@ -1,7 +1,8 @@
 // The rail (duffel, tried first as a scratch build): when there's a ground (a session's lens, or a
 // draft up), a thin strip on the left names it, all the time, so walking off it, or looking
-// away, never loses it. Muted while you're on the ground; coloured when you've walked off it
-// (a lens green, a draft amber). A click, or space h, steps back on.
+// away, never loses it. Soft while you're on the ground; strong when you've walked off it. Its
+// colour is the ground's, shared with every title bar (gabardine: tokens.css). A click, or
+// space h, steps back on.
 
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useRouterState } from "@tanstack/react-router";
@@ -32,12 +33,15 @@ export function Rail({ focus, libraryOpen }: { focus: string | null | undefined;
     return () => void (document.body.style.paddingLeft = "");
   }, [kind]);
 
+  // The ground's colour, for everything that wears it (gabardine).
+  useEffect(() => {
+    document.documentElement.dataset.ground = kind?.toLowerCase() ?? "none";
+  }, [kind]);
+
   if (!kind) return null;
   const tone = onGround
-    ? "border-stone-300 bg-stone-100 text-stone-500"
-    : draftUp
-    ? "border-amber-400 bg-amber-100 text-amber-900"
-    : "border-emerald-400 bg-emerald-100 text-emerald-900";
+    ? "border-ground-line bg-ground-soft text-ground-ink-soft"
+    : "border-ground-edge bg-ground-strong text-ground-ink";
   return (
     <button
       type="button"

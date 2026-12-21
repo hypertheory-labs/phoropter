@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 /* Prose that comes from a page (reasons, intros, notes), after SafeHtml strips it to
    plain elements. Tune freely. */

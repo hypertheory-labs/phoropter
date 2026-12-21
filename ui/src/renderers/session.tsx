@@ -315,13 +315,13 @@ export function Sheet({ label = "weighing", trail, hints, wide, passive, z = "z-
   return (
     <div className={`pointer-events-none fixed inset-0 ${z} flex justify-center p-6 pt-12`}>
       <div
-        className={`${passive ? "" : "pointer-events-auto"} flex max-h-full ${wide ? "w-[min(110rem,100%)]" : "w-[48rem] max-w-full"} flex-col self-start overflow-clip rounded-lg border border-sky-300 bg-white shadow-2xl`}
+        className={`${passive ? "" : "pointer-events-auto"} flex max-h-full ${wide ? "w-[min(110rem,100%)]" : "w-[48rem] max-w-full"} flex-col self-start overflow-clip rounded-lg border border-ground-edge bg-white shadow-2xl`}
         data-sheet
       >
-        <p className="flex shrink-0 items-baseline gap-2 border-b border-sky-200 bg-sky-50 px-4 py-1.5 text-xs text-sky-900">
+        <p className="flex shrink-0 items-baseline gap-2 border-b border-ground-line bg-ground-strong px-4 py-1.5 text-xs text-ground-ink">
           <span className="shrink-0 font-semibold">{label}</span>
           <span className="min-w-0 truncate">{trail.join(" › ")}</span>
-          <span className="ml-auto shrink-0 text-sky-800/80">{hints}</span>
+          <span className="ml-auto shrink-0 text-ground-ink/80">{hints}</span>
         </p>
         {children}
       </div>
@@ -758,14 +758,14 @@ function Panel({ index, title, current, onFocus, onClose, children, tools }: {
 }) {
   return (
     <section
-      className={`flex h-full min-w-0 flex-1 basis-0 flex-col overflow-hidden rounded-lg bg-white shadow-lg ring-1 ${current ? "ring-sky-400" : "ring-stone-300"}`}
+      className={`flex h-full min-w-0 flex-1 basis-0 flex-col overflow-hidden rounded-lg bg-white shadow-lg ring-1 ${current ? "ring-ground-edge" : "ring-ground-line"}`}
       data-panel={index}
       data-panel-current={current ? "" : undefined}
       onMouseDown={onFocus}
     >
       <div
         className={`flex items-baseline gap-2 border-b px-4 py-1 text-xs ${
-          current ? "border-sky-200 bg-sky-50 text-sky-900" : "border-stone-200 bg-stone-50 text-stone-500"
+          current ? "border-ground-line bg-ground-strong text-ground-ink" : "border-ground-line bg-ground-soft text-ground-ink-soft"
         }`}
       >
         <span className="truncate">{title}</span>

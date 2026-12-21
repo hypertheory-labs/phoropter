@@ -1,0 +1,42 @@
+/* Design tokens (gabardine): colours named for their job, so a component says what a thing is
+   and a scheme says what it looks like. The ground is the first group; the rest of the client
+   still names Tailwind's scales, and moves here a group at a time.
+
+   The ground is what you're working on: a session, a draft, or neither. rail.tsx puts it on
+   <html> as data-ground. Each one is two numbers, a hue and an amount of colour, and every
+   shade below is made from them. "strong" is where the keys act; "soft" is everywhere else.
+   They differ in lightness, so telling them apart never rests on hue. */
+:root {
+  /* neither: exploring, almost no colour */
+  --ground-hue: 60;
+  --ground-tint: 0.12;
+}
+:root[data-ground="session"] { --ground-hue: 245; --ground-tint: 1; }
+:root[data-ground="draft"] { --ground-hue: 75; --ground-tint: 1; }
+
+:root {
+  --ground-soft: oklch(94% calc(0.045 * var(--ground-tint)) var(--ground-hue));
+  --ground-strong: oklch(86% calc(0.08 * var(--ground-tint)) var(--ground-hue));
+  --ground-line: oklch(76% calc(0.09 * var(--ground-tint)) var(--ground-hue));
+  --ground-edge: oklch(60% calc(0.13 * var(--ground-tint)) var(--ground-hue));
+  --ground-ink: oklch(28% calc(0.06 * var(--ground-tint)) var(--ground-hue));
+  --ground-ink-soft: oklch(45% calc(0.05 * var(--ground-tint)) var(--ground-hue));
+}
+:root.dark {
+  --ground-soft: oklch(28% calc(0.05 * var(--ground-tint)) var(--ground-hue));
+  --ground-strong: oklch(42% calc(0.085 * var(--ground-tint)) var(--ground-hue));
+  --ground-line: oklch(50% calc(0.09 * var(--ground-tint)) var(--ground-hue));
+  --ground-edge: oklch(65% calc(0.13 * var(--ground-tint)) var(--ground-hue));
+  --ground-ink: oklch(97% calc(0.02 * var(--ground-tint)) var(--ground-hue));
+  --ground-ink-soft: oklch(77% calc(0.04 * var(--ground-tint)) var(--ground-hue));
+}
+
+/* The utilities: bg-ground-strong, text-ground-ink, border-ground-line, ring-ground-edge. */
+@theme inline {
+  --color-ground-soft: var(--ground-soft);
+  --color-ground-strong: var(--ground-strong);
+  --color-ground-line: var(--ground-line);
+  --color-ground-edge: var(--ground-edge);
+  --color-ground-ink: var(--ground-ink);
+  --color-ground-ink-soft: var(--ground-ink-soft);
+}

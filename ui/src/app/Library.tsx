@@ -451,9 +451,9 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
       ref={panel}
       tabIndex={-1}
       onKeyDown={onKey}
-      className="pointer-events-auto flex max-h-[70vh] w-[48rem] max-w-full flex-col self-start overflow-hidden rounded-lg border border-sky-300 bg-white shadow-2xl outline-none"
+      className="pointer-events-auto flex max-h-[70vh] w-[48rem] max-w-full flex-col self-start overflow-hidden rounded-lg border border-ground-edge bg-white shadow-2xl outline-none"
     >
-      <p className="border-b border-sky-200 bg-sky-50 px-4 py-1.5 text-xs font-semibold text-sky-900">
+      <p className="border-b border-ground-line bg-ground-strong px-4 py-1.5 text-xs font-semibold text-ground-ink">
         {start?.lenses ? "changing the focus" : "the library"}
       </p>
       {/* Starting a lens is something you look for, so it's here (tarpaulin). */}
