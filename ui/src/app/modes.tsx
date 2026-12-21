@@ -161,10 +161,10 @@ export const workAdds: Record<Work, string> = {
   exploring: "nothing to bring into, unless a lens is open: a brings into it",
 };
 
-/** Normal is an outline and every other mode is solid: the one thing on the line that stands out
+/** Normal is plain and every other mode is solid: the one thing on the line that stands out
  * is that bare keys don't do what they do in Normal. Which mode it is, the letter and word say. */
 const pill = (mode: Mode) =>
-  mode === "Normal" ? "border-ground-edge text-ground-ink" : "border-ground-ink bg-ground-ink text-ground-soft";
+  mode === "Normal" ? "text-ground-ink" : "bg-ground-ink text-ground-soft";
 
 export function KeyList({ keys }: { keys: ModeKey[] }) {
   return (
@@ -217,7 +217,7 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
           className="flex items-center gap-2"
           title="What this mode's keys do, and what the work adds"
         >
-          <span className={`rounded-full border px-2 font-semibold uppercase tracking-wide ${pill(mode)}`}><span className="mr-1.5 inline-block rounded border border-current px-1 leading-tight">{mode[0]}</span>{mode}</span>
+          <span className={`rounded-full px-2 py-px font-semibold uppercase tracking-wide ${pill(mode)}`}><span className="mr-1.5 inline-block rounded border border-current px-1 leading-tight">{mode[0]}</span>{mode}</span>
           <span>{place}</span>
         </button>
         <span aria-hidden>·</span>
@@ -291,6 +291,7 @@ function Gear() {
           {guide && <Link className={item} to="/s/$" params={{ _splat: resolvePath("", guide.href) }}>the guide</Link>}
           {repository && <a className={item} href={repository.href} target="_blank" rel="noreferrer">the repository <Icon name="external" /></a>}
           <a className={item} href="/s/credits" target="_blank" rel="noreferrer">credits for the icons <Icon name="external" /></a>
+          <a className={item} href="/s/fonts-license.txt" target="_blank" rel="noreferrer">the fonts' licence <Icon name="external" /></a>
         </span>
       )}
     </span>

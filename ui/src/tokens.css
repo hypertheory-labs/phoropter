@@ -63,6 +63,12 @@
   ::placeholder { color: var(--ink-faint); opacity: 1; }
 }
 
+/* The two faces: Plex Sans for reading and the interface, Plex Mono for code, paths and hashes. */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
 /* Sizes, by what the text is. Five, and nothing smaller than a label. Text with no size of its
    own is body, the page's 16px. */
 @theme {
