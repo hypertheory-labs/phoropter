@@ -38,6 +38,7 @@ type SnapshotItem struct {
 	Anchor      *ResolvedAnchor
 	ExplainedBy []EntryRef // for code: the entries anchored at it
 	Snapshot    *Snapshot  // when the evidence is another snapshot (cheviot)
+	Cite        *Cite      // when the evidence is another repository's, never resolved (cretonne)
 }
 
 // IsCode: evidence that points at code, not at a plan, an entry, or another
@@ -83,6 +84,9 @@ type SinceRef struct {
 func (sn *Snapshot) Touches(ra *ResolvedAnchor) (Touch, bool) {
 	for _, it := range sn.Items {
 		e := it.Anchor
+		if e == nil {
+			continue
+		}
 		switch {
 		case e.Entry != nil && ra.Entry != nil && ra.Entry.Entry == e.Entry.Entry,
 			e.Plan != nil && ra.Plan == e.Plan,
@@ -94,7 +98,7 @@ func (sn *Snapshot) Touches(ra *ResolvedAnchor) (Touch, bool) {
 		return Touch{Snapshot: sn}, true
 	}
 	for _, it := range sn.Items {
-		if it.Anchor.Entry == nil {
+		if it.Anchor == nil || it.Anchor.Entry == nil {
 			continue
 		}
 		for _, theirs := range it.Anchor.Entry.Entry.Resolved {
@@ -155,6 +159,7 @@ type SnapshotVersion struct {
 var viewRE = regexp.MustCompile(`(?s)^\*\*View \(((?:[^()]|\([^()]*\))*)\):\*\*\s*(.*)$`)
 var quoteLineRE = regexp.MustCompile("^quote:\\s*(`.*)$")
 var snapshotFileRE = regexp.MustCompile(`^snapshots/[^/]+\.md$`)
+var atCommitRE = regexp.MustCompile("^at\\s+`([0-9a-f]{7,40})`")
 
 func ParseSnapshot(source string) *Snapshot {
 	l := ParseLens(source)
@@ -175,6 +180,17 @@ func ParseSnapshot(source string) *Snapshot {
 	}
 	for _, li := range l.Items {
 		it := &SnapshotItem{Ref: li.Ref}
+		// Another repository's page or file, with ` at `<sha>`` after it when
+		// the address doesn't name its commit (cretonne).
+		if IsWebAddress(li.Ref) {
+			written := "`" + li.Ref + "`"
+			if m := atCommitRE.FindStringSubmatch(li.Note); m != nil {
+				written += " at `" + m[1] + "`"
+				li.Note = strings.TrimSpace(li.Note[len(m[0]):])
+			}
+			c := ParseCite(written)
+			it.Cite = &c
+		}
 		// A line of the note that is only `quote: <code span>` is the item's
 		// quote, as an anchor's is; the rest stays the note.
 		var note []string
@@ -275,12 +291,17 @@ func ResolveSnapshot(s *Site, sn *Snapshot) {
 	cx := s.Context
 	var refs []string
 	var anchors []Anchor
+	var resolved []*SnapshotItem
 	for _, it := range sn.Items {
+		if it.Cite != nil {
+			continue
+		}
 		refs = append(refs, it.Ref)
 		anchors = append(anchors, Anchor{Quote: it.Quote, HasQuote: it.HasQuote})
+		resolved = append(resolved, it)
 	}
 	p := itemDoc(cx, sn.File, refs, anchors)
-	for i, it := range sn.Items {
+	for i, it := range resolved {
 		it.Anchor = p.Doc.Entries[i].Resolved[0]
 		if it.IsCode() {
 			it.ExplainedBy = explainedBy(it.Anchor)
@@ -508,8 +529,14 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 				explained = fmt.Sprintf(`<p class="pair">Explained by: %s.</p>`, strings.Join(links, "; "))
 			}
 		}
+		where := ""
+		if it.Cite != nil {
+			where = citesHTML([]Cite{*it.Cite})
+		} else {
+			where = anchorHTML(here, nil, it.Anchor)
+		}
 		items = append(items, fmt.Sprintf(`<li itemprop="evidence" itemscope id="evidence-%d">
-%s%s%s%s</li>`, len(items)+1, anchorHTML(here, nil, it.Anchor), note, explained, reachesHTML(here, it)))
+%s%s%s%s</li>`, len(items)+1, where, note, explained, reachesHTML(here, it)))
 	}
 
 	var sinceItems []string

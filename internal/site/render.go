@@ -702,6 +702,9 @@ func entryAnchorsHTML(here string, d *Doc, e *ResolvedEntry, after func(string, 
 		}
 		anchors = append(anchors, h)
 	}
+	if len(e.Cites) > 0 {
+		anchors = append(anchors, citesHTML(e.Cites))
+	}
 	reason := ""
 	if e.Body != "" {
 		reason = fmt.Sprintf(`<div class="reason" itemprop="reason">%s</div>`, withSource(block(e.Body)))

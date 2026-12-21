@@ -26,6 +26,7 @@ type Entry struct {
 	Title   string // markdown, inline
 	Slug    string
 	Anchors []Anchor
+	Cites   []Cite // cretonne: other repositories' pages, never resolved
 	Body    string // markdown
 	Source  string // the parenthesis in a leading **Because (…):** or **Answer (…):**, as written
 	Verdict string // an Answered's opening words, when they're one of grommet's four
@@ -60,7 +61,7 @@ var (
 	entryRE       = regexp.MustCompile(`^(Decision|Decline|Guess|Changed|Chose|Answered):\s*(.*)$`)
 	fenceRE       = regexp.MustCompile("^ {0,3}(```+|~~~+)")
 	itemRE        = regexp.MustCompile(`^ {0,3}(?:[-*+]|\d{1,9}[.)])(?:[ \t]+(.*))?$`)
-	anchorItemRE  = regexp.MustCompile(`(?s)^(where \(new\)|where|quote):\s*(.*)$`)
+	anchorItemRE  = regexp.MustCompile(`(?s)^(where \(new\)|where|quote|cites):\s*(.*)$`)
 	sourceRE      = regexp.MustCompile(`^\*\*(?:Because|Answer) \((.*?)\):\*\*`)
 	answerRE      = regexp.MustCompile(`(?s)^\*\*Answer \(.*?\):\*\*\s*(.*)`)
 	letterRE      = regexp.MustCompile(`[a-zA-Z]`)
@@ -126,8 +127,8 @@ func ParsePlan(source string) *PlanDoc {
 				}
 				if j < len(lines) && itemRE.MatchString(lines[j]) {
 					items, end := listItems(lines, j)
-					if anchors, ok := parseAnchors(items); ok {
-						current.Anchors = anchors
+					if anchors, cites, ok := parseAnchors(items); ok {
+						current.Anchors, current.Cites = anchors, cites
 						i = end - 1
 					}
 				}
@@ -201,26 +202,34 @@ func listItems(lines []string, start int) ([]string, int) {
 }
 
 // parseAnchors: an anchor list is one whose every item is `where:`,
-// `where (new):`, or `quote:`. A `quote:` belongs to the `where` before it.
-// Any other list is just prose.
-func parseAnchors(items []string) ([]Anchor, bool) {
+// `where (new):`, `quote:` or `cites:`. A `quote:` belongs to the `where`
+// before it; a `cites:` stands alone (cretonne). Any other list is just prose.
+func parseAnchors(items []string) ([]Anchor, []Cite, bool) {
 	var anchors []Anchor
+	var cites []Cite
+	lastWasWhere := false
 	for _, item := range items {
 		m := anchorItemRE.FindStringSubmatch(strings.TrimSpace(item))
 		if m == nil {
-			return nil, false
+			return nil, nil, false
+		}
+		if m[1] == "cites" {
+			cites = append(cites, ParseCite(m[2]))
+			lastWasWhere = false
+			continue
 		}
 		value := UnwrapCodeSpan(strings.TrimSpace(m[2]))
 		if m[1] == "quote" {
-			if len(anchors) == 0 || anchors[len(anchors)-1].HasQuote {
-				return nil, false
+			if !lastWasWhere || anchors[len(anchors)-1].HasQuote {
+				return nil, nil, false
 			}
 			anchors[len(anchors)-1].Quote, anchors[len(anchors)-1].HasQuote = value, true
 		} else {
 			anchors = append(anchors, Anchor{Where: value, IsNew: m[1] == "where (new)"})
+			lastWasWhere = true
 		}
 	}
-	return anchors, true
+	return anchors, cites, true
 }
 
 // UnwrapCodeSpan reads a CommonMark code span: a run of backticks, the

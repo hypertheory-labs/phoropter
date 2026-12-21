@@ -105,6 +105,12 @@ An entry can say what it's about, as a list under its heading:
   meant. It's searched for only in the anchor's own file, or the section its path names.
 - `- where (new):` something the work will create. No quote, since it doesn't exist
   yet.
+- `- cites:` another repository's page or file, and the commit it was read at:
+  `` `https://…/plans/dimity/` at `a1b2c3d` ``, or an address that already names the
+  full commit, as GitHub's and Codeberg's addresses of a file at a commit do. A citation
+  points out and grounds nothing here, so it's its own line, never a `where:`. Phoropter
+  doesn't fetch it: `check` calls it `external`, and fails one with no commit, since it
+  could change under the plan. An entry can have citations, anchors, or both.
 
 Values go in code spans. When a value contains a backtick, use a double-backtick span:
 `` `a `b` c` `` breaks; ``` `` a `b` c `` ``` doesn't. Keep the spaces inside the double
@@ -357,7 +363,8 @@ from the code, not yet read by Jeff)`. The source can hold parentheses if they'r
 balanced, and `check` fails a snapshot whose first paragraph isn't a view, because its
 page won't show one. Then the evidence, one reference per line, each
 with a note under it if you like: an entry, a whole plan, another snapshot, or code (a
-file, a heading path, a symbol, or a file with a `quote:` line under it). Code in a
+file, a heading path, a symbol, or a file with a `quote:` line under it), or another
+repository's page, cited as an entry cites one (`` `https://…` at `a1b2c3d` ``). Code in a
 snapshot is code the view rests on that no plan explains yet. In a repository with no
 plans, all of it is. Run `phoropter check snapshots/<topic>.md` before committing one. A
 reference to a file that's in the working tree but not committed, such as a view taken in
@@ -478,7 +485,7 @@ again on the same page updates the copy, once your view, retaken, still holds. I
 need to change a copy, it's yours now: move it out of `adopted/`, in a plan.
 
 **Inspiration or canon.** Inspiration is a citation: another repository's page and the
-commit its site was built at, with nothing copied. Any page can be inspiration, a view
+commit its site was built at, with nothing copied (`- cites:`, under Anchors). Any page can be inspiration, a view
 most of all. Canon is a document brought in whole and kept read-only, with a view of ours
 beside it saying how we stand toward it: "we follow it, except rotation".
 
@@ -672,3 +679,4 @@ why.
   phoropter's crepe.
 - **Answers that become their own decision, and these citations moving here:** phoropter's
   poplin, from the first repository outside phoropter to use it.
+- **Citing another repository** (`cites:`): phoropter's cretonne.

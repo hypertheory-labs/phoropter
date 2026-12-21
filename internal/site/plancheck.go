@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -36,6 +37,15 @@ type Checked struct {
 	Anchors []CheckedAnchor
 	NotView string   // for a snapshot whose first paragraph isn't a view: its start (mohair)
 	Links   []string // for a published file: links that leave published/ (percaline)
+	Cites   []CheckedCite
+	entries []*ResolvedEntry // the document's, in order, when it has entries
+}
+
+// CheckedCite is a citation, by entry (cretonne): never resolved, and failing
+// only when it names no commit.
+type CheckedCite struct {
+	Entry *ResolvedEntry
+	Cite  Cite
 }
 
 func (c *Checked) Failed() int {
@@ -44,6 +54,11 @@ func (c *Checked) Failed() int {
 		n++
 	}
 	n += len(c.Links)
+	for _, cc := range c.Cites {
+		if CiteFailing[cc.Cite.Status()] {
+			n++
+		}
+	}
 	for _, a := range c.Anchors {
 		if Failing[a.Status] {
 			n++
@@ -140,7 +155,11 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 			}
 			out.Anchors = append(out.Anchors, ca)
 		}
+		for _, c := range e.Cites {
+			out.Cites = append(out.Cites, CheckedCite{Entry: e, Cite: c})
+		}
 	}
+	out.entries = p.Doc.Entries
 	return out, nil
 }
 
@@ -162,9 +181,15 @@ func checkItems(s *Site, dir, rel, kind, text string) *Checked {
 	}
 	var refs []string
 	var anchors []Anchor
-	for _, it := range sn.Items {
+	var numbers []int // each resolved reference's place among all of them
+	for i, it := range sn.Items {
+		if it.Cite != nil {
+			out.Cites = append(out.Cites, CheckedCite{Entry: &ResolvedEntry{Entry: &Entry{Kind: "Item", Title: fmt.Sprint(i + 1)}}, Cite: *it.Cite})
+			continue
+		}
 		refs = append(refs, it.Ref)
 		anchors = append(anchors, Anchor{Quote: it.Quote, HasQuote: it.HasQuote})
+		numbers = append(numbers, i)
 	}
 	// A reference whose code span is followed at once by more text was cut
 	// short by a backtick in it, the commonest way one fails.
@@ -182,17 +207,18 @@ func checkItems(s *Site, dir, rel, kind, text string) *Checked {
 			broken = append(broken, "")
 		}
 	}
-	for len(broken) < len(refs) {
+	for len(broken) < len(sn.Items) {
 		broken = append(broken, "")
 	}
 	p := itemDoc(cx, rel, refs, anchors)
-	for _, e := range p.Doc.Entries {
+	for k, e := range p.Doc.Entries {
+		e.Title = fmt.Sprint(numbers[k] + 1)
 		ra := e.Resolved[0]
 		ca := CheckedAnchor{Entry: e, Anchor: ra}
 		switch {
-		case broken[len(out.Anchors)] != "":
+		case broken[numbers[k]] != "":
 			ca.Status, ca.Note = "no-entry", "the reference stops at a backtick in the title: wrap one whose title has backticks in a double-backtick span, `` like this ``"
-			if fixed := unbreak(cx, rel, broken[len(out.Anchors)]); fixed != "" {
+			if fixed := unbreak(cx, rel, broken[numbers[k]]); fixed != "" {
 				ca.Note = "the reference stops at a backtick in the title; in a double-backtick span it resolves:\n- " + fixed
 			}
 		case len(ra.Views) > 0:
@@ -340,7 +366,7 @@ func (c *Checked) Report() string {
 	if c.Name != "" {
 		b.WriteString(c.Name + "\n")
 	}
-	if len(c.Anchors) == 0 {
+	if len(c.Anchors) == 0 && len(c.Cites) == 0 {
 		b.WriteString("\nIt has no anchors.\n")
 		return b.String()
 	}
@@ -348,37 +374,85 @@ func (c *Checked) Report() string {
 	for _, a := range c.Anchors {
 		width = max(width, len(a.Status))
 	}
-	var last *ResolvedEntry
-	for _, a := range c.Anchors {
-		if a.Entry != last {
-			fmt.Fprintf(&b, "\n%s: %s\n", a.Entry.Kind, a.Entry.Title)
-			last = a.Entry
-		}
-		fmt.Fprintf(&b, "  %-*s  %s\n", width, a.Status, wrapSpan(a.Anchor.Anchor.Where))
-		if a.Note != "" {
-			fmt.Fprintf(&b, "  %-*s  %s\n", width, "", a.Note)
-		}
-		for _, r := range a.Already {
-			fmt.Fprintf(&b, "  %-*s  already here: %s, %s\n", width, "", strings.ToLower(r.Entry.Kind), wrapSpan(r.Doc.File+" › "+r.Entry.Title))
-		}
-		for _, t := range a.Touches {
-			view := "no view"
-			if t.Snapshot.View != "" {
-				view = firstSentence(t.Snapshot.View)
+	for _, cc := range c.Cites {
+		width = max(width, len(cc.Cite.Status()))
+	}
+	// Entries in order, each with its anchors, then its citations.
+	var order []*ResolvedEntry
+	anchorsOf := map[*ResolvedEntry][]CheckedAnchor{}
+	citesOf := map[*ResolvedEntry][]Cite{}
+	add := func(e *ResolvedEntry) {
+		if _, ok := anchorsOf[e]; !ok {
+			if _, ok := citesOf[e]; !ok {
+				order = append(order, e)
 			}
-			fmt.Fprintf(&b, "  %-*s  a snapshot rests on this: %s (%s, %s%s): %s\n", width, "", t.Snapshot.Title, t.Snapshot.File, t.Why(), behind(t.Snapshot), view)
 		}
 	}
-	if n := c.Failed(); n > 0 {
-		fmt.Fprintf(&b, "\n%d of %d anchors name something that isn't there.\n", n, len(c.Anchors))
-	} else {
-		fmt.Fprintf(&b, "\nEvery anchor resolved (%d).\n", len(c.Anchors))
+	for _, a := range c.Anchors {
+		add(a.Entry)
+		anchorsOf[a.Entry] = append(anchorsOf[a.Entry], a)
+	}
+	for _, cc := range c.Cites {
+		add(cc.Entry)
+		citesOf[cc.Entry] = append(citesOf[cc.Entry], cc.Cite)
+	}
+	index := map[*ResolvedEntry]int{}
+	for i, e := range c.entries {
+		index[e] = i
+	}
+	sort.SliceStable(order, func(i, j int) bool { return index[order[i]] < index[order[j]] })
+	for _, e := range order {
+		fmt.Fprintf(&b, "\n%s: %s\n", e.Kind, e.Title)
+		for _, a := range anchorsOf[e] {
+			fmt.Fprintf(&b, "  %-*s  %s\n", width, a.Status, wrapSpan(a.Anchor.Anchor.Where))
+			if a.Note != "" {
+				fmt.Fprintf(&b, "  %-*s  %s\n", width, "", a.Note)
+			}
+			for _, r := range a.Already {
+				fmt.Fprintf(&b, "  %-*s  already here: %s, %s\n", width, "", strings.ToLower(r.Entry.Kind), wrapSpan(r.Doc.File+" › "+r.Entry.Title))
+			}
+			for _, t := range a.Touches {
+				view := "no view"
+				if t.Snapshot.View != "" {
+					view = firstSentence(t.Snapshot.View)
+				}
+				fmt.Fprintf(&b, "  %-*s  a snapshot rests on this: %s (%s, %s%s): %s\n", width, "", t.Snapshot.Title, t.Snapshot.File, t.Why(), behind(t.Snapshot), view)
+			}
+		}
+		for _, ct := range citesOf[e] {
+			fmt.Fprintf(&b, "  %-*s  cites %s\n", width, ct.Status(), ct.Written)
+			fmt.Fprintf(&b, "  %-*s  %s\n", width, "", ct.Note())
+		}
+	}
+	b.WriteString("\n")
+	failedAnchors, failedCites := 0, 0
+	for _, a := range c.Anchors {
+		if Failing[a.Status] {
+			failedAnchors++
+		}
+	}
+	for _, cc := range c.Cites {
+		if CiteFailing[cc.Cite.Status()] {
+			failedCites++
+		}
+	}
+	switch {
+	case failedAnchors > 0:
+		fmt.Fprintf(&b, "%d of %d anchors name something that isn't there.\n", failedAnchors, len(c.Anchors))
+	case len(c.Anchors) > 0:
+		fmt.Fprintf(&b, "Every anchor resolved (%d).\n", len(c.Anchors))
+	}
+	switch {
+	case failedCites > 0:
+		fmt.Fprintf(&b, "%d of %d citations can't be read as an address at a commit.\n", failedCites, len(c.Cites))
+	case len(c.Cites) > 0:
+		fmt.Fprintf(&b, "Every citation names a commit (%d); none is fetched.\n", len(c.Cites))
 	}
 	return b.String()
 }
 
 func (c *Checked) items(b *strings.Builder) {
-	if len(c.Anchors) == 0 {
+	if len(c.Anchors) == 0 && len(c.Cites) == 0 {
 		b.WriteString("\nIt has no references.\n")
 		return
 	}
@@ -386,21 +460,41 @@ func (c *Checked) items(b *strings.Builder) {
 	for _, a := range c.Anchors {
 		width = max(width, len(a.Status))
 	}
-	b.WriteString("\n")
+	for _, cc := range c.Cites {
+		width = max(width, len(cc.Cite.Status()))
+	}
+	type line struct {
+		n          int
+		text, note string
+	}
+	var lines []line
+	num := func(title string) int { n, _ := strconv.Atoi(title); return n }
 	for _, a := range c.Anchors {
-		fmt.Fprintf(b, "%3s. %-*s  %s\n", a.Entry.Title, width, a.Status, wrapSpan(a.Anchor.Anchor.Where))
-		if a.Note != "" {
-			fmt.Fprintf(b, "     %-*s  %s\n", width, "", a.Note)
+		lines = append(lines, line{num(a.Entry.Title), fmt.Sprintf("%-*s  %s", width, a.Status, wrapSpan(a.Anchor.Anchor.Where)), a.Note})
+	}
+	for _, cc := range c.Cites {
+		lines = append(lines, line{num(cc.Entry.Title), fmt.Sprintf("%-*s  cites %s", width, cc.Cite.Status(), cc.Cite.Written), cc.Cite.Note()})
+	}
+	sort.SliceStable(lines, func(i, j int) bool { return lines[i].n < lines[j].n })
+	b.WriteString("\n")
+	for _, l := range lines {
+		fmt.Fprintf(b, "%3d. %s\n", l.n, l.text)
+		if l.note != "" {
+			fmt.Fprintf(b, "     %-*s  %s\n", width, "", l.note)
 		}
 	}
 	n := c.Failed()
 	if c.NotView != "" {
 		n--
 	}
+	total := len(c.Anchors) + len(c.Cites)
 	if n > 0 {
-		fmt.Fprintf(b, "\n%d of %d references name something that isn't there.\n", n, len(c.Anchors))
+		fmt.Fprintf(b, "\n%d of %d references name something that isn't there.\n", n, total)
 	} else {
-		fmt.Fprintf(b, "\nEvery reference resolved (%d).\n", len(c.Anchors))
+		fmt.Fprintf(b, "\nEvery reference resolved (%d).\n", total)
+	}
+	if len(c.Cites) > 0 {
+		b.WriteString("Citations are another repository's, at a commit, and aren't fetched.\n")
 	}
 	if c.NotView != "" {
 		b.WriteString("It isn't a view yet, so its page won't show one.\n")
