@@ -1,0 +1,26 @@
+# The workshop's client (`ui/`)
+
+You're working on the workshop phoropter serves at `/s/`: React, Vite, Deno. The root
+`CLAUDE.md` holds for the whole repository; this file is what matters when your work is only
+here. `README.md` beside this file says how to run it (`deno task dev` in front of a running
+`phoropter`).
+
+- **Stay in `ui/`.** The Go code (`main.go`, `internal/`) is someone else's work. If the client
+  needs something from the server, open an issue on hypertheory-labs/phoropter naming the view
+  or file it's about, and carry on without it.
+- **Read these views first**, from the repository's root: `snapshots/workshop.md`,
+  `snapshots/keyboard.md`, `snapshots/icons.md` and `snapshots/workshop-writes.md`. They're
+  short. A change that contradicts one of them is a decision, not styling.
+- **When it needs a plan.** Colour, spacing, type and wording are free: commit them. A plan is
+  needed when a change alters what something says or shows, which key does what, or something a
+  view claims: every button on a stop has a key; icons come from one set (NoviAir), named for
+  what they mean, and a new one is added to `src/icons/LICENSE.md`'s list of what changed; the
+  record never links into `/s/`, and the client reads the record only through its pages, rels
+  and microdata. `phoropter guide` prints the plan format; `phoropter check` checks one.
+- **Work on a branch,** and don't commit `dist/`. Build it to try your change (`deno task
+  build`, then `go build -o bin/phoropter .` at the root), but leave it out of your commits: it
+  changes with every client change and would conflict on every merge. It's rebuilt on main after
+  the merge.
+- **Before committing:** `deno task check` and `deno task test`. Gaps worth knowing: the status
+  line's buttons have no keys yet, and the gear is a magenta square because NoviAir's set we
+  borrowed has no gear (the icons view says why it's loud).
