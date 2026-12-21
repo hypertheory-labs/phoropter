@@ -342,7 +342,7 @@ func TestSymbolsSaysWhatItNeeds(t *testing.T) {
 	if out := run("main.go", "--scheme", "gamma"); !strings.Contains(out, "gammac: brew install gammac") || strings.Contains(out, "doctor") {
 		t.Errorf("needs:\n%s", out)
 	}
-	if out := run("guide.md"); !strings.Contains(out, "indexers/README.md") || strings.Contains(out, "doctor") {
+	if out := run("published/guide.md"); !strings.Contains(out, "indexers/README.md") || strings.Contains(out, "doctor") {
 		t.Errorf("no indexer for .md:\n%s", out)
 	}
 }

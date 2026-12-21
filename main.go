@@ -47,7 +47,7 @@ import (
 	"github.com/hypertheory-labs/phoropter/internal/site"
 )
 
-//go:embed guide.md
+//go:embed published/guide.md
 var guideMarkdown string
 
 const usage = `usage:

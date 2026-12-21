@@ -23,7 +23,7 @@ at: 5c58159
 - `plans/2026-11-20-madras.md › The note gives the last commit the quote was found at, and the commit that removed it`
 - `plans/2026-11-20-chambray.md › Following commits and blame`
     Declined for `affected`'s first version; blame with reasons is where it would come back.
-- `guide.md › Working with plans › Squash merges and rebases`
+- `published/guide.md › Working with plans › Squash merges and rebases`
     Says merges read best; doesn't mention the trailer yet.
 - `snapshots/across-people.md`
     With a pull request, a squash breaks `head:`. The trailer is the part that could survive it.

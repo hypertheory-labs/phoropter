@@ -9,7 +9,7 @@ same picture.
 
 Phoropter's own plans, as a site: [hypertheory-labs.github.io/phoropter](https://hypertheory-labs.github.io/phoropter/).
 
-The plan format itself is in [`guide.md`](guide.md), and every site serves it at
+The plan format itself is in [`published/guide.md`](published/guide.md), and every site serves it at
 `guide/`. This page is how to use phoropter on a repository of your own.
 
 ## Install
@@ -68,7 +68,7 @@ A day's loop:
 
 1. **Before a piece of work, write a plan** in `plans/YYYY-MM-DD-<name>.md`. The date is
    the day you say "we're implementing this", and the name is any word that means
-   nothing. Usually the agent writes it. Commit it before the work starts. `guide.md`
+   nothing. Usually the agent writes it. Commit it before the work starts. The guide
    says what goes in it.
 2. **When you want to think it through first, make it a draft:** `drafts/plan.draft.md`,
    one at a time. Open it at `draft/` on the site, or in

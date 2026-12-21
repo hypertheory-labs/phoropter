@@ -8,6 +8,9 @@ form you can argue with later.
 This guide is the format, in the present tense. The plans that decided its rules are
 listed at the end, as history; nothing here needs them. Phoropter, the tool serving this
 page, reads plans written this way and links them to the code they're about.
+Phoropter publishes this guide (it's `published/guide.md` in phoropter's repository),
+and every site serves the copy from the binary that built it. A repository that wants to
+say which version it follows can adopt it.
 
 ## An example
 

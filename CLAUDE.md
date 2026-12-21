@@ -9,7 +9,7 @@ pace with the work, not coverage.
   senses). Read it at the start of a session; changing one is a conversation first.
 - **Plans:** `plans/YYYY-MM-DD-<name>.md`, committed before the work and never edited
   after. The name must be new: `ls plans | grep -- -<name>.md` first (habutai was used
-  twice; kersey). Phoropter owns the format, and `guide.md` states it; every site serves it at
+  twice; kersey). Phoropter owns the format, and `published/guide.md` states it (published, buckram); every site serves it at
   `guide/`. Read it before writing a plan or changing how phoropter reads them. A
   format change is a phoropter plan, and the guide changes in the same work. Aide's
   format plans (lanyard, grommet, bodkin, awl) are history, not the rules.

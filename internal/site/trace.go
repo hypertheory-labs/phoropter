@@ -116,7 +116,7 @@ func TraceQuote(repo *Repo, file, quote string, from, to Commit) *Trace {
 	}
 	lo, hi := ms[0][0], ms[0][len(ms[0])-1]
 
-	now := renamedTo(repo, from.SHA, to.SHA, file)
+	now := renamedAlong(repo, from.SHA, to.SHA, file)
 	// The quote itself, in the file it was renamed to, or anywhere else.
 	if now != file {
 		if t := foundIn(repo, now, needle, to); t != nil {
@@ -132,7 +132,14 @@ func TraceQuote(repo *Repo, file, quote string, from, to Commit) *Trace {
 		t.removedBy(repo, needle, from, to, file)
 		return t
 	}
-	diff, _ := repo.git("diff", "-U0", "--histogram", "-M", from.SHA, to.SHA, "--", file, now)
+	var diff string
+	if now == file {
+		diff, _ = repo.git("diff", "-U0", "--histogram", from.SHA, to.SHA, "--", file)
+	} else {
+		// Renamed: the two versions side by side, whatever git's rename
+		// detection makes of the range as a whole.
+		diff, _ = repo.git("diff", "-U0", "--histogram", from.SHA+":"+file, to.SHA+":"+now)
+	}
 	m := MapLines(ParseHunks(diff), lo, hi)
 	lines := strings.Split(text, "\n")
 	if m.How == "removed" {
@@ -170,22 +177,6 @@ func (t *Trace) removedBy(repo *Repo, quote string, from, to Commit, file string
 			t.RemovedBy += ", Plan: " + plan
 		}
 	}
-}
-
-// renamedTo is file's path at to, following renames git finds between the
-// two commits; file itself when it wasn't renamed.
-func renamedTo(repo *Repo, from, to, file string) string {
-	out, err := repo.git("diff", "-M", "--name-status", "--diff-filter=R", "-z", from, to)
-	if err != nil {
-		return file
-	}
-	f := strings.Split(out, "\x00")
-	for i := 0; i+2 < len(f); i += 3 {
-		if strings.HasPrefix(f[i], "R") && f[i+1] == file {
-			return f[i+2]
-		}
-	}
-	return file
 }
 
 // foundIn is a moved trace when the quote is in file at c.
@@ -324,12 +315,12 @@ func followRename(repo *Repo, t Target, from Commit, gen *View) bool {
 		return false
 	}
 	lo, hi := 1, len(strings.Split(strings.TrimSuffix(text, "\n"), "\n"))
+	// The section, when it's still there; when it was gone before the
+	// rename, the file is still where the anchor's reader should look.
 	if len(t.Path) > 0 {
-		sec, readable, _ := FindSection(now, text, t.Path)
-		if !readable || sec.Matches == 0 {
-			return false
+		if sec, readable, _ := FindSection(now, text, t.Path); readable && sec.Matches > 0 {
+			lo, hi = sec.Start, sec.End
 		}
-		lo, hi = sec.Start, sec.End
 	}
 	gen.Trace, gen.TracedFrom = &Trace{How: "renamed", File: now, From: lo, To: hi}, &from
 	return true

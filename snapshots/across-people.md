@@ -34,9 +34,9 @@ With a pull request instead of trunk, the plan needs its own earlier merge, a sq
     The first affidavit: understanding from the plan held after the work.
 - `plans/2026-12-12-tobralco.as-built.md › Jeff's time goes to questions on the draft, not to reading the PR`
     The second: no diff read.
-- `guide.md › Working with plans › Drafts (optional)`
+- `published/guide.md › Working with plans › Drafts (optional)`
     The draft and its notes, which this carries across a forge.
-- `guide.md › Working with plans › Squash merges and rebases`
+- `published/guide.md › Working with plans › Squash merges and rebases`
     Why a pull request needs care with `head:`.
 - `shelf/review-up-front.md › The last state, on trunk or with a PR`
     Trunk against a pull request, side by side. The whole retelling, state by state, is this file.

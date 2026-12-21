@@ -1,24 +1,30 @@
 ---
-at: b5ce30a
+at: 06713a0
 ---
 
-# "Using phoropter" is already published: a plan is read as written, and the rest changes under every repository unrecorded
+# "Using phoropter" is phoropter's published guide, kept up as a partnership: a plan is read as written, and the rest changes under every repository unrecorded
 
-**View (Claude, from the guide, its 28 commits since 2026-10-30 and the 72 entries anchored at it, at Jeff's ask, as the first view of something published; not yet read by Jeff):**
-"Using phoropter" is published already, though it isn't in a `published/` folder: the
-binary carries it, and every site serves the copy from whichever binary built it, so every
-repository follows the last version that built its site. What it promises a repository is
-narrow, and it has held: a plan written to it is read as written, never rewritten or
-flagged, and a change to the format is a phoropter plan that changes the guide in the same
-work. Everything around the plan (drafts, views, guides, reading and publishing the site)
-has changed under repositories, almost all by addition, with one withdrawal (notes on a
-landed plan, barathea), and nowhere records which version a repository followed. It's a
-pattern, handed to every repository with "use this", whose consumers have never been
-asked. Phoropter, mock-control, software-center, help-desk and phoropter-ui all follow it.
+**View (Claude, retaken when buckram moved the guide into `published/`; from the guide, its 32 commits since 2026-10-30 and the 75 entries anchored at it; not yet read by Jeff):**
+"Using phoropter" is `published/guide.md` now, phoropter's own: phoropter is its only
+producer, so phoropter publishes it, and the reasons for each rule stay beside the rule.
+The binary still carries a copy, and every site serves the one from whichever binary built
+it, so every repository follows the last version that built its site. What it promises a
+repository is narrow, and it has held: a plan written to it is read as written, never
+rewritten or flagged, and a change to the format is a phoropter plan that changes the guide
+in the same work. Everything around the plan (drafts, views, guides, reading and publishing
+the site) has changed under repositories, almost all by addition, with one withdrawal
+(notes on a landed plan, barathea), and nowhere records which version a repository
+followed. It's a pattern, handed to every repository with "use this", whose consumers have
+never been asked. Phoropter, mock-control, software-center, help-desk and phoropter-ui all
+follow it; none has adopted it, which `phoropter adopt` would let one do.
+
+It's a partnership, not a published language (Jeff, 2026-12-21): one producer and a few
+readers it can talk to, kept up by the publisher. So it has no entry in the org
+repository; that waits until a document can't be kept up as a partnership.
 
 Read this when changing what the guide asks of a repository (is it an addition, or a
-withdrawal?), when deciding what the org repository holds, or when a repository asks which
-version it's on.
+withdrawal?), when a repository adopts it or asks which version it's on, or when deciding
+whether it has outgrown being a partnership.
 
 How sure we are: the commits and entries are counted. "Almost all by addition" comes from
 reading the entries' titles and the withdrawals that their plans name; a quieter
@@ -27,19 +33,21 @@ that way. Whether any repository lost something when barathea withdrew notes on 
 plans wasn't checked.
 
 Evidence wanted: a repository broken by a guide change, or one that says which version it
-follows. The first consumer to quote the guide's clauses it relies on.
+follows. The first adopter, and its view of its copy, quoting the clauses it relies on.
 
-What it's for: it's the publisher's facing view of the guide, the first one anywhere. When
-the guide moves to the org repository, this view moves with it or is retaken there, and
-phoropter's own adopted copy gets a view of its own.
+What it's for: it's the publisher's facing view of the guide, the first one anywhere, and
+its page is the guide's `published/` page's "views facing it". An adopter's view of its
+copy is the other half.
 
-- `guide.md › Working with plans › Older plans`
+- `published/guide.md › Working with plans › Older plans`
     The one compatibility promise, in its own words: plans from before a rule existed
     are shown as they are, not rewritten or flagged.
 - `` plans/2026-10-30-twill.md › The guide is markdown in the repository, `guide.md`, rendered into every site at `guide/` ``
     Where its being published began: one document, every site.
+- `` plans/2026-12-21-buckram.md › The guide moves to `published/guide.md`, in a commit with nothing else in it ``
+    Published in name, by its only producer.
 - `main.go`
-    quote: `//go:embed guide.md`
+    quote: `//go:embed published/guide.md`
     The version follows the binary. Against: no repository records which binary
     built its site, so none can say which guide it follows.
 - `internal/site/render.go`
@@ -71,5 +79,5 @@ phoropter's own adopted copy gets a view of its own.
     A loosening: what was accepted before is still accepted.
 - `plans/2026-12-20-bombazine.md › The guide gets a section on publishing and adopting documents, after Guides`
     It now says what it is itself: a pattern, published, with no record of who adopted it.
-- `guide.md › Working with plans › Where these rules came from`
+- `published/guide.md › Working with plans › Where these rules came from`
     Its own lineage, cited at the end: aide's format plans, the annotating agreement.

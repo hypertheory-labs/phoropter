@@ -629,12 +629,16 @@ func placeFor(places map[string]*Place, t Target, generatedIndex map[string]Defi
 // generated commit, from the last of the anchor's own commits where it was
 // (jersey): the as-built head, else the base.
 func traceGone(repo *Repo, t Target, anchor Anchor, views []*View) {
-	if t.Kind == TFile && !anchor.HasQuote && len(views) > 0 {
+	// A file anchor naming no quote, or a section, follows its file through
+	// renames whole; a quote alone is traced below, renames included.
+	if t.Kind == TFile && (!anchor.HasQuote || len(t.Path) > 0) && len(views) > 0 {
 		gen := views[len(views)-1]
 		if gen.Role == "generated" && gen.Status == "no-file" {
 			followRename(repo, t, Commit{SHA: views[0].SHA, Short: views[0].Short, Role: views[0].Role}, gen)
 		}
-		return
+		if !anchor.HasQuote {
+			return
+		}
 	}
 	if t.Kind != TFile || len(t.Path) > 0 || !anchor.HasQuote || len(views) == 0 {
 		return

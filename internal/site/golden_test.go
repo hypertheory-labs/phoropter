@@ -313,7 +313,7 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-var testGuide = Guide{Markdown: mustRead("../../guide.md"), Version: "commit test"}
+var testGuide = Guide{Markdown: mustRead("../../published/guide.md"), Version: "commit test"}
 
 func mustRead(p string) string {
 	b, _ := os.ReadFile(p)
