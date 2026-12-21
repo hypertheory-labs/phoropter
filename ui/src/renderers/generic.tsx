@@ -6,10 +6,11 @@ import { HyperLink } from "../app/links.tsx";
 import { SafeHtml } from "../app/SafeHtml.tsx";
 import { ItemView, registerFallback, type RendererProps } from "./registry.tsx";
 
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 const plainTags = new Set(["data", "time", "meta", "code", "span"]);
 
-/** One property value that isn't an item. */
-export function ValueView({ value }: { value: Extract<Value, { kind: "value" }> }) {
+/** One property value that isn't an item. A link says its rel, unless its label already does. */
+export function ValueView({ value, label }: { value: Extract<Value, { kind: "value" }>; label?: string }) {
   const el = value.element;
   const tag = el.localName;
   const rel = el.getAttribute("rel") ?? undefined;
@@ -17,7 +18,7 @@ export function ValueView({ value }: { value: Extract<Value, { kind: "value" }> 
     return (
       <HyperLink href={value.value} rel={rel}>
         {(el.textContent ?? "").trim() || value.value}
-        {rel && <span className="ml-1 font-mono text-label text-ink-faint">{rel}</span>}
+        {rel && !(label && plain(rel) === plain(label)) && <span className="ml-1 font-mono text-label text-ink-faint">{rel}</span>}
       </HyperLink>
     );
   }

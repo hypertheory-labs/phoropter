@@ -194,5 +194,5 @@ function copyFrom(page: Page): PageContextValue["copy"] {
 /** A page with no item, like the guide or the profile: its prose is the content. */
 function DocumentBody({ doc }: { doc: Document }) {
   const main = doc.querySelector("main") ?? doc.body;
-  return <SafeHtml element={main} className="max-w-3xl" />;
+  return <SafeHtml element={main} className="reading max-w-4xl" />;
 }

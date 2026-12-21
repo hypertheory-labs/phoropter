@@ -92,7 +92,7 @@ function Entry({ item }: RendererProps) {
         <Rich item={item} name="title" as="span" />
       </h2>
       {items(item, "anchor").map((a, i) => <ItemView key={i} name="anchor" item={a} />)}
-      <Rich item={item} name="reason" />
+      <Rich item={item} name="reason" className="reading" />
       {text(item, "verdict") && (
         <p className="text-detail">
           <span className="font-mono text-label text-ink-faint">verdict</span> <strong>{text(item, "verdict")}</strong>
@@ -304,6 +304,44 @@ register("plan", { id: "row", label: "row", component: PlanRow });
 const docFacts = ["name", "date", "added", "base", "head", "file", "asBuilt", "plan", "revisits", "revisitedBy", "notesSha256", "annotates", "cart"];
 const docShown = ["title", "intro", "entry", "prompt", "annotation", ...docFacts];
 
+/** The facts short enough to sit side by side; the rest are paths and links, a line each. */
+const shortFacts = ["name", "date", "added", "base", "head"];
+
+/** What a document says about itself: the short facts in a row, each under its label, then the
+ * long ones in two aligned columns. Every fact is drawn; only where it sits differs. */
+function Facts({ item }: { item: Item }) {
+  const facts = docFacts.flatMap((name) => all(item, name).map((v) => ({ name, v })));
+  const short = facts.filter((f) => shortFacts.includes(f.name));
+  const long = facts.filter((f) => !shortFacts.includes(f.name));
+  const label = "font-mono text-label text-ink-faint";
+  const value = ({ name, v }: { name: string; v: Value }) =>
+    v.kind === "value" ? <ValueView value={v} label={name} /> : <ItemView name={name} item={v.item} />;
+  return (
+    <div className="space-y-3 border-y border-stone-200 py-3 text-detail [&_a]:text-sky-800 [&_a:hover]:underline">
+      {short.length > 0 && (
+        <dl className="flex flex-wrap gap-x-8 gap-y-2">
+          {short.map((f, i) => (
+            <div key={i}>
+              <dt className={label}>{f.name}</dt>
+              <dd>{value(f)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {long.length > 0 && (
+        <dl className="grid grid-cols-[max-content_1fr] items-baseline gap-x-4 gap-y-1">
+          {long.map((f, i) => (
+            <div key={i} className="contents">
+              <dt className={label}>{f.name}</dt>
+              <dd className="min-w-0 break-words">{value(f)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
 /** A plan's or a draft's body, in document order: entries, the prompts after them, the notes quoting them. */
 export function bodyOf(item: Item): Extract<Value, { kind: "item" }>[] {
   return item.values.filter((v): v is Extract<Value, { kind: "item" }> =>
@@ -338,21 +376,12 @@ export function DocWhole({ item }: { item: Item }) {
   return (
     <article className="space-y-4">
       <h1 className="text-heading font-semibold"><Rich item={item} name="title" as="span" /></h1>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-detail">
-        {docFacts.flatMap((name) =>
-          all(item, name).map((v, i) => (
-            <div key={`${name}${i}`} className="contents">
-              <dt className="font-mono text-label text-ink-faint">{name}</dt>
-              <dd>{v.kind === "value" ? <ValueView value={v} /> : <ItemView name={name} item={v.item} />}</dd>
-            </div>
-          ))
-        )}
-      </dl>
+      <Facts item={item} />
       <div className="flex flex-wrap gap-2" data-page-actions>
         <NoteAction />
         <CopyAction label="copy for Claude (the whole draft)" />
       </div>
-      <Rich item={item} name="intro" className="text-ink-soft" />
+      <Rich item={item} name="intro" className="reading" />
       {before.length > 0 && <div className="space-y-3">{before.map((v, i) => <BodyPart key={i} v={v} />)}</div>}
     </article>
   );
@@ -362,19 +391,10 @@ function PlanPage({ item }: RendererProps) {
   const body = bodyOf(item);
   return (
     <article className="space-y-4">
-      <header className="space-y-2">
+      <header className="max-w-4xl space-y-4">
         <h1 className="text-title font-semibold"><Rich item={item} name="title" as="span" /></h1>
-        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-detail">
-          {docFacts.flatMap((name) =>
-            all(item, name).map((v, i) => (
-              <div key={`${name}${i}`} className="flex items-baseline gap-1">
-                <dt className="font-mono text-label text-ink-faint">{name}</dt>
-                <dd>{v.kind === "value" ? <ValueView value={v} /> : <ItemView name={name} item={v.item} />}</dd>
-              </div>
-            ))
-          )}
-        </dl>
-        <Rich item={item} name="intro" className="max-w-3xl text-ink-soft" />
+        <Facts item={item} />
+        <Rich item={item} name="intro" className="reading" />
         <div className="flex flex-wrap gap-2" data-page-actions>
           <NoteAction />
           <LensAction />

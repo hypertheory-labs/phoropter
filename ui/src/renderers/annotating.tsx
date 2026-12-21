@@ -276,7 +276,7 @@ function Annotation({ item }: RendererProps) {
       </div>
       {quote && <blockquote className="border-l-4 border-amber-300 pl-2 font-mono text-label whitespace-pre-wrap text-ink-soft">{quote}</blockquote>}
       {editing === undefined
-        ? comment && <SafeHtml element={comment.element} />
+        ? comment && <SafeHtml element={comment.element} className="reading" />
         : (
           <NoteEditor
             label={`Editing ${heading}`}

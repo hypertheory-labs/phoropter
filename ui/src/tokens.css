@@ -83,3 +83,11 @@
   --text-label: 0.8125rem;
   --text-label--line-height: 1.4;
 }
+
+/* Reading: a plan's reasons, an intro, a lens's prose, the guide. Looser lines than the
+   interface's, and a line of about 80 characters however wide the page or the panel is. */
+:root {
+  --reading-leading: 1.65;
+  --reading-measure: 62ch;
+  --reading-gap: 0.8em;
+}

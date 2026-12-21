@@ -22,6 +22,17 @@
   .rich table { @apply my-2 border-collapse text-detail; }
   .rich th, .rich td { @apply border border-stone-300 px-2 py-1 text-left align-top; }
   .rich mark { @apply bg-amber-100; }
+
+  /* What people came to read (tokens.css). In a page's prose the text keeps to the measure,
+     while code and tables take the room they need. */
+  .reading { line-height: var(--reading-leading); }
+  .reading:not(.rich),
+  .rich.reading :where(p, ul, ol, blockquote) { max-width: var(--reading-measure); }
+  .rich.reading :where(p, ul, ol, blockquote) { margin-block: var(--reading-gap); }
+  .rich.reading li :where(p, ul, ol) { margin-block: 0.3em; }
+  .rich.reading > :first-child { margin-top: 0; }
+  .rich.reading > :last-child { margin-bottom: 0; }
+  .rich.reading li + li { margin-top: 0.3em; }
 }
 
 /* The entry j/k chose (shantung), and the entry a key will act on while which-key is open (brocade). */

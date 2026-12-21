@@ -278,9 +278,9 @@ export const labelled = /^([A-Z][\w'’ ]{0,30}?)(\s*\([^)]*\))?:\s+/;
 function Prose({ blocks, section }: { blocks: string[]; section: Section }) {
   const answering = useContext(AnsweringContext);
   if (!blocks.length) return null;
-  if (!answering) return <SafeHtml element={md(blocks.join("\n\n"))} className="text-ink-soft" />;
+  if (!answering) return <SafeHtml element={md(blocks.join("\n\n"))} className="reading" />;
   return (
-    <div className="text-ink-soft">
+    <div>
       {blocks.map((b, i) => {
         // A block is one paragraph, list or fence: its first element is what's drawn.
         const el = md(b);
@@ -308,7 +308,7 @@ function Paragraph({ element, section, index }: { element: Element; section: Sec
   return (
     <div className="my-2 rounded py-0.5" data-entry-block>
       <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="reading min-w-0 flex-1">
           {label && (
             <span className="mr-1.5 rounded bg-stone-200 px-1.5 py-0.5 text-label font-semibold text-ink-soft" title={label.source}>
               {label.word}
@@ -758,7 +758,7 @@ function LabelledBlock({ block, oneLine }: { block: string; oneLine?: boolean })
       <SafeHtml
         element={oneLine ? mdInline(body.replace(/\s+/g, " ")) : md(body)}
         as="span"
-        className={oneLine ? "truncate text-ink-soft" : ""}
+        className={oneLine ? "truncate text-ink-soft" : "reading"}
       />
     </span>
   );
