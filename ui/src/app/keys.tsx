@@ -11,6 +11,7 @@ import { Library, type LibraryStart } from "./Library.tsx";
 import { KeyList, modeKeys, readMode, StatusLine } from "./modes.tsx";
 import { useRefresh } from "./api.ts";
 import { say } from "./status.ts";
+import { Rail } from "./rail.tsx";
 
 /** Jeff's preference: after a short pause, as nvim's which-key (brocade). */
 const whichKeyDelay = 400;
@@ -431,6 +432,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         </div>
       )}
       {libraryOpen && <Library site={site} start={libraryStart} onClose={() => setLibraryOpen(false)} />}
+      <Rail focus={focus.data} libraryOpen={libraryOpen} />
       <StatusLine libraryOpen={libraryOpen} focus={focus.data} />
     </KeysContext.Provider>
   );
