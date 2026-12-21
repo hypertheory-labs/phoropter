@@ -24,12 +24,14 @@ package main
 import (
 	"bufio"
 	"crypto/sha256"
-	_ "embed"
+	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
+	iofs "io/fs"
 	"net"
+	"net/http"
 	neturl "net/url"
 	"os"
 	"os/exec"
@@ -45,13 +47,26 @@ import (
 
 	"github.com/charmbracelet/x/term"
 	"github.com/hypertheory-labs/phoropter/internal/site"
+	"github.com/hypertheory-labs/phoropter/internal/workshop"
 )
 
 //go:embed published/guide.md
 var guideMarkdown string
 
+// The workshop's client, built (serge): `deno task build` in ui/ writes it,
+// and it's committed so `go install` needs no build step.
+//
+//go:embed all:ui/dist
+var uiDist embed.FS
+
+// The borrowed icons' credit goes wherever they're shipped (serge).
+//
+//go:embed ui/src/icons/LICENSE.md
+var iconCredits []byte
+
 const usage = `usage:
-  phoropter [path] [--at <commit>] [--port <n>]        serve the repository you're in
+  phoropter [path] [--at <commit>] [--port <n>]        serve the repository you're in: the record, and the workshop at /s/
+            [--no-workshop]                            serve the record alone
   phoropter init [path]                                write this repository's first plan, how you work here, as a draft
   phoropter doctor [path]                              say what this machine lacks for this repository, and the command for each
   phoropter build [path] [--at <commit>] [--out site]  write the static site
@@ -61,6 +76,7 @@ const usage = `usage:
   phoropter affected <file>… [--out lens.md]           list the plan entries anchored in those files, as a lens
   phoropter affected --since <ref> [--out lens.md]     list the entries a change since <ref> touches, uncommitted edits included
   phoropter url [path | plan file]                     print the address phoropter is serving this repository at, or that plan's page
+  phoropter ui [path]                                  print the workshop's address, where phoropter is serving this repository
   phoropter check <plan, as-built or draft>            print each anchor's status, read from the working tree; exits 1 if any isn't there
   phoropter adopt <published page> [name]             copy another repository's published thing into adopted/, from a commit
   phoropter adopt --check                              ask each adopted copy's publisher whether it has moved on (writes nothing)
@@ -79,10 +95,6 @@ func main() {
 	}
 	if command == "help" || command == "-h" || command == "--help" {
 		fmt.Println(usage)
-		return
-	}
-	if command == "ui" {
-		runUI(args)
 		return
 	}
 	if command == "guide" {
@@ -110,6 +122,7 @@ func main() {
 	check := fs.String("check", "", "indexer to check")
 	scheme := fs.String("scheme", "", "scheme for symbols")
 	since := fs.String("since", "", "the ref a change started from, for affected")
+	noWorkshop := fs.Bool("no-workshop", false, "serve the record alone, without the workshop at /s/")
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, usage) }
 	positionals := parseInterleaved(fs, args)
 	portSet := false
@@ -170,6 +183,15 @@ func main() {
 		if missing {
 			os.Exit(1)
 		}
+		return
+	}
+	if command == "ui" {
+		// The record never links to the workshop, so the terminal says where it is (serge).
+		url := servingURL(root)
+		if url == "" {
+			fail(fmt.Sprintf("it isn't serving %s; run phoropter there, and the workshop is at /s/", root))
+		}
+		fmt.Println(url + "s/")
 		return
 	}
 	if command == "url" {
@@ -312,7 +334,13 @@ func main() {
 			info, _ := json.Marshal(map[string]any{"url": served.URL, "root": root, "commit": commit, "pid": os.Getpid(), "started": started})
 			os.WriteFile(file, append(info, '\n'), 0o644)
 		}
+		var ws http.Handler
+		if !*noWorkshop {
+			dist, _ := iofs.Sub(uiDist, "ui/dist")
+			ws = workshop.New(root, filepath.Base(root)).Serve(dist, iconCredits)
+		}
 		served, err := site.Serve(site.ServeOptions{Repo: repo, Ref: *at, Out: dir, Port: *port, ExactPort: portSet, Store: store, Guide: guide,
+			Front: func(record http.Handler) http.Handler { return workshop.Front(record, ws) },
 			OnRebuild: func(s *site.Site, pages int) {
 				record(s.Generated.SHA)
 				fmt.Printf("rebuilt at %s: %d pages\n", s.Generated.Short, pages)
@@ -323,6 +351,9 @@ func main() {
 		}
 		record(served.Site.Generated.SHA)
 		fmt.Printf("%s at %s: %d pages\nserving %s\n", served.Site.RepoName, served.Site.Generated.Short, served.Pages, served.URL)
+		if ws != nil {
+			fmt.Printf("the workshop is at %ss/\n", served.URL)
+		}
 		remind(served.Site, store)
 		stop := make(chan os.Signal, 1)
 		signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
@@ -335,15 +366,6 @@ func main() {
 		<-stop
 		os.Remove(file)
 	}
-}
-
-// runUI is the TUI, against the site given, or the server phoropter url finds
-// for the repository here, or phoropter's default address.
-// runUI: the TUI is retired (barathea). phoropter-ui reads the site now, and
-// the TUI may come back as a project of its own.
-func runUI(args []string) {
-	fmt.Fprintln(os.Stderr, "phoropter ui: the terminal reader is retired; phoropter-ui reads the site now: https://github.com/hypertheory-labs/phoropter-ui")
-	os.Exit(1)
 }
 
 func symbols(repo *site.Repo, root, target, at, scheme string) {

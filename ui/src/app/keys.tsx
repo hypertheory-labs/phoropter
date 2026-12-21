@@ -1,0 +1,455 @@
+// Keys (brocade): normal mode on the page, insert mode in a text box. `space` is the
+// leader in normal mode, `ctrl+space` in a text box; which-key shows what follows after a
+// short pause. A key acts on the current entry, the one at the top of the screen,
+// outlined while which-key is open.
+
+import { useQuery } from "@tanstack/react-query";
+import { useLocation, useRouter } from "@tanstack/react-router";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { post } from "../renderers/lenses.tsx";
+import { Library, type LibraryStart } from "./Library.tsx";
+import { KeyList, modeKeys, ModeLine, readMode } from "./modes.tsx";
+import { useRefresh } from "./api.ts";
+
+/** Jeff's preference: after a short pause, as nvim's which-key (brocade). */
+const whichKeyDelay = 400;
+
+export interface Binding {
+  key: string;
+  label: string;
+  /** Offered after `ctrl+space` in a text box too. */
+  insert?: boolean;
+  /** Whether it applies right now; absent means always. */
+  when?: () => boolean;
+  run: () => void;
+  /** Why this one's odd: another key does the same, or it means something else by the work (sarcenet). */
+  odd?: string;
+}
+
+/** A text box that can take a reference: the note or lens being written. */
+export interface Editor {
+  insert(text: string): void;
+  cancel(): void;
+}
+
+interface Keys {
+  libraryOpen: boolean;
+  setLibraryOpen(open: boolean): void;
+  /** The editor last typed in, for the library's `i` and for `space c`. */
+  editor: Editor | undefined;
+  setEditor(editor: Editor | undefined): void;
+  /** The lens whose page is open, for the library's `a`. */
+  openLens: string | undefined;
+  setOpenLens(file: string | undefined): void;
+  /** The session's panels, while they're on the screen (matelasse): `h`/`l` and `backspace`. */
+  setPanels(panels: Panels | undefined): void;
+}
+
+/** What the session's panels do for keys, Niri's way: a row of columns, one current. */
+export interface Panels {
+  move(d: 1 | -1): void;
+  /** Closes the second panel; false at panel 1. */
+  close(): boolean;
+}
+
+/** The keys with no leader, by mode and place, are `modeKeys` in modes.tsx (sarcenet). */
+
+const KeysContext = createContext<Keys | undefined>(undefined);
+
+export function useKeys(): Keys {
+  const keys = useContext(KeysContext);
+  if (!keys) throw new Error("useKeys outside KeysProvider");
+  return keys;
+}
+
+const typing = (el: Element | null) =>
+  !!el && (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement || el instanceof HTMLSelectElement ||
+    (el as HTMLElement).isContentEditable);
+
+/** Where `j`/`k` move: the current panel's entries, when the session's panels are up, else the page's. */
+const scope = (): ParentNode => document.querySelector("[data-panel-current]") ?? document;
+const blocks = () => Array.from(scope().querySelectorAll<HTMLElement>("[data-entry-block]"));
+
+/** The entry `j`/`k` chose (shantung), kept until a new page. */
+let cursor: HTMLElement | undefined;
+/** Where the cursor was in each panel, so coming back with `h`/`l` lands there again. */
+const lastIn = new WeakMap<Element, HTMLElement>();
+
+/**
+ * The cursor is the browser's focus (roving focus): a stop takes the focus, so Tab goes on
+ * from it through its own buttons, and a screen reader is where the cursor is. `take` is
+ * false when the focus is already inside the stop (Tab got there first).
+ */
+function setCursor(el: HTMLElement | undefined, take = true) {
+  cursor?.classList.remove("key-cursor");
+  cursor = el;
+  if (!el) return;
+  el.classList.add("key-cursor");
+  const panel = el.closest("[data-panel]");
+  if (panel) lastIn.set(panel, el);
+  if (!take) return;
+  if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
+  el.focus({ preventScroll: true });
+  // In a panel, only the panel scrolls: the row of panels stays where it is.
+  const pane = el.closest<HTMLElement>("[data-panel-scroll]");
+  if (pane) {
+    const top = el.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    if (top < 16 || top > pane.clientHeight - 48) pane.scrollBy({ top: top - 48, behavior: "smooth" });
+    return;
+  }
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - 56, behavior: "smooth" });
+}
+
+/** What a key acts on: the cursor, or with none, the entry at the top of the screen. */
+function currentBlock(): HTMLElement | undefined {
+  if (cursor?.isConnected && scope().contains(cursor)) return cursor;
+  const pane = document.querySelector("[data-panel-current] [data-panel-scroll]");
+  const edge = pane ? pane.getBoundingClientRect().top : 72;
+  return blocks().find((b) => b.getBoundingClientRect().bottom > edge);
+}
+
+/**
+ * After entering a panel: the cursor lands on the stop it last had there, else the first.
+ * The panel's content may still be loading, so it looks again for a moment.
+ */
+export function landSoon() {
+  let tries = 0;
+  const tick = () => {
+    if (typing(document.activeElement)) return;
+    const panel = document.querySelector("[data-panel-current]");
+    const back = panel && lastIn.get(panel);
+    const target = back?.isConnected && panel!.contains(back) ? back : blocks()[0];
+    if (target) return setCursor(target);
+    if (++tries < 30) setTimeout(tick, 50);
+  };
+  setTimeout(tick, 50);
+}
+
+/** Tab moving the focus into a stop moves the cursor with it: one cursor, never two. */
+function followFocus(e: FocusEvent) {
+  const el = e.target as HTMLElement | null;
+  const stop = el?.closest?.<HTMLElement>("[data-entry-block]");
+  if (stop && stop !== cursor) setCursor(stop, false);
+}
+
+/** A control with the focus, inside a stop (Tab put it there): `enter` is its own. */
+const controlFocused = () => {
+  const a = document.activeElement as HTMLElement | null;
+  return !!a && a !== cursor && !!a.closest("[data-entry-block]") && a.matches("button, a[href], summary, [role=button]");
+};
+
+/** `j`/`k`: the next or the previous entry. */
+function step(d: 1 | -1) {
+  const all = blocks();
+  if (!all.length) return;
+  const from = cursor?.isConnected ? all.indexOf(cursor) : -1;
+  if (from < 0 && document.querySelector("[data-panel-current]")) return setCursor(all[d > 0 ? 0 : all.length - 1]);
+  const top = all.indexOf(currentBlock()!);
+  const next = from < 0 ? Math.max(0, d > 0 ? top : top - 1) : from + d;
+  setCursor(all[Math.max(0, Math.min(all.length - 1, next))]);
+}
+
+/** What's in a block and not in a block inside it: a stop's own, never a nested stop's. */
+function own<T extends Element>(block: HTMLElement, selector: string): T | undefined {
+  return Array.from(block.querySelectorAll<T>(selector)).find((el) => el.closest("[data-entry-block]") === block);
+}
+
+/**
+ * Enhance for a stop with none of its own, where its code is drawn as stops after it (a lens
+ * item's panel, whose anchors are stops, crepon): the first of them, the first place it touches.
+ */
+function zoomAfter(block: HTMLElement): HTMLElement | undefined {
+  const panel = block.closest("[data-zoom-falls-through]");
+  if (!panel) return undefined;
+  const all = Array.from(panel.querySelectorAll<HTMLElement>("[data-entry-block]"));
+  return all.slice(all.indexOf(block) + 1).map((b) => own<HTMLElement>(b, '[data-key-action="zoom"]')).find(Boolean);
+}
+
+/**
+ * The stop's buttons, in the order they're drawn (wadmal, ace-jump's way): `space` then a
+ * number presses one. Nobody assigns them; which-key shows them, labelled, before you press.
+ */
+function stopButtons(block: HTMLElement | undefined): { el: HTMLElement; label: string }[] {
+  if (!block?.isConnected) return [];
+  return Array.from(block.querySelectorAll<HTMLElement>("button, summary, [role=button]"))
+    .filter((el) => !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0)
+    .map((el) => ({ el, label: (el.innerText.trim().length > 1 ? el.innerText.trim() : el.title || el.innerText.trim()).replace(/\s+/g, " ") }))
+    .filter((b) => b.label)
+    .slice(0, 9);
+}
+
+/** A key's target: the current entry's own action, or the page's own when there's no entry. */
+function press(action: string): boolean {
+  const block = currentBlock();
+  const button = (block && (own<HTMLElement>(block, `[data-key-action="${action}"]`) ??
+    // An entry's code is drawn as stops inside it: z on the entry enhances the first (wadmal).
+    (action === "zoom" ? block.querySelector<HTMLElement>('[data-key-action="zoom"]') ?? zoomAfter(block) : undefined))) ??
+    document.querySelector<HTMLElement>(`[data-page-actions] [data-key-action="${action}"]`);
+  button?.click();
+  return !!button;
+}
+
+export function KeysProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const site = pathname.match(/^\/s\/([^/]+)\//)?.[1] ?? "local";
+  const [libraryOpen, setLibraryOpenRaw] = useState(false);
+  const [libraryStart, setLibraryStart] = useState<LibraryStart | undefined>();
+  const setLibraryOpen = useCallback((open: boolean) => {
+    setLibraryStart(undefined);
+    setLibraryOpenRaw(open);
+  }, []);
+  /** The library, opened on the lenses (space F). */
+  const openLibrary = (start: LibraryStart) => {
+    setLibraryStart(start);
+    setLibraryOpenRaw(true);
+  };
+  const [editor, setEditor] = useState<Editor | undefined>();
+  const [openLens, setOpenLens] = useState<string | undefined>();
+  const panels = useRef<Panels | undefined>(undefined);
+  const setPanels = useCallback((p: Panels | undefined) => {
+    panels.current = p;
+  }, []);
+  const [pending, setPending] = useState<{ insert: boolean } | undefined>();
+  const [showWhichKey, setShowWhichKey] = useState(false);
+  const outlined = useRef<HTMLElement | undefined>(undefined);
+  const focus = useQuery({
+    queryKey: ["focus"],
+    queryFn: async () => (await post({ action: "focus" })).file as string | null,
+  });
+
+  const refresh = useRefresh();
+  const go = useCallback((path: string) => router.navigate({ href: `/s/${site}/${path}` }), [router, site]);
+
+  const bindings: Binding[] = [
+    { key: "e", label: "the library", insert: true, run: () => setLibraryOpen(!libraryOpen) },
+    {
+      key: "n",
+      label: "note on the current entry",
+      when: () => !!document.querySelector('[data-key-action="note"]'),
+      run: () => press("note"),
+    },
+    {
+      key: "x",
+      label: "drop the current item from the lens",
+      when: () => !!document.querySelector('[data-key-action="drop"]'),
+      run: () => press("drop"),
+    },
+    {
+      key: "y",
+      label: "copy for Claude",
+      when: () => !!document.querySelector('[data-key-action="copy"]'),
+      run: () => press("copy"),
+    },
+    { key: "c", label: "cancel the open editor", insert: true, when: () => !!editor, run: () => editor?.cancel() },
+    // One key home (wadmal): s and f did the same; the faces are rows in the library, where
+    // gathering is too (@ views, ? questions), so v and q are gone.
+    { key: "h", label: focus.data ? "home: the session" : "home", run: () => go("") },
+    { key: "F", label: "change the focus", when: () => !!focus.data, run: () => openLibrary({ lenses: true }) },
+    { key: "r", label: "refresh", insert: true, run: refresh },
+  ];
+  const latest = useRef(bindings);
+  latest.current = bindings;
+  const latestRefresh = useRef(refresh);
+  latestRefresh.current = refresh;
+
+  const clear = useCallback(() => {
+    setPending(undefined);
+    setShowWhichKey(false);
+    outlined.current?.classList.remove("key-target");
+    outlined.current = undefined;
+  }, []);
+
+  useEffect(() => {
+    if (!pending) return;
+    const t = setTimeout(() => setShowWhichKey(true), whichKeyDelay);
+    return () => clearTimeout(t);
+  }, [pending]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const inBox = typing(document.activeElement);
+      // cmd+R (ctrl+R off the Mac) refreshes the page, not the app (boucle).
+      if (e.key === "r" && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        clear();
+        latestRefresh.current();
+        return;
+      }
+      // A pinned look takes its own keys (zibeline).
+      if (!pending && document.querySelector("[data-pinned]")) return;
+      if (pending) {
+        e.preventDefault();
+        if (!pending.insert && /^[1-9]$/.test(e.key)) {
+          const b = stopButtons(outlined.current)[Number(e.key) - 1];
+          clear();
+          b?.el.click();
+          return;
+        }
+        const binding = latest.current.find((b) =>
+          b.key === e.key && (!pending.insert || b.insert) && (!b.when || b.when())
+        );
+        clear();
+        binding?.run();
+        return;
+      }
+      // The library has its own keys, unless it's waiting behind a sheet.
+      if (libraryOpen && !document.querySelector("[data-sheet]")) return;
+      const bare = !inBox && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+      // ctrl+d / ctrl+u: half a screen down or up, in the current panel or the sheet (vim's).
+      if (!inBox && e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "d" || e.key === "u") && !document.querySelector("[data-zoom]")) {
+        e.preventDefault();
+        const pane = document.querySelector<HTMLElement>("[data-sheet] [data-panel-scroll]") ??
+          document.querySelector<HTMLElement>("[data-panel-current] [data-panel-scroll], [data-panel-current][data-panel-scroll]");
+        const by = (pane ? pane.clientHeight : innerHeight) / 2 * (e.key === "d" ? 1 : -1);
+        (pane ?? window).scrollBy({ top: by, behavior: "smooth" });
+        return;
+      }
+      if (bare && (e.key === "j" || e.key === "k")) {
+        e.preventDefault();
+        step(e.key === "j" ? 1 : -1);
+        return;
+      }
+      // The session's panels (matelasse, Niri's keys): h/l between them, enter opens the
+      // entry to the right, backspace closes the panel.
+      if (bare && panels.current && (e.key === "h" || e.key === "l")) {
+        e.preventDefault();
+        setCursor(undefined);
+        panels.current.move(e.key === "l" ? 1 : -1);
+        landSoon();
+        return;
+      }
+      // enter goes in: the row opens to the right; code opens in the overlay, above the
+      // panels, and esc comes back to the same cursor; else the entry's own link opens.
+      if (bare && panels.current && e.key === "Enter" && cursor?.isConnected && !controlFocused()) {
+        if (press("open")) {
+          e.preventDefault();
+          setCursor(undefined);
+          landSoon();
+        } else if (press("zoom")) {
+          e.preventDefault();
+        } else {
+          const link = own<HTMLElement>(cursor, "a[href]");
+          if (link) {
+            e.preventDefault();
+            link.click();
+            setCursor(undefined);
+          }
+        }
+        return;
+      }
+      // z enhances the stop's code, bare (wadmal): enter goes, shift looks, z enhances.
+      if (bare && e.key === "z" && !document.querySelector("[data-zoom]")) {
+        if (press("zoom")) e.preventDefault();
+        return;
+      }
+      // a on a page (no panels): into a lens, by the stop's "+ lens", which asks which (wadmal).
+      // The panels and the sheet bring into the session themselves.
+      if (bare && e.key === "a" && !panels.current && !document.querySelector("[data-sheet], [data-zoom]")) {
+        if (press("lens")) e.preventDefault();
+        return;
+      }
+      if (bare && panels.current && e.key === "Backspace") {
+        e.preventDefault();
+        setCursor(undefined);
+        panels.current.close();
+        return;
+      }
+      const leader = inBox
+        ? e.key === " " && e.ctrlKey && !e.metaKey && !e.altKey
+        : e.key === " " && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+      if (!leader) return;
+      e.preventDefault();
+      setPending({ insert: inBox });
+      const block = inBox ? undefined : currentBlock();
+      block?.classList.add("key-target");
+      outlined.current = block;
+    };
+    addEventListener("keydown", onKey, true);
+    addEventListener("focusin", followFocus);
+    return () => {
+      removeEventListener("keydown", onKey, true);
+      removeEventListener("focusin", followFocus);
+    };
+  }, [pending, libraryOpen, clear]);
+
+  // A new page drops a half-typed leader, and the cursor.
+  useEffect(() => {
+    clear();
+    setCursor(undefined);
+  }, [pathname, clear]);
+
+  const offered = bindings.filter((b) => (!pending?.insert || b.insert) && (!b.when || b.when()));
+
+  return (
+    <KeysContext.Provider value={{ libraryOpen, setLibraryOpen, editor, setEditor, openLens, setOpenLens, setPanels }}>
+      {children}
+      {pending && showWhichKey && (
+        <div className="fixed bottom-4 right-4 z-50 w-96 rounded-lg border border-stone-300 bg-white p-3 shadow-xl">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
+            {pending.insert ? "ctrl+space" : "space"} …
+          </p>
+          <ul className="space-y-1 text-sm">
+            {offered.map((b) => (
+              <li key={b.key} className="flex gap-3">
+                <kbd className="w-5 rounded bg-stone-200 text-center font-mono text-xs leading-5">{b.key}</kbd>
+                <span>
+                  {b.label}
+                  {b.odd && <span className="text-xs italic text-amber-700"> · {b.odd}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {!pending.insert && stopButtons(outlined.current).length > 0 && (
+            <div className="mt-2 border-t border-stone-200 pt-2">
+              <p className="mb-1 text-xs text-stone-400">This stop's buttons:</p>
+              <ul className="space-y-1 text-sm">
+                {stopButtons(outlined.current).map((b, i) => (
+                  <li key={i} className="flex gap-3">
+                    <kbd className="w-5 rounded bg-stone-200 text-center font-mono text-xs leading-5">{i + 1}</kbd>
+                    <span>{b.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {pending.insert ? <p className="mt-2 text-xs text-stone-400">esc closes</p> : (
+            <div className="mt-2 border-t border-stone-200 pt-2">
+              <p className="mb-1 text-xs text-stone-400">{readMode(libraryOpen).mode}, with no leader:</p>
+              <KeyList keys={modeKeys[readMode(libraryOpen).place]} />
+              <p className="mt-1 text-xs text-stone-400">esc closes</p>
+            </div>
+          )}
+        </div>
+      )}
+      {libraryOpen && <Library site={site} start={libraryStart} onClose={() => setLibraryOpen(false)} />}
+      <ModeLine libraryOpen={libraryOpen} focus={focus.data} />
+    </KeysContext.Provider>
+  );
+}
+
+/** For an editor: while mounted, it's the one `space c` cancels and the library's `i` inserts into. */
+export function useEditor(editor: Editor | undefined) {
+  const keys = useContext(KeysContext);
+  const ref = useRef(editor);
+  ref.current = editor;
+  useEffect(() => {
+    if (!keys || !editor) return;
+    const stable: Editor = { insert: (t) => ref.current?.insert(t), cancel: () => ref.current?.cancel() };
+    keys.setEditor(stable);
+    return () => keys.setEditor(undefined);
+    // Registered once per mount; the ref keeps it current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!editor]);
+}
+
+/** Inserts text at a textarea's cursor, through its React state. */
+export function insertAt(el: HTMLTextAreaElement | null, value: string, set: (v: string) => void, text: string) {
+  const at = el?.selectionStart ?? value.length;
+  const end = el?.selectionEnd ?? at;
+  set(value.slice(0, at) + text + value.slice(end));
+  requestAnimationFrame(() => {
+    el?.focus();
+    el?.setSelectionRange(at + text.length, at + text.length);
+  });
+}

@@ -1,0 +1,406 @@
+// The first renderers written for the profile's items. Each shows what it knows how to
+// draw, and hands anything else to the generic view, so nothing on a page is hidden.
+
+import { useContext, useState } from "react";
+import { EnhanceButton, targetOf, ZoomFrom } from "../app/zoom.tsx";
+import { all, type Item, items, text, type Value } from "../microdata/microdata.ts";
+import { HyperLink, usePageContext, withFrom } from "../app/links.tsx";
+import { SafeHtml } from "../app/SafeHtml.tsx";
+import { GenericItem, ValueView } from "./generic.tsx";
+import { AnchorStops, ItemView, register, type RendererProps } from "./registry.tsx";
+import { NoteAction } from "./annotating.tsx";
+import { LensAction } from "./lenses.tsx";
+import { CopyAction } from "./copy.tsx";
+
+function first(item: Item, name: string): Value | undefined {
+  return item.values.find((v) => v.name === name);
+}
+
+function Rich({ item, name, className, as }: { item: Item; name: string; className?: string; as?: "div" | "span" }) {
+  const v = first(item, name);
+  return v ? <SafeHtml element={v.element} className={className} as={as} /> : null;
+}
+
+/** Any property values that are links, as a row of them. */
+function Links({ item, names }: { item: Item; names: string[] }) {
+  const links = item.values.filter((v): v is Extract<Value, { kind: "value" }> =>
+    v.kind === "value" && names.includes(v.name)
+  );
+  if (!links.length) return null;
+  return (
+    <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+      {links.map((v, i) => (
+        <span key={i}>
+          <span className="mr-1 font-mono text-xs text-stone-400">{v.name}</span>
+          <ValueView value={v} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** An anchor's "file page", carrying the entry it sits in as `?from=` (lampas). */
+function PlaceLink({ anchor }: { anchor: Item }) {
+  const ctx = usePageContext();
+  const place = anchor.values.find((v) => v.name === "place" && v.kind === "value");
+  if (!place || place.kind !== "value") return null;
+  const entryId = anchor.element.closest('[itemprop~="entry"]')?.getAttribute("id");
+  const from = entryId ? `${ctx.path}#${entryId}` : undefined;
+  return (
+    <span>
+      <span className="mr-1 font-mono text-xs text-stone-400">place</span>
+      <HyperLink href={withFrom(place.value, from)} rel="anchored-at" className="text-sky-800 hover:underline">
+        {place.element.textContent}
+      </HyperLink>
+    </span>
+  );
+}
+
+function Leftovers({ item, shown }: { item: Item; shown: string[] }) {
+  const rest = item.values.some((v) => !shown.includes(v.name));
+  return rest ? <GenericItem item={item} skip={shown} /> : null;
+}
+
+const kindStyle: Record<string, string> = {
+  Decision: "bg-sky-100 text-sky-800",
+  Decline: "bg-rose-100 text-rose-800",
+  Guess: "bg-amber-100 text-amber-800",
+  Changed: "bg-violet-100 text-violet-800",
+  Chose: "bg-teal-100 text-teal-800",
+  Answered: "bg-emerald-100 text-emerald-800",
+  Plan: "bg-stone-200 text-stone-700",
+};
+
+function KindBadge({ kind }: { kind?: string }) {
+  if (!kind) return null;
+  return (
+    <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${kindStyle[kind] ?? "bg-stone-100 text-stone-700"}`}>
+      {kind}
+    </span>
+  );
+}
+
+// entry
+
+const entryShown = ["kind", "title", "anchor", "reason", "source", "verdict", "answeredBy", "answers", "anchoredBy"];
+
+function Entry({ item }: RendererProps) {
+  return (
+    <section className="space-y-2 rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+      <h2 className="flex items-baseline gap-2 text-lg font-semibold">
+        <KindBadge kind={text(item, "kind")} />
+        <Rich item={item} name="title" as="span" />
+      </h2>
+      {items(item, "anchor").map((a, i) => <ItemView key={i} name="anchor" item={a} />)}
+      <Rich item={item} name="reason" />
+      {text(item, "verdict") && (
+        <p className="text-sm">
+          <span className="font-mono text-xs text-stone-400">verdict</span> <strong>{text(item, "verdict")}</strong>
+        </p>
+      )}
+      <Links item={item} names={["answeredBy", "answers", "anchoredBy"]} />
+      <Leftovers item={item} shown={entryShown} />
+    </section>
+  );
+}
+
+register("entry", { id: "card", label: "card", component: Entry });
+
+/** One line per entry: for reading a plan's shape before its reasons. */
+function EntryLine({ item }: RendererProps) {
+  const anchors = items(item, "anchor").map((a) => text(a, "where")).filter(Boolean);
+  return (
+    <div className="flex items-baseline gap-2 border-b border-stone-100 py-1">
+      <KindBadge kind={text(item, "kind")} />
+      <Rich item={item} name="title" as="span" className="font-medium" />
+      {anchors.length > 0 && <span className="truncate font-mono text-xs text-stone-400">{anchors.join(" · ")}</span>}
+    </div>
+  );
+}
+
+register("entry", { id: "line", label: "one line", component: EntryLine });
+
+// anchor
+
+const anchorShown = ["where", "quote", "new", "note", "place", "target", "view"];
+
+function Anchor({ item }: RendererProps) {
+  const views = items(item, "view");
+  const generated = views.findIndex((v) => text(v, "role") === "generated");
+  const [shown, setShown] = useState(generated >= 0 ? generated : views.length - 1);
+  const isNew = text(item, "new") === "true";
+  const stop = useContext(AnchorStops);
+  return (
+    <div className="space-y-1 rounded border border-stone-200 bg-stone-50 p-2 text-sm" data-entry-block={stop ? "" : undefined}>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className="font-mono text-xs text-stone-400">{isNew ? "where (new)" : "where"}</span>
+        <code className="font-mono">{text(item, "where")}</code>
+        <PlaceLink anchor={item} />
+        <Links item={item} names={["target"]} />
+      </div>
+      {first(item, "quote") && (
+        <div className="flex items-baseline gap-2">
+          <span className="font-mono text-xs text-stone-400">quote</span>
+          <code className="whitespace-pre-wrap font-mono text-xs">{text(item, "quote")}</code>
+        </div>
+      )}
+      {first(item, "note") && <Rich item={item} name="note" className="text-stone-600" />}
+      {views.length > 0 && (
+        <div>
+          <div className="flex gap-1">
+            {views.map((v, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setShown(i)}
+                className={`rounded-t px-2 py-0.5 text-xs ${
+                  i === shown ? "bg-white font-semibold text-stone-800" : "text-stone-500 hover:text-stone-800"
+                }`}
+              >
+                {text(v, "role")} <StatusDot status={text(v, "status")} />
+              </button>
+            ))}
+          </div>
+          {views[shown] && <ItemView name="view" item={views[shown]} />}
+        </div>
+      )}
+      <Leftovers item={item} shown={anchorShown} />
+    </div>
+  );
+}
+
+register("anchor", { id: "tabs", label: "views as tabs", component: Anchor });
+
+// view
+
+const statusStyle: Record<string, string> = {
+  found: "bg-emerald-500",
+  "no-quote": "bg-sky-400",
+  "not-found": "bg-amber-500",
+  "no-file": "bg-rose-500",
+  "no-path": "bg-rose-400",
+  "no-entry": "bg-rose-400",
+  "no-symbol": "bg-rose-400",
+  "no-index": "bg-stone-400",
+};
+
+function StatusDot({ status }: { status?: string }) {
+  if (!status) return null;
+  return <span title={status} className={`ml-1 inline-block size-2 rounded-full ${statusStyle[status] ?? "bg-stone-300"}`} />;
+}
+
+const viewShown = ["role", "commit", "status", "file", "matches", "match", "startLine", "endLine", "note", "codeStart", "code", "sameAs"];
+
+/** The code, numbered, with the quote's lines marked. The nth codeStart is the nth code's. */
+function Code({ item }: { item: Item }) {
+  const starts = all(item, "codeStart").map((v) => Number(v.kind === "value" ? v.value : 0));
+  const codes = all(item, "code");
+  const marked = items(item, "match").map((m) => [Number(text(m, "startLine")), Number(text(m, "endLine"))]);
+  const isMarked = (n: number) => marked.some(([a, b]) => n >= a && n <= b);
+  return (
+    <>
+      {codes.map((c, i) => {
+        const lines = (c.kind === "value" ? c.value : "").replace(/\n$/, "").split("\n");
+        const start = starts[i] ?? 1;
+        return (
+          <pre key={i} className="code-view overflow-x-auto rounded py-2 text-xs leading-5">
+            {lines.map((line, j) => (
+              <div key={j} className={isMarked(start + j) ? "bg-amber-500/25" : undefined}>
+                <span className="line-number inline-block w-12 select-none pr-3 text-right">{start + j}</span>
+                {line}
+              </div>
+            ))}
+          </pre>
+        );
+      })}
+    </>
+  );
+}
+
+function View({ item }: RendererProps) {
+  const ctx = usePageContext();
+  const from = useContext(ZoomFrom);
+  const entryId = item.element.closest('[itemprop~="entry"]')?.getAttribute("id");
+  // Only code: an anchor at a file or a symbol links its place; one at an entry or a plan doesn't.
+  const anchorEl = item.element.closest('[itemprop~="anchor"]');
+  const atCode = !anchorEl || !!anchorEl.querySelector('[itemprop~="place"]');
+  const target = atCode ? targetOf(item, from ?? (entryId ? `${ctx.path}#${entryId}` : undefined)) : undefined;
+  return (
+    <div className="space-y-1 rounded-b rounded-tr bg-white p-2">
+      <div className="flex flex-wrap items-baseline gap-2 text-xs text-stone-600">
+        {target && <EnhanceButton target={target} />}
+        <span className="font-semibold">{text(item, "status")}</span>
+        <span className="font-mono">{text(item, "file")}</span>
+        <span className="font-mono text-stone-400" title={text(item, "commit")}>{text(item, "commit")?.slice(0, 7)}</span>
+        {first(item, "note") && <Rich item={item} name="note" as="span" className="text-stone-500" />}
+      </div>
+      <Code item={item} />
+      <Leftovers item={item} shown={viewShown} />
+    </div>
+  );
+}
+
+register("view", { id: "code", label: "code", component: View });
+
+/**
+ * Where a quote's lines went (jersey): what phoropter says, then those lines as code, the
+ * one most like the quote marked. A guess phoropter labels as one, shown as it says it.
+ */
+function Trace({ item }: RendererProps) {
+  const start = Number(text(item, "codeStart") ?? text(item, "startLine") ?? 1);
+  const markedLine = Number(text(item, "markedLine") ?? 0);
+  const code = all(item, "code")[0];
+  const lines = code?.kind === "value" ? code.value.replace(/\n$/, "").split("\n") : [];
+  return (
+    <div className="space-y-1">
+      <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">{text(item, "note")}</p>
+      {lines.length > 0 && (
+        <pre className="code-view overflow-x-auto rounded py-2 text-xs leading-5">
+          {lines.map((line, j) => (
+            <div key={j} className={start + j === markedLine ? "bg-amber-500/25" : undefined}>
+              <span className="line-number inline-block w-12 select-none pr-3 text-right">{start + j}</span>
+              {line}
+            </div>
+          ))}
+        </pre>
+      )}
+    </div>
+  );
+}
+
+register("trace", { id: "code", label: "where it went, as code", component: Trace });
+
+// plan, in a list
+
+const planRowShown = ["url", "title", "name", "date", "added", "base", "entryCount", "asBuilt", "revisits"];
+
+function PlanRow({ item }: RendererProps) {
+  const url = first(item, "url");
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 border-b border-stone-100 py-1.5">
+      {url && url.kind === "value"
+        ? (
+          <HyperLink href={url.value} className="font-medium text-sky-800 hover:underline">
+            <Rich item={item} name="title" as="span" />
+          </HyperLink>
+        )
+        : <Rich item={item} name="title" as="span" />}
+      <span className="text-xs text-stone-500">
+        {text(item, "name")} · {text(item, "date")}
+        {text(item, "entryCount") && <> · {text(item, "entryCount")} entries</>}
+      </span>
+      <Links item={item} names={["asBuilt", "revisits"]} />
+    </div>
+  );
+}
+
+register("plan", { id: "row", label: "row", component: PlanRow });
+
+// a plan, an as-built or the draft, as a page
+
+const docFacts = ["name", "date", "added", "base", "head", "file", "asBuilt", "plan", "revisits", "revisitedBy", "notesSha256", "annotates", "cart"];
+const docShown = ["title", "intro", "entry", "prompt", "annotation", ...docFacts];
+
+/** A plan's or a draft's body, in document order: entries, the prompts after them, the notes quoting them. */
+export function bodyOf(item: Item): Extract<Value, { kind: "item" }>[] {
+  return item.values.filter((v): v is Extract<Value, { kind: "item" }> =>
+    v.kind === "item" && ["entry", "prompt", "annotation"].includes(v.name)
+  );
+}
+
+/** One part of the body: an entry, or prompts and notes, with an entry's own actions. */
+export function BodyPart({ v }: { v: Extract<Value, { kind: "item" }> }) {
+  return (
+    <div className="space-y-1" {...(v.name === "entry" ? { "data-entry-block": "" } : {})}>
+      <ItemView name={v.name} item={v.item} />
+      {v.name === "entry" && (
+        <div className="flex flex-wrap items-start gap-2">
+          <NoteAction entry={v.item} />
+          <LensAction entry={v.item} />
+          <CopyAction entry={v.item} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A document as a whole, never its entries (drugget): its facts, its intro in full,
+ * the acts on the whole, and the prompts and notes that come before any entry.
+ */
+export function DocWhole({ item }: { item: Item }) {
+  const body = bodyOf(item);
+  const first = body.findIndex((v) => v.name === "entry");
+  const before = first < 0 ? body : body.slice(0, first);
+  return (
+    <article className="space-y-4">
+      <h1 className="text-xl font-semibold"><Rich item={item} name="title" as="span" /></h1>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        {docFacts.flatMap((name) =>
+          all(item, name).map((v, i) => (
+            <div key={`${name}${i}`} className="contents">
+              <dt className="font-mono text-xs text-stone-400">{name}</dt>
+              <dd>{v.kind === "value" ? <ValueView value={v} /> : <ItemView name={name} item={v.item} />}</dd>
+            </div>
+          ))
+        )}
+      </dl>
+      <div className="flex flex-wrap gap-2" data-page-actions>
+        <NoteAction />
+        <CopyAction label="copy for Claude (the whole draft)" />
+      </div>
+      <Rich item={item} name="intro" className="text-stone-700" />
+      {before.length > 0 && <div className="space-y-3">{before.map((v, i) => <BodyPart key={i} v={v} />)}</div>}
+    </article>
+  );
+}
+
+function PlanPage({ item }: RendererProps) {
+  const body = bodyOf(item);
+  return (
+    <article className="space-y-4">
+      <header className="space-y-2">
+        <h1 className="text-2xl font-semibold"><Rich item={item} name="title" as="span" /></h1>
+        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {docFacts.flatMap((name) =>
+            all(item, name).map((v, i) => (
+              <div key={`${name}${i}`} className="flex items-baseline gap-1">
+                <dt className="font-mono text-xs text-stone-400">{name}</dt>
+                <dd>{v.kind === "value" ? <ValueView value={v} /> : <ItemView name={name} item={v.item} />}</dd>
+              </div>
+            ))
+          )}
+        </dl>
+        <Rich item={item} name="intro" className="max-w-3xl text-stone-700" />
+        <div className="flex flex-wrap gap-2" data-page-actions>
+          <NoteAction />
+          <LensAction />
+          <CopyAction label="copy for Claude (whole plan)" />
+        </div>
+      </header>
+      {/* In document order: a prompt follows its entry, a note the entry it quotes. */}
+      <div className="max-w-4xl space-y-3">
+        {body.map((v, i) => <BodyPart key={i} v={v} />)}
+      </div>
+      <Leftovers item={item} shown={docShown} />
+    </article>
+  );
+}
+
+register(["page:plan", "page:asBuilt", "page:draft"], { id: "document", label: "document", component: PlanPage });
+
+// provenance
+
+function Provenance({ item }: RendererProps) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-2 text-xs text-stone-500">
+      <span>{text(item, "repository")}</span>
+      {text(item, "file") && <code className="font-mono">{text(item, "file")}</code>}
+      {text(item, "commit") && <code className="font-mono" title={text(item, "commit")}>@ {text(item, "commit")?.slice(0, 7)}</code>}
+      {text(item, "readAt") && <span>read at {text(item, "readAt")}</span>}
+      {text(item, "served") && <span className="rounded bg-amber-100 px-1 text-amber-800">{text(item, "served")}</span>}
+    </div>
+  );
+}
+
+register("(header)", { id: "line", label: "one line", component: Provenance });

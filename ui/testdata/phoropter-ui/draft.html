@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A sample draft, kept handy for trying the TUI · phoropter-ui at 13c38a3</title>
+<link rel="profile" href="../profile/">
+<link rel="help" href="../guide/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="provenance local" itemscope>
+Draft, not committed: <code itemprop="file">drafts/plan.draft.md</code> in <span itemprop="repository">phoropter-ui</span>,
+read at <time itemprop="readAt" datetime="2026-12-13T20:43:45.131Z">20:43:45 UTC</time>
+<span class="meta">sha256 <data itemprop="sha256" value="12ccf8c216a2414e5ab349b0a494b66201c0632b1adf703fb109d26b35739fd7">12ccf8c216a2</data>; anchors at <data itemprop="commit" value="13c38a30ca7bf49a27aea3efc855d2e2010a6614">13c38a3</data></span>
+<span class="links"><span class="local-badge" itemprop="served">local</span><a class="home-link" href="../">home</a>
+<a rel="draft" href="../draft/">draft</a>
+<a rel="lenses" href="../lenses/">lenses</a>
+<a rel="help" href="../guide/">guide</a>
+<a class="profile-link" href="../profile/">profile</a>
+<a class="views-link" href="../snapshots/">views</a></span>
+<p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="../profile/">profile</a> says what they mean.</p>
+</header>
+<main>
+
+<nav><a href="../">phoropter-ui at 13c38a3</a></nav>
+<article class="draft" itemscope>
+<p class="draft-label">Draft. Nothing here is testimony yet.</p>
+<h1 itemprop="title">A sample draft, kept handy for trying the TUI</h1>
+<dl class="facts">
+<dt>Base</dt><dd><span itemprop="base">369f47e</span></dd>
+
+<dt>Notes</dt><dd class="note">none yet</dd>
+</dl>
+
+<div class="intro" itemprop="intro"><p><strong>Not a real plan.</strong> Copy it in with <code>cp testdata/sample.draft.md plan.draft.md</code>, then
+answer, note, skip and refresh. Take it down with <code>rm plan.draft.md plan.draft.notes.md</code>. Nothing in it will be built. It has one prompt of each kind, an
+anchor that resolves, one whose quote isn't there, a <code>where (new)</code>, and an entry with no
+anchor.</p>
+</div>
+
+<section class="entry" id="the-dim-line-under-each-plan-drops-the-date-when-the-pane-is-narrow" itemprop="entry" itemscope>
+<h2><a class="self" href="#the-dim-line-under-each-plan-drops-the-date-when-the-pane-is-narrow"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">The dim line under each plan drops the date when the pane is narrow</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/tui/screens.go</code></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">func meta(p substrate.PlanSummary) string {</code></p><div class="views"><figure class="view status-no-file" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="13c38a30ca7bf49a27aea3efc855d2e2010a6614"><code>13c38a3</code></data>
+<span class="status" itemprop="status">no-file</span>
+<code class="file" itemprop="file">internal/tui/screens.go</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note"><code>internal/tui/screens.go</code> doesn't exist at <code>13c38a3</code></span>
+</figcaption>
+
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> the name and the as-built mark say more than the date,
+and the date is in the detail pane anyway.</p>
+</div>
+</section><div class="prompt" itemprop="prompt" itemscope>
+<p class="prompt-heading"><span class="kind" itemprop="kind">Affirm</span>: <span itemprop="text">Should the entry count go before the date, too?</span></p>
+
+<p class="fallback"><strong>If unanswered:</strong> <span itemprop="fallback">yes.</span></p>
+<p class="note">Not answered yet.</p>
+</div>
+<section class="entry" id="open-prompts-are-counted-in-the-plan-list-s-slot-by-kind" itemprop="entry" itemscope>
+<h2><a class="self" href="#open-prompts-are-counted-in-the-plan-list-s-slot-by-kind"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">Open prompts are counted in the plan list's slot, by kind</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/tui/screens.go</code></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">func openPrompts(d *substrate.Doc) int {</code></p><div class="views"><figure class="view status-no-file" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="13c38a30ca7bf49a27aea3efc855d2e2010a6614"><code>13c38a3</code></data>
+<span class="status" itemprop="status">no-file</span>
+<code class="file" itemprop="file">internal/tui/screens.go</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note"><code>internal/tui/screens.go</code> doesn't exist at <code>13c38a3</code></span>
+</figcaption>
+
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> &quot;2 open prompts&quot; doesn't say whether they're quick
+yes-or-no questions or ones that need writing.</p>
+</div>
+</section><div class="prompt" itemprop="prompt" itemscope>
+<p class="prompt-heading"><span class="kind" itemprop="kind">Select</span>: <span itemprop="text">Which kinds are worth counting separately?</span></p>
+<ul><li itemprop="option">Question</li><li itemprop="option">Select</li><li itemprop="option">Affirm</li></ul>
+<p class="fallback"><strong>If unanswered:</strong> <span itemprop="fallback">Question apart from the other two, since it's the one that takes
+writing.</span></p>
+<p class="note">Not answered yet.</p>
+</div>
+<section class="entry" id="plans-can-sparkle-when-they-re-new" itemprop="entry" itemscope>
+<h2><a class="self" href="#plans-can-sparkle-when-they-re-new"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">Plans can sparkle when they're new</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/tui/screens.go</code></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">func sparkle(p substrate.PlanSummary) bool {</code></p><div class="views"><figure class="view status-no-file" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="13c38a30ca7bf49a27aea3efc855d2e2010a6614"><code>13c38a3</code></data>
+<span class="status" itemprop="status">no-file</span>
+<code class="file" itemprop="file">internal/tui/screens.go</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note"><code>internal/tui/screens.go</code> doesn't exist at <code>13c38a3</code></span>
+</figcaption>
+
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> this quote isn't in the code at the base commit, so this
+anchor shows how a not-found looks.</p>
+</div>
+</section>
+<section class="entry" id="a-help-overlay-for-drafts-gets-its-own-file" itemprop="entry" itemscope>
+<h2><a class="self" href="#a-help-overlay-for-drafts-gets-its-own-file"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">A help overlay for drafts gets its own file</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+<meta itemprop="new" content="true">
+<p class="where"><span class="label">where (new)</span> <code itemprop="where">internal/tui/drafthelp.go</code></p>
+<p class="note" itemprop="note">made by the work, so there is nothing to resolve</p>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> this file doesn't exist, so this anchor shows how a
+<code>where (new)</code> looks: made by the work, with nothing to resolve.</p>
+</div>
+</section>
+<section class="entry" id="sound-effects" itemprop="entry" itemscope>
+<h2><a class="self" href="#sound-effects"><span class="kind kind-decline" itemprop="kind">Decline</span>: <span itemprop="title">Sound effects</span></a></h2>
+
+
+
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> no anchor here, on purpose: a decline about something
+that was never built has no code to point at.</p>
+</div>
+</section>
+<section class="entry" id="nobody-misses-a-mouse" itemprop="entry" itemscope>
+<h2><a class="self" href="#nobody-misses-a-mouse"><span class="kind kind-guess" itemprop="kind">Guess</span>: <span itemprop="title">Nobody misses a mouse</span></a></h2>
+
+
+
+<div class="reason" itemprop="reason"><p><strong>Disproved if:</strong> after a week of use, someone reaches for the trackpad to pick a row.</p>
+</div>
+</section><div class="prompt" itemprop="prompt" itemscope>
+<p class="prompt-heading"><span class="kind" itemprop="kind">Question</span>: <span itemprop="text">What would you click first, if you could?</span></p>
+
+<p class="fallback"><strong>If unanswered:</strong> <span itemprop="fallback">nothing; keys stay the only way in.</span></p>
+<p class="note">Not answered yet.</p>
+</div>
+</article>
+</main>
+</body>
+</html>

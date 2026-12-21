@@ -93,11 +93,14 @@ conversation, not an edit.
   another repository's document in, or asking whether its source has moved, is a command
   someone runs. Serving and building never touch the network, so a site at a commit
   always builds the same. "Your copy is behind" is a finding, never a gate (bombazine).
-- **Phoropter is the record; the workshop is elsewhere.** Phoropter shows what's been
-  decided and what's being proposed: plans, as-builts, views, guides, and the one draft.
-  Gathering, annotating and thinking out loud belong to whatever tool the pair works in,
-  which keeps its own files in `drafts/`. A record that also serves the workshop's
-  material pulls every reader toward the workshop (barathea).
+- **Phoropter is the record; the workshop is beside it, at `/s/`.** Phoropter shows what's
+  been decided and what's being proposed: plans, as-builts, views, guides, and the one
+  draft. Gathering, annotating and thinking out loud are the workshop's, which keeps its
+  files in `drafts/`. A record that also serves the workshop's material pulls every reader
+  toward the workshop (barathea), so the line between them is a path the browser enforces:
+  the record's pages never link into `/s/` and nothing on them runs, the workshop reads only
+  what any client of the record reads, and a built site never contains it. The line was a
+  repository until serge; the point was always the line (phoropter-ui's view of itself).
 - **Change your mind in a new plan.** What was believed then stays readable.
 - **Specimens are ephemeral; snapshots are current.** Drafts, lenses, polads and carts
   gather and propose, then get thrown away once something durable holds what mattered;

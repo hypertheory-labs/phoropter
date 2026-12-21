@@ -581,6 +581,24 @@ misses. `phoropter affected --since <ref>` lists the entries a change touches,
 uncommitted edits included. Both print a list of references in a lens's syntax, so a
 workshop can take it in as a lens, to prune, annotate and hand over.
 
+## The workshop
+
+Served, phoropter also serves the workshop at `/s/`, the app the pair works in: sessions
+and lenses, the draft and its notes, views to tend, code at any commit, the keyboard. The
+terminal says where it is (`phoropter ui` prints it again), because the record's pages
+never link to it. It writes only into `drafts/` and its settings file
+(`~/.config/phoropter/settings.json`), and reads the repository only through git, without
+changing it. `phoropter --no-workshop` serves the record alone, and a built site never
+contains it.
+
+The record and the workshop share one address, so the browser keeps them apart: the
+record's pages can't run a script, post a form or frame anything, and the workshop's
+endpoints answer only requests carrying a token that only its own page holds, made fresh
+each time phoropter starts. A plan's raw HTML still renders; it just can't act. The
+workshop reads the record the way any client does, through its pages, rels and
+microdata. It can also read another repository's published site, from the browser, when
+that site's host allows it (GitHub Pages does); phoropter's server never fetches it.
+
 ## Publishing the site
 
 A published site is `phoropter build --out site`, put on any static host. There's no
@@ -680,3 +698,5 @@ why.
 - **Answers that become their own decision, and these citations moving here:** phoropter's
   poplin, from the first repository outside phoropter to use it.
 - **Citing another repository** (`cites:`): phoropter's cretonne.
+- **The workshop at `/s/`:** phoropter-ui, which came home in phoropter's serge; its own
+  record stays in its archived repository.

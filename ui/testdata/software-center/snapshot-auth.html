@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who you are, and what you can do · software-center at f4eb081</title>
+<link rel="profile" href="../../profile/">
+<link rel="help" href="../../guide/">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="provenance local" itemscope>
+Generated from <span itemprop="repository">software-center</span>
+at <data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="meta">f4eb0818c810a88ee8d8af0f8835a9822f1e5793</span>
+<span class="links"><span class="local-badge" itemprop="served">local</span><a class="home-link" href="../../">home</a>
+<a rel="lenses" href="../../lenses/">lenses</a>
+<a rel="help" href="../../guide/">guide</a>
+<a class="profile-link" href="../../profile/">profile</a>
+<a class="views-link" href="../../snapshots/">views</a>
+<a class="guides-link" href="../../guides/">guides</a>
+<a rel="repository" href="https://github.com/hypertheory-labs/software-center">repository</a></span>
+<p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="../../profile/">profile</a> says what they mean.</p>
+</header>
+<main>
+
+<nav><a rel="collection" href="../../">software-center at f4eb081</a> · <a rel="up" href="../">snapshots</a></nav>
+<article class="snapshot" itemscope>
+<p class="draft-label">A view, kept as a snapshot: what the pair thinks now about one topic, as of one commit. A view, not testimony.</p>
+<h1 itemprop="title">Who you are, and what you can do</h1>
+<dl class="facts">
+<dt>File</dt><dd><code itemprop="file">snapshots/auth.md</code></dd>
+<dt>Taken at</dt><dd><data itemprop="at" value="97d11836c1b73f155f19a6880aacbdc0469c5210"><code>97d1183</code></data></dd>
+<dt>Last written</dt><dd><data itemprop="taken" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>, <time itemprop="takenDate" datetime="2026-12-17">2026-12-17</time></dd>
+<dt>Evidence</dt><dd><span itemprop="itemCount">14</span> items, <span itemprop="codeCount">3</span> of them code; <span itemprop="unexplained">2</span> no plan explains yet</dd>
+</dl>
+<div class="snapshot-view"><p><strong>View (<span itemprop="viewSource">Claude, from the plans, the guides and the code, not yet read by Jeff</span>):</strong></p><div itemprop="snapshotView"><p>the
+identity provider says who you are, and People says what you can do. The browser never
+holds a token: the BFF keeps the tokens, gives the browser a cookie, and on every request
+replaces any role in the token with the role from its own copy of People. A service that's
+asked directly checks the token itself, and the one that needs a role keeps its own copy.
+A message says who asked, and nothing checks it.</p>
+</div></div>
+<div class="intro" itemprop="intro"><p>Read this when there's a defect with signing in, signing out, a role, a 401 or 403, or a
+service that doesn't know who's asking. Start with the decision closest to the symptom.
+Under each one, &quot;reaches&quot; says which files it lives in now.</p>
+<p>How sure we are: the shape, very. It's two guides, checked by <code>guides/Check.cs</code> on every
+build, and plans whose guesses were measured. The weak places are the ones the guides
+already admit: copies of roles can be late in both directions, messages aren't checked,
+and one token opens every service.</p>
+<p>Evidence wanted: a defect that was found by starting here, or one this view would have
+sent you the wrong way for.</p>
+<p>What it's for: finding your way in when something's wrong. It's mostly what the two guides
+already say, arranged by decision instead of by question, so it may never graduate. The
+guides are the graduated form.</p>
+</div>
+<section>
+<h2>Evidence</h2>
+<ol class="evidence">
+<li itemprop="evidence" itemscope id="evidence-1">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">guides/sign-in.md</code></p>
+<div class="views"><figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">guides/sign-in.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the file is here; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>How the browser signs in and out: the cookie, the link, &quot;who am I&quot;, the form.</p>
+</div><p class="pair">No plan explains this code yet.</p></li>
+<li itemprop="evidence" itemscope id="evidence-2">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">guides/passing-on-who-you-are.md</code></p>
+<div class="views"><figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">guides/passing-on-who-you-are.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the file is here; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>How a service knows who's asking: a token for a request, a name in a message.</p>
+</div><p class="pair">No plan explains this code yet.</p></li>
+<li itemprop="evidence" itemscope id="evidence-3">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-04-nankeen.md › A service called People, that knows who's who and what they can do</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/nankeen/#a-service-called-people-that-knows-who-s-who-and-what-they-can-do">Decision: A service called People, that knows who's who and what they can do</a> <span class="meta">in nankeen</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-04-nankeen.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in nankeen; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>Where roles come from.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/People/Program.cs/"><code>SoftwareSolution/People/Program.cs</code></a></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../plans/calamanco/#a-user-service-for-now">Decline: A User service, for now</a> <span class="meta">in calamanco</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-4">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-04-nankeen.md › You have one role, and there are four</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/nankeen/#you-have-one-role-and-there-are-four">Decision: You have one role, and there are four</a> <span class="meta">in nankeen</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-04-nankeen.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in nankeen; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div></li>
+<li itemprop="evidence" itemscope id="evidence-5">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-04-nankeen.md › The roles come out of the token, and the login page is just names</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/nankeen/#the-roles-come-out-of-the-token-and-the-login-page-is-just-names">Decision: The roles come out of the token, and the login page is just names</a> <span class="meta">in nankeen</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-04-nankeen.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in nankeen; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>It fixed the weakness the sign-in guide used to admit, that a role taken away lasted
+until you signed in again.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/MockOauth2/settings/config.json/"><code>SoftwareSolution/MockOauth2/settings/config.json</code></a> <span class="meta">its lines were removed, in <code>6ccfaa9</code> (“Mary, Sue and Earl are ready when the app starts, and the login page is just names”)</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/notes/guides/sign-in.md/"><code>notes/guides/sign-in.md</code></a> <span class="meta">its lines were replaced by <code>guides/sign-in.md</code> lines 139–142, and line 140 is most like it</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-6">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-04-nankeen.md › The BFF and VendorManagement keep a copy, and Catalog doesn't</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/nankeen/#the-bff-and-vendormanagement-keep-a-copy-and-catalog-doesn-t">Decision: The BFF and VendorManagement keep a copy, and Catalog doesn't</a> <span class="meta">in nankeen</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-04-nankeen.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in nankeen; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>&quot;May she ask?&quot; is the BFF's, &quot;does it happen?&quot; is Catalog's, and Catalog doesn't ask
+about her at all.
+Against: &quot;the only way that being wrong is dangerous is being late,&quot; but an approval
+that gets in before the news stands (the next decision in nankeen), so a late copy can
+say yes too long. Decided as acceptable for approving software, and no further.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/Bff.Yarp/Extensions/Policies.cs/"><code>SoftwareSolution/Bff.Yarp/Extensions/Policies.cs</code></a> <span class="meta">its lines were replaced by <code>SoftwareSolution/Bff.Yarp/Extensions/Policies.cs</code> lines 26–30, and line 28 is most like it</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/VendorManagement/Program.cs/"><code>SoftwareSolution/VendorManagement/Program.cs</code></a> <span class="meta">its lines were replaced by <code>SoftwareSolution/VendorManagement/Program.cs</code> line 121</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/notes/guide.md/"><code>notes/guide.md</code></a> <span class="meta">line 54</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-7">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">SoftwareSolution/Bff.Yarp/People/Roles.cs</code> <a rel="anchored-at" itemprop="place" href="../../files/SoftwareSolution/Bff.Yarp/People/Roles.cs/">file page</a></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">[.. identity.Claims.Where(c =&gt; c.Type != Claim), role], identity.AuthenticationType, identity.NameClaimType, Claim));</code></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">SoftwareSolution/Bff.Yarp/People/Roles.cs</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="47"><meta itemprop="endLine" content="47"></span>
+<span class="note" itemprop="note">quote at line 47</span>
+</figcaption>
+<meta itemprop="codeStart" content="44"><pre itemprop="code" data-start="44"><code style="counter-reset: line 43"><span class="line">        var role = new Claim(Claim, (known?.Role ?? Role.Newcomer).ToString());</span>
+<span class="line">        // A new one, because this can be called more than once for a request.</span>
+<span class="line">        return new ClaimsPrincipal(new ClaimsIdentity(</span>
+<mark class="line">            [.. identity.Claims.Where(c =&gt; c.Type != Claim), role], identity.AuthenticationType, identity.NameClaimType, Claim));</mark>
+<span class="line">    }</span>
+<span class="line">}</span>
+<span class="line"></span></code></pre>
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>The line that throws away a role from the token and puts on ours. If a role looks
+wrong in the BFF, it's here or in the copy behind it.</p>
+</div><p class="pair">Explained by: <a rel="anchored-by" itemprop="explainedBy" href="../../plans/nankeen/as-built/#the-role-goes-onto-whoever-is-signed-in-on-every-request">Chose: The role goes onto whoever is signed in, on every request</a> <span class="meta">in nankeen's as-built</span>.</p></li>
+<li itemprop="evidence" itemscope id="evidence-8">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-04-nankeen.md › The first admin is named in a setting</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/nankeen/#the-first-admin-is-named-in-a-setting">Decision: The first admin is named in a setting</a> <span class="meta">in nankeen</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-04-nankeen.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in nankeen; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/AppHost/AppHost.cs/"><code>SoftwareSolution/AppHost/AppHost.cs</code></a> <span class="meta">line 29</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-9">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-05-muslin.md › The BFF says an early no to anyone who isn't the admin</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/muslin/#the-bff-says-an-early-no-to-anyone-who-isn-t-the-admin">Decision: The BFF says an early no to anyone who isn't the admin</a> <span class="meta">in muslin</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-05-muslin.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in muslin; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>Changing a role is an intent. The BFF may say no early, and People decides.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/Bff.Yarp/Extensions/Policies.cs/"><code>SoftwareSolution/Bff.Yarp/Extensions/Policies.cs</code></a> <span class="meta">line 15</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-10">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-03-calamanco.md › The vendors service checks the token itself</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/calamanco/#the-vendors-service-checks-the-token-itself">Decision: The vendors service checks the token itself</a> <span class="meta">in calamanco</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-03-calamanco.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in calamanco; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>Against: one token opens every service, since they're all for <code>software-api</code>. The
+passing-on guide says so under &quot;What this doesn't do&quot;.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/VendorManagement/Program.cs/"><code>SoftwareSolution/VendorManagement/Program.cs</code></a> <span class="meta">line 125</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-11">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-03-calamanco.md › No token means a 401, and nothing is forwarded</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/calamanco/#no-token-means-a-401-and-nothing-is-forwarded">Decision: No token means a 401, and nothing is forwarded</a> <span class="meta">in calamanco</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-03-calamanco.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in calamanco; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../symbols/SoftwareSolution/Bff.Yarp/Extensions/Transforms/AddBearerTokenToHeadersTransform.cs/Bff/Yarp/Extensions/Transforms/AddBearerTokenToHeadersTransform/ApplyAsync/"><code>Bff/Yarp/Extensions/Transforms/AddBearerTokenToHeadersTransform#ApplyAsync().</code></a> <span class="meta">line 19</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-12">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-03-organdie.md › Forms may go to us and to the identity provider</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/organdie/#forms-may-go-to-us-and-to-the-identity-provider">Decision: Forms may go to us and to the identity provider</a> <span class="meta">in organdie</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-03-organdie.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in organdie; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>Why signing in can break on a Content Security Policy change.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/frontend/src/app/areas/auth/widgets/login-state.ts/"><code>SoftwareSolution/frontend/src/app/areas/auth/widgets/login-state.ts</code></a> <span class="meta">line 12</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-13">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-04-jaconet.md › Who the people are is in one file</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/jaconet/#who-the-people-are-is-in-one-file">Decision: Who the people are is in one file</a> <span class="meta">in jaconet</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-04-jaconet.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in jaconet; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>The stand-in identity provider's people, for the app and the tests.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/MockOauth2/settings/config.json/"><code>SoftwareSolution/MockOauth2/settings/config.json</code></a> <span class="meta">its lines were replaced by <code>SoftwareSolution/MockOauth2/settings/config.json</code> lines 9–10, and line 9 is most like it</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/MockOauth2/html/login.html/"><code>SoftwareSolution/MockOauth2/html/login.html</code></a> <span class="meta">its lines were replaced by <code>SoftwareSolution/MockOauth2/html/login.html</code> lines 76–80, and line 78 is most like it</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/AppHost/DemoData.cs/"><code>SoftwareSolution/AppHost/DemoData.cs</code></a> <span class="meta">its lines were replaced by <code>SoftwareSolution/AppHost/DemoData.cs</code> lines 88–92, and line 90 is most like it</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/Walkthrough.Tests/RunningApp.cs/"><code>SoftwareSolution/Walkthrough.Tests/RunningApp.cs</code></a> <span class="meta">its lines were replaced by <code>SoftwareSolution/Walkthrough.Tests/RunningApp.cs</code> lines 67–72, and line 67 is most like it</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-14">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-04-buckram.md › The browser tests get an identity provider of their own</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/buckram/#the-browser-tests-get-an-identity-provider-of-their-own">Decision: The browser tests get an identity provider of their own</a> <span class="meta">in buckram</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="f4eb0818c810a88ee8d8af0f8835a9822f1e5793"><code>f4eb081</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-04-buckram.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in buckram; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/Walkthrough.Tests/RunningApp.cs/"><code>SoftwareSolution/Walkthrough.Tests/RunningApp.cs</code></a> <span class="meta">line 19</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/SoftwareSolution/AppHost/AppHost.cs/"><code>SoftwareSolution/AppHost/AppHost.cs</code></a> <span class="meta">line 33</span></li></ul></div></li>
+</ol>
+
+</section>
+<section id="since">
+<h2>Since it was taken</h2>
+<p>Nothing added since it was taken touches it: no entry anchors at its evidence, at this snapshot, or at the code its evidence entries are anchored at.</p>
+</section>
+
+</article>
+</main>
+</body>
+</html>

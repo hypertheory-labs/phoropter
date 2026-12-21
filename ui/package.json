@@ -1,0 +1,21 @@
+{
+  "name": "phoropter-ui",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tanstack/react-query": "^5",
+    "@tanstack/react-router": "^1",
+    "marked": "^18.4.2",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "linkedom": "^0.18",
+    "tailwindcss": "^4",
+    "vite": "^7"
+  }
+}

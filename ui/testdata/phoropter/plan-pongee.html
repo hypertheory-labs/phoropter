@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the first published sites and today's views turned up · phoropter at 09eddad</title>
+<link rel="profile" href="../../profile/">
+<link rel="help" href="../../guide/">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="provenance local" itemscope>
+Generated from <span itemprop="repository">phoropter</span>
+at <data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="meta">09eddad3d7705e79361dbe412856eb6cc80a3beb</span>
+<span class="links"><span class="local-badge" itemprop="served">local</span><a class="home-link" href="../../">home</a>
+<a rel="lenses" href="../../lenses/">lenses</a>
+<a rel="help" href="../../guide/">guide</a>
+<a class="profile-link" href="../../profile/">profile</a>
+<a class="views-link" href="../../snapshots/">views</a>
+<a rel="repository" href="https://github.com/hypertheory-labs/phoropter">repository</a></span>
+<p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="../../profile/">profile</a> says what they mean.</p>
+</header>
+<main>
+
+<nav><a rel="collection" href="../../">phoropter at 09eddad</a></nav>
+<article itemscope>
+<h1 itemprop="title">What the first published sites and today's views turned up</h1>
+<dl class="facts">
+<dt>Name</dt><dd itemprop="name">pongee</dd>
+
+<dt>Date</dt><dd><time itemprop="date" datetime="2026-12-13">2026-12-13</time>, added in <data itemprop="added" value="f2d64063dc1c14d041727c234711dc194be4ff1c"><code>f2d6406</code></data> <time datetime="2026-12-13T17:36:26.000Z">17:36 UTC</time></dd>
+<dt>Base</dt><dd><data itemprop="base" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data></dd>
+<dt>File</dt><dd><code itemprop="file">plans/2026-12-13-pongee.md</code></dd>
+<dt>As built</dt><dd><a rel="as-built" itemprop="asBuilt" href="../../plans/pongee/as-built/">plans/2026-12-13-pongee.as-built.md</a></dd>
+
+
+</dl>
+<div class="intro" itemprop="intro"><p>Small things, found today, each where a stranger or a writer of views would trip on it.
+None needs the others, but they touch the same pages and came from the same day, and
+class next week puts software-center's site in front of strangers.</p>
+</div>
+<p class="note">Notes on this plan, from <code>drafts/</code> in the working tree. The plan itself stays as written.</p>
+
+<section class="entry" id="a-lens-that-s-all-prose-says-notes-not-0-items" itemprop="entry" itemscope>
+<h2><a class="self" href="#a-lens-that-s-all-prose-says-notes-not-0-items"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">A lens that's all prose says &quot;notes&quot;, not &quot;0 items&quot;</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/site/serve.go</code> <a rel="anchored-at" itemprop="place" href="../../files/internal/site/serve.go/">file page</a></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">&lt;span itemprop=&quot;itemCount&quot;&gt;%d&lt;/span&gt; items&lt;/span&gt;</code></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">base</span>
+<data itemprop="commit" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/serve.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="245"><meta itemprop="endLine" content="245"></span>
+<span class="note" itemprop="note">quote at line 245</span>
+</figcaption>
+<meta itemprop="codeStart" content="242"><pre itemprop="code" data-start="242"><code style="counter-reset: line 241"><span class="line">	}</span>
+<span class="line">	lenses := ReadLenses(h.site, h.repoDir)</span>
+<span class="line">	for _, l := range lenses {</span>
+<mark class="line">		items = append(items, fmt.Sprintf(`&lt;li itemprop=&quot;lens&quot; itemscope&gt;A lens: &lt;a itemprop=&quot;url&quot; href=&quot;lenses/%s/&quot;&gt;&lt;span itemprop=&quot;title&quot;&gt;%s&lt;/span&gt;&lt;/a&gt; &lt;span class=&quot;meta&quot;&gt;&lt;span itemprop=&quot;itemCount&quot;&gt;%d&lt;/span&gt; items&lt;/span&gt;&lt;/li&gt;`, esc(l.Name), inline(l.Title), len(l.Items)))</mark>
+<span class="line">	}</span>
+<span class="line">	now := `&lt;p&gt;Nothing open: no draft, no notes on landed plans, and no lenses.&lt;/p&gt;`</span>
+<span class="line">	if len(items) &gt; 0 {</span></code></pre>
+</figure>
+<figure class="view status-not-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">as-built head</span>
+<data itemprop="commit" value="b9de38e268cc704ec052ad14b6324cd9e5163487"><code>b9de38e</code></data>
+<span class="status" itemprop="status">not-found</span>
+<code class="file" itemprop="file">internal/site/serve.go</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">quote not found at <code>b9de38e</code></span>
+</figcaption>
+
+</figure>
+<figure class="view status-not-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="status" itemprop="status">not-found</span>
+<code class="file" itemprop="file">internal/site/serve.go</code>
+<meta itemprop="matches" content="0"><meta itemprop="sameAs" content="b9de38e">
+<span class="note" itemprop="note">same as at <code>b9de38e</code></span>
+</figcaption>
+
+<div class="trace" itemprop="trace" itemscope>
+<p class="meta"><meta itemprop="from" content="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><meta itemprop="how" content="replaced"><meta itemprop="file" content="internal/site/serve.go"><meta itemprop="startLine" content="245"><meta itemprop="endLine" content="245"><meta itemprop="markedLine" content="245">Traced through git’s diffs: <span itemprop="note">Since <code>0ae0cae</code>, its lines were replaced by <code>internal/site/serve.go</code> line 245.</span></p>
+<meta itemprop="codeStart" content="245"><pre itemprop="code" data-start="245"><code style="counter-reset: line 244"><mark class="line">		items = append(items, fmt.Sprintf(`&lt;li itemprop=&quot;lens&quot; itemscope&gt;A lens: &lt;a itemprop=&quot;url&quot; href=&quot;lenses/%s/&quot;&gt;&lt;span itemprop=&quot;title&quot;&gt;%s&lt;/span&gt;&lt;/a&gt; &lt;span class=&quot;meta&quot;&gt;%s&lt;/span&gt;&lt;/li&gt;`, esc(l.Name), inline(l.Title), lensCount(l)))</mark></code></pre>
+</div>
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Jeff, then Claude</span>):</strong> the home page's Now showed &quot;Magnets: 0 items&quot; for a lens
+holding seven paragraphs. A lens with no references and some prose says &quot;notes only&quot;;
+one with both says its count. <code>itemCount</code> keeps its value.</p>
+</div>
+</section>
+<section class="entry" id="the-guide-says-a-snapshot-s-bullets-are-its-evidence-and-prose-lists-are-numbered" itemprop="entry" itemscope>
+<h2><a class="self" href="#the-guide-says-a-snapshot-s-bullets-are-its-evidence-and-prose-lists-are-numbered"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">The guide says a snapshot's bullets are its evidence, and prose lists are numbered</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">guide.md › Working with plans › Snapshots › Writing one</code> <a rel="anchored-at" itemprop="place" href="../../files/guide.md/">file page</a></p>
+<div class="views"><figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">base</span>
+<data itemprop="commit" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">guide.md</code>
+<meta itemprop="matches" content="0"><meta itemprop="startLine" content="312"><meta itemprop="endLine" content="338">
+<span class="note" itemprop="note"><code>Working with plans › Snapshots › Writing one</code> at lines 312–338; no quote, so this is where it starts</span>
+</figcaption>
+<meta itemprop="codeStart" content="312"><pre itemprop="code" data-start="312"><code style="counter-reset: line 311"><span class="line">### Writing one</span>
+<span class="line"></span>
+<span class="line">```markdown</span>
+<span class="line">---</span>
+<span class="line">at: 49786b2</span>
+<span class="line">---</span>
+<span class="line"></span></code></pre>
+</figure>
+<figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">as-built head</span>
+<data itemprop="commit" value="b9de38e268cc704ec052ad14b6324cd9e5163487"><code>b9de38e</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">guide.md</code>
+<meta itemprop="matches" content="0"><meta itemprop="startLine" content="312"><meta itemprop="endLine" content="356">
+<span class="note" itemprop="note"><code>Working with plans › Snapshots › Writing one</code> at lines 312–356; no quote, so this is where it starts</span>
+</figcaption>
+<meta itemprop="codeStart" content="312"><pre itemprop="code" data-start="312"><code style="counter-reset: line 311"><span class="line">### Writing one</span>
+<span class="line"></span>
+<span class="line">```markdown</span>
+<span class="line">---</span>
+<span class="line">at: 49786b2</span>
+<span class="line">---</span>
+<span class="line"></span></code></pre>
+</figure>
+<figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">guide.md</code>
+<meta itemprop="matches" content="0"><meta itemprop="startLine" content="312"><meta itemprop="endLine" content="356"><meta itemprop="sameAs" content="b9de38e">
+<span class="note" itemprop="note">same as at <code>b9de38e</code></span>
+</figcaption>
+
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> writing &quot;a change across people&quot;, two bulleted lists in
+its prose became five broken references. A lens line may be a reference without
+backticks, so the shape of a bullet can't tell prose from evidence. <code>check</code> already says
+when it happens. Saying it in the guide is the fix.</p>
+</div>
+</section>
+<section class="entry" id="telling-a-prose-bullet-from-evidence-by-its-shape" itemprop="entry" itemscope>
+<h2><a class="self" href="#telling-a-prose-bullet-from-evidence-by-its-shape"><span class="kind kind-decline" itemprop="kind">Decline</span>: <span itemprop="title">Telling a prose bullet from evidence by its shape</span></a></h2>
+
+
+
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> it would mean references in backticks only, which breaks
+lenses written the other way. Not worth it for a rule one sentence can carry.</p>
+</div>
+</section>
+<section class="entry" id="the-guide-names-the-prose-a-view-has-used-so-far" itemprop="entry" itemscope>
+<h2><a class="self" href="#the-guide-names-the-prose-a-view-has-used-so-far"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">The guide names the prose a view has used so far</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">guide.md › Working with plans › Snapshots › Writing one</code> <a rel="anchored-at" itemprop="place" href="../../files/guide.md/">file page</a></p>
+<div class="views"><figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">base</span>
+<data itemprop="commit" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">guide.md</code>
+<meta itemprop="matches" content="0"><meta itemprop="startLine" content="312"><meta itemprop="endLine" content="338">
+<span class="note" itemprop="note"><code>Working with plans › Snapshots › Writing one</code> at lines 312–338; no quote, so this is where it starts</span>
+</figcaption>
+<meta itemprop="codeStart" content="312"><pre itemprop="code" data-start="312"><code style="counter-reset: line 311"><span class="line">### Writing one</span>
+<span class="line"></span>
+<span class="line">```markdown</span>
+<span class="line">---</span>
+<span class="line">at: 49786b2</span>
+<span class="line">---</span>
+<span class="line"></span></code></pre>
+</figure>
+<figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">as-built head</span>
+<data itemprop="commit" value="b9de38e268cc704ec052ad14b6324cd9e5163487"><code>b9de38e</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">guide.md</code>
+<meta itemprop="matches" content="0"><meta itemprop="startLine" content="312"><meta itemprop="endLine" content="356">
+<span class="note" itemprop="note"><code>Working with plans › Snapshots › Writing one</code> at lines 312–356; no quote, so this is where it starts</span>
+</figcaption>
+<meta itemprop="codeStart" content="312"><pre itemprop="code" data-start="312"><code style="counter-reset: line 311"><span class="line">### Writing one</span>
+<span class="line"></span>
+<span class="line">```markdown</span>
+<span class="line">---</span>
+<span class="line">at: 49786b2</span>
+<span class="line">---</span>
+<span class="line"></span></code></pre>
+</figure>
+<figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">guide.md</code>
+<meta itemprop="matches" content="0"><meta itemprop="startLine" content="312"><meta itemprop="endLine" content="356"><meta itemprop="sameAs" content="b9de38e">
+<span class="note" itemprop="note">same as at <code>b9de38e</code></span>
+</figcaption>
+
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Jeff and Claude</span>):</strong> today's seven views settled on the same parts, written as
+plain prose with no format change: &quot;Read this when&quot;, &quot;How sure we are&quot; (the trials, and
+what they didn't settle), &quot;Evidence wanted&quot;, &quot;What it's for&quot; (how it ends: graduated or
+abandoned), and &quot;Against:&quot; in an evidence note. The guide offers them as what's worked,
+not as required fields.</p>
+</div>
+</section>
+<section class="entry" id="each-piece-of-a-snapshot-s-evidence-has-an-id" itemprop="entry" itemscope>
+<h2><a class="self" href="#each-piece-of-a-snapshot-s-evidence-has-an-id"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">Each piece of a snapshot's evidence has an id</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/site/snapshot.go</code> <a rel="anchored-at" itemprop="place" href="../../files/internal/site/snapshot.go/">file page</a></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">&lt;li itemprop=&quot;evidence&quot; itemscope&gt;</code></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">base</span>
+<data itemprop="commit" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/snapshot.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="506"><meta itemprop="endLine" content="506"></span>
+<span class="note" itemprop="note">quote at line 506</span>
+</figcaption>
+<meta itemprop="codeStart" content="503"><pre itemprop="code" data-start="503"><code style="counter-reset: line 502"><span class="line">				explained = fmt.Sprintf(`&lt;p class=&quot;pair&quot;&gt;Explained by: %s.&lt;/p&gt;`, strings.Join(links, &quot;; &quot;))</span>
+<span class="line">			}</span>
+<span class="line">		}</span>
+<mark class="line">		items = append(items, fmt.Sprintf(`&lt;li itemprop=&quot;evidence&quot; itemscope&gt;</mark>
+<span class="line">%s%s%s&lt;/li&gt;`, anchorHTML(here, nil, it.Anchor), note, explained))</span>
+<span class="line">	}</span>
+<span class="line"></span></code></pre>
+</figure>
+<figure class="view status-not-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">as-built head</span>
+<data itemprop="commit" value="b9de38e268cc704ec052ad14b6324cd9e5163487"><code>b9de38e</code></data>
+<span class="status" itemprop="status">not-found</span>
+<code class="file" itemprop="file">internal/site/snapshot.go</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">quote not found at <code>b9de38e</code></span>
+</figcaption>
+
+</figure>
+<figure class="view status-not-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="status" itemprop="status">not-found</span>
+<code class="file" itemprop="file">internal/site/snapshot.go</code>
+<meta itemprop="matches" content="0"><meta itemprop="sameAs" content="b9de38e">
+<span class="note" itemprop="note">same as at <code>b9de38e</code></span>
+</figcaption>
+
+<div class="trace" itemprop="trace" itemscope>
+<p class="meta"><meta itemprop="from" content="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><meta itemprop="how" content="replaced"><meta itemprop="file" content="internal/site/snapshot.go"><meta itemprop="startLine" content="506"><meta itemprop="endLine" content="507"><meta itemprop="markedLine" content="506">Traced through git’s diffs: <span itemprop="note">Since <code>0ae0cae</code>, its lines were replaced by <code>internal/site/snapshot.go</code> lines 506–507, and line 506 is most like it.</span></p>
+<meta itemprop="codeStart" content="506"><pre itemprop="code" data-start="506"><code style="counter-reset: line 505"><mark class="line">		items = append(items, fmt.Sprintf(`&lt;li itemprop=&quot;evidence&quot; itemscope id=&quot;evidence-%d&quot;&gt;</mark>
+<span class="line">%s%s%s&lt;/li&gt;`, len(items)+1, anchorHTML(here, nil, it.Anchor), note, explained))</span></code></pre>
+</div>
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Jeff, then Claude</span>):</strong> so one item, an Against note especially, can be linked:
+<code>snapshots/&lt;topic&gt;/#evidence-3</code>. Numbered from 1 in the file's order.</p>
+</div>
+</section>
+<section class="entry" id="the-header-links-guides-when-the-repository-has-guides" itemprop="entry" itemscope>
+<h2><a class="self" href="#the-header-links-guides-when-the-repository-has-guides"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">The header links <code>guides/</code> when the repository has guides</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/site/render.go</code> <a rel="anchored-at" itemprop="place" href="../../files/internal/site/render.go/">file page</a></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">&lt;span class=&quot;links&quot;&gt;&lt;a class=&quot;home-link&quot; href=&quot;%s&quot;&gt;home&lt;/a&gt;</code></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">base</span>
+<data itemprop="commit" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="972"><meta itemprop="endLine" content="972"></span>
+<span class="note" itemprop="note">quote at line 972</span>
+</figcaption>
+<meta itemprop="codeStart" content="969"><pre itemprop="code" data-start="969"><code style="counter-reset: line 968"><span class="line">&lt;body&gt;</span>
+<span class="line">&lt;header class=&quot;provenance&quot; itemscope&gt;</span>
+<span class="line">%s</span>
+<mark class="line">&lt;span class=&quot;links&quot;&gt;&lt;a class=&quot;home-link&quot; href=&quot;%s&quot;&gt;home&lt;/a&gt;</mark>
+<span class="line">&lt;a rel=&quot;help&quot; href=&quot;%s&quot;&gt;guide&lt;/a&gt;</span>
+<span class="line">&lt;a class=&quot;profile-link&quot; href=&quot;%s&quot;&gt;profile&lt;/a&gt;</span>
+<span class="line">&lt;a class=&quot;views-link&quot; href=&quot;%s&quot;&gt;views&lt;/a&gt;%s&lt;/span&gt;</span></code></pre>
+</figure>
+<figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">as-built head</span>
+<data itemprop="commit" value="b9de38e268cc704ec052ad14b6324cd9e5163487"><code>b9de38e</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="997"><meta itemprop="endLine" content="997"></span>
+<span class="note" itemprop="note">quote at line 997</span>
+</figcaption>
+<meta itemprop="codeStart" content="994"><pre itemprop="code" data-start="994"><code style="counter-reset: line 993"><span class="line">&lt;body&gt;</span>
+<span class="line">&lt;header class=&quot;provenance&quot; itemscope&gt;</span>
+<span class="line">%s</span>
+<mark class="line">&lt;span class=&quot;links&quot;&gt;&lt;a class=&quot;home-link&quot; href=&quot;%s&quot;&gt;home&lt;/a&gt;</mark>
+<span class="line">&lt;a rel=&quot;help&quot; href=&quot;%s&quot;&gt;guide&lt;/a&gt;</span>
+<span class="line">&lt;a class=&quot;profile-link&quot; href=&quot;%s&quot;&gt;profile&lt;/a&gt;</span>
+<span class="line">&lt;a class=&quot;views-link&quot; href=&quot;%s&quot;&gt;views&lt;/a&gt;%s%s&lt;/span&gt;</span></code></pre>
+</figure>
+<figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="997"><meta itemprop="endLine" content="997"></span><meta itemprop="sameAs" content="b9de38e">
+<span class="note" itemprop="note">same as at <code>b9de38e</code></span>
+</figcaption>
+
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Jeff, then Claude</span>):</strong> &quot;Everything, listed&quot; is below the fold for a person.
+With no guides of its own, <code>guides/</code> holds only &quot;Using phoropter&quot;, which <code>guide</code> already
+links, so the header stays as it is.</p>
+</div>
+</section>
+<section class="entry" id="everything-listed-is-a-navigation-landmark" itemprop="entry" itemscope>
+<h2><a class="self" href="#everything-listed-is-a-navigation-landmark"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">&quot;Everything, listed&quot; is a navigation landmark</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/site/render.go</code> <a rel="anchored-at" itemprop="place" href="../../files/internal/site/render.go/">file page</a></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">&lt;h2&gt;Everything, listed&lt;/h2&gt;</code></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">base</span>
+<data itemprop="commit" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="174"><meta itemprop="endLine" content="174"></span>
+<span class="note" itemprop="note">quote at line 174</span>
+</figcaption>
+<meta itemprop="codeStart" content="171"><pre itemprop="code" data-start="171"><code style="counter-reset: line 170"><span class="line">&lt;p&gt;Every guess, answered or not, with what followed it: &lt;a rel=&quot;index&quot; href=&quot;%s&quot;&gt;guesses&lt;/a&gt;.&lt;/p&gt;</span>
+<span class="line">&lt;/section&gt;</span>
+<span class="line">&lt;section&gt;</span>
+<mark class="line">&lt;h2&gt;Everything, listed&lt;/h2&gt;</mark>
+<span class="line">&lt;ul&gt;</span>
+<span class="line">%s</span>
+<span class="line">%s</span></code></pre>
+</figure>
+<figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">as-built head</span>
+<data itemprop="commit" value="b9de38e268cc704ec052ad14b6324cd9e5163487"><code>b9de38e</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="175"><meta itemprop="endLine" content="175"></span>
+<span class="note" itemprop="note">quote at line 175</span>
+</figcaption>
+<meta itemprop="codeStart" content="172"><pre itemprop="code" data-start="172"><code style="counter-reset: line 171"><span class="line">&lt;/section&gt;</span>
+<span class="line">&lt;section&gt;</span>
+<span class="line">&lt;nav aria-label=&quot;Everything, listed&quot;&gt;</span>
+<mark class="line">&lt;h2&gt;Everything, listed&lt;/h2&gt;</mark>
+<span class="line">&lt;ul&gt;</span>
+<span class="line">%s</span>
+<span class="line">%s</span></code></pre>
+</figure>
+<figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="175"><meta itemprop="endLine" content="175"></span><meta itemprop="sameAs" content="b9de38e">
+<span class="note" itemprop="note">same as at <code>b9de38e</code></span>
+</figcaption>
+
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> a <code>&lt;nav aria-label&gt;</code> lets a screen reader or an agent jump
+to it, and lets CSS place it anywhere without making the page read differently by ear
+than by eye.</p>
+</div>
+</section>
+<section class="entry" id="the-front-door-takes-the-readme-s-next-paragraph-when-the-first-ends-with-a-colon" itemprop="entry" itemscope>
+<h2><a class="self" href="#the-front-door-takes-the-readme-s-next-paragraph-when-the-first-ends-with-a-colon"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">The front door takes the README's next paragraph when the first ends with a colon</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/site/render.go</code> <a rel="anchored-at" itemprop="place" href="../../files/internal/site/render.go/">file page</a></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">func readmeHTML(s *Site) string {</code></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">base</span>
+<data itemprop="commit" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="259"><meta itemprop="endLine" content="259"></span>
+<span class="note" itemprop="note">quote at line 259</span>
+</figcaption>
+<meta itemprop="codeStart" content="256"><pre itemprop="code" data-start="256"><code style="counter-reset: line 255"><span class="line">// anything but a URL keep only their text, since the README's relative</span>
+<span class="line">// links mean nothing on these pages. A README that opens with something</span>
+<span class="line">// other than prose after its headings (a badge, HTML, a list) gives nothing.</span>
+<mark class="line">func readmeHTML(s *Site) string {</mark>
+<span class="line">	cx := s.Context</span>
+<span class="line">	out, _ := cx.Repo.git(&quot;ls-tree&quot;, &quot;--name-only&quot;, cx.Generated.SHA)</span>
+<span class="line">	file := &quot;&quot;</span></code></pre>
+</figure>
+<figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">as-built head</span>
+<data itemprop="commit" value="b9de38e268cc704ec052ad14b6324cd9e5163487"><code>b9de38e</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="261"><meta itemprop="endLine" content="261"></span>
+<span class="note" itemprop="note">quote at line 261</span>
+</figcaption>
+<meta itemprop="codeStart" content="258"><pre itemprop="code" data-start="258"><code style="counter-reset: line 257"><span class="line">// anything but a URL keep only their text, since the README's relative</span>
+<span class="line">// links mean nothing on these pages. A README that opens with something</span>
+<span class="line">// other than prose after its headings (a badge, HTML, a list) gives nothing.</span>
+<mark class="line">func readmeHTML(s *Site) string {</mark>
+<span class="line">	cx := s.Context</span>
+<span class="line">	out, _ := cx.Repo.git(&quot;ls-tree&quot;, &quot;--name-only&quot;, cx.Generated.SHA)</span>
+<span class="line">	file := &quot;&quot;</span></code></pre>
+</figure>
+<figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">internal/site/render.go</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="261"><meta itemprop="endLine" content="261"></span><meta itemprop="sameAs" content="b9de38e">
+<span class="note" itemprop="note">same as at <code>b9de38e</code></span>
+</figcaption>
+
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> software-center's opening ends &quot;a place to try an idea:&quot;,
+and the idea is the next paragraph, so the home page stopped mid-thought. A README
+isn't written for phoropter's home page, and a colon is a promise of what follows.</p>
+</div>
+</section>
+<section class="entry" id="the-pages-workflow-packages-the-site-itself" itemprop="entry" itemscope>
+<h2><a class="self" href="#the-pages-workflow-packages-the-site-itself"><span class="kind kind-decision" itemprop="kind">Decision</span>: <span itemprop="title">The Pages workflow packages the site itself</span></a></h2>
+
+
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">.github/workflows/site.yml</code> <a rel="anchored-at" itemprop="place" href="../../files/.github/workflows/site.yml/">file page</a></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">uses: actions/upload-pages-artifact@v3</code></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">base</span>
+<data itemprop="commit" value="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><code>0ae0cae</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">.github/workflows/site.yml</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="36"><meta itemprop="endLine" content="36"></span>
+<span class="note" itemprop="note">quote at line 36</span>
+</figcaption>
+<meta itemprop="codeStart" content="33"><pre itemprop="code" data-start="33"><code style="counter-reset: line 32"><span class="line">          go install ./cmd/phoropter-index-scip-go</span>
+<span class="line">          go install github.com/scip-code/scip-go/cmd/scip-go@latest</span>
+<span class="line">      - run: phoropter build --out site</span>
+<mark class="line">      - uses: actions/upload-pages-artifact@v3</mark>
+<span class="line">        with:</span>
+<span class="line">          path: site</span>
+<span class="line">      - id: deploy</span></code></pre>
+</figure>
+<figure class="view status-not-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">as-built head</span>
+<data itemprop="commit" value="b9de38e268cc704ec052ad14b6324cd9e5163487"><code>b9de38e</code></data>
+<span class="status" itemprop="status">not-found</span>
+<code class="file" itemprop="file">.github/workflows/site.yml</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">quote not found at <code>b9de38e</code></span>
+</figcaption>
+
+</figure>
+<figure class="view status-not-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="09eddad3d7705e79361dbe412856eb6cc80a3beb"><code>09eddad</code></data>
+<span class="status" itemprop="status">not-found</span>
+<code class="file" itemprop="file">.github/workflows/site.yml</code>
+<meta itemprop="matches" content="0"><meta itemprop="sameAs" content="b9de38e">
+<span class="note" itemprop="note">same as at <code>b9de38e</code></span>
+</figcaption>
+
+<div class="trace" itemprop="trace" itemscope>
+<p class="meta"><meta itemprop="from" content="0ae0caeb9dabdbcd15c4103dfc1c66f18c431df0"><meta itemprop="how" content="replaced"><meta itemprop="file" content=".github/workflows/site.yml"><meta itemprop="startLine" content="36"><meta itemprop="endLine" content="39"><meta itemprop="markedLine" content="39">Traced through git’s diffs: <span itemprop="note">Since <code>0ae0cae</code>, its lines were replaced by <code>.github/workflows/site.yml</code> lines 36–39, and line 39 is most like it.</span></p>
+<meta itemprop="codeStart" content="36"><pre itemprop="code" data-start="36"><code style="counter-reset: line 35"><span class="line">      # Packaged here, not with actions/upload-pages-artifact: that leaves out .github/,</span>
+<span class="line">      # and a plan can anchor a file there (pongee).</span>
+<span class="line">      - run: tar --dereference --hard-dereference --directory site -cf &quot;$RUNNER_TEMP/artifact.tar&quot; .</span>
+<mark class="line">      - uses: actions/upload-artifact@v4</mark></code></pre>
+</div>
+</figure></div>
+</div>
+<div class="reason" itemprop="reason"><p><strong>Because (<span itemprop="source">Claude, not asked</span>):</strong> the upload action leaves out <code>.github/</code>, so the page for
+the workflow file itself was a 404 on both published sites (<code>.gitignore</code>, <code>.norn</code> and
+<code>.loom</code> were served). Tarring <code>site/</code> and uploading it as the <code>github-pages</code> artifact is
+what the action does, without the exclusion. The guide's example changes the same way.</p>
+</div>
+</section>
+<section class="entry" id="the-next-deploy-serves-files-github-workflows-site-yml" itemprop="entry" itemscope>
+<h2><a class="self" href="#the-next-deploy-serves-files-github-workflows-site-yml"><span class="kind kind-guess" itemprop="kind">Guess</span>: <span itemprop="title">The next deploy serves <code>files/.github/workflows/site.yml/</code></span></a></h2>
+<p class="pair">Answered in <a rel="answered-by" itemprop="answeredBy" href="../../plans/pongee/as-built/#the-next-deploy-serves-files-github-workflows-site-yml">the as-built</a>: <span class="note">no verdict (it doesn’t open with held, disproved, partly disproved, or not tested)</span>.</p>
+
+
+<div class="reason" itemprop="reason"><p><strong>Disproved if:</strong> after this lands and Jeff pushes, that page is still a 404.</p>
+</div>
+</section>
+<aside class="annotation" itemprop="annotation" itemscope>
+<p class="meta" itemprop="heading">Guess: The next deploy serves `files/.github/workflows/site.yml/`</p>
+<blockquote itemprop="quote">## Guess: The next deploy serves `files/.github/workflows/site.yml/`</blockquote>
+<div itemprop="comment"><p>Held (Claude, measured, 2026-12-13 evening): after Jeff pushed, the page is a 200 on both
+published sites, phoropter's and software-center's. The as-built says &quot;not tested&quot;
+because it landed before the push. Answer it in the next as-built that restates or
+anchors this guess (lisle's way), then delete this note.</p>
+</div>
+</aside>
+</article>
+</main>
+</body>
+</html>

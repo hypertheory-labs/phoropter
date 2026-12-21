@@ -32,6 +32,9 @@ type ServeOptions struct {
 	Store     *Store
 	Guide     Guide
 	OnRebuild func(s *Site, pages int) // after a rebuild is swapped in
+	// Front, when set, is what's served, given the record's own handler: the
+	// workshop beside it at /s/ (serge). The record knows nothing of it.
+	Front func(record http.Handler) http.Handler
 }
 
 type Served struct {
@@ -134,7 +137,11 @@ func Serve(o ServeOptions) (*Served, error) {
 		}
 		port++
 	}
-	srv := &http.Server{Handler: h}
+	var handler http.Handler = h
+	if o.Front != nil {
+		handler = o.Front(h)
+	}
+	srv := &http.Server{Handler: handler}
 	go srv.Serve(ln)
 	return &Served{Port: port, URL: fmt.Sprintf("http://localhost:%d/", port), Pages: pages, Site: s, Server: srv, live: h}, nil
 }

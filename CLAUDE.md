@@ -31,9 +31,12 @@ pace with the work, not coverage.
   `Plan:` trailer. Unplanned ones that `affected --since` says touch anchored ground are
   worth one friendly line ("you redecorated: these entries"), and an offer to write the
   plan afterwards, sourced as reconstructed. Shelf and notes commits don't count.
-- **Phoropter is the record; the workshop is elsewhere** (barathea, a premise). Phoropter
-  reads only the draft and its notes in `drafts/`. Lenses, annotating and notes on old
-  plans are phoropter-ui's. When Jeff hands over a lens saying old plans matter now, read
+- **Phoropter is the record; the workshop is beside it, at `/s/`** (barathea, reworded by
+  serge; a premise). The record reads only the draft and its notes in `drafts/`; lenses,
+  annotating and notes on old plans are the workshop's (`internal/workshop/`, `ui/`). The
+  line is held by the browser: record pages carry `script-src 'none'; form-action 'none';
+  frame-src 'none'`, `/s/` can't be framed, `/api/` needs the page's token, and the record
+  never links into `/s/` or imports `internal/workshop`. When Jeff hands over a lens saying old plans matter now, read
   it before other work and answer in kind: a revisit if their ground moved, a citation in
   the current draft, or a reply. Never edit a landed plan.
 - **Product and record** (bombazine, a premise): code, guides and `published/` are product
@@ -53,10 +56,13 @@ pace with the work, not coverage.
   other than a browser depend on them. Renaming one breaks someone; it's a plan, not a
   tidy-up.
 - **phoropter is Go, one binary** (organdy): `main.go` is the command, `internal/site/` is
-  phoropter itself (plans, resolution, the store, indexers, rendering, the dev server).
-  The TUI is retired (barathea; `phoropter ui` says so), and phoropter-ui
-  (`../phoropter-ui`) reads the site now; what it needs comes as issues. The TypeScript is gone; only the TypeScript
-  indexer is Node, because scip-typescript is. `testdata/golden/` holds sites the Node
+  the record (plans, resolution, the store, indexers, rendering, the dev server), and
+  `internal/workshop/` is the workshop's back end (serge). The client is TypeScript in
+  `ui/` (React, Vite, Deno): after changing it, `deno task build` there and commit
+  `ui/dist/` with the change, since `go install` embeds it and runs no build. `deno task
+  dev` in `ui/` serves `/s/` with hot reload in front of a running `phoropter`. phoropter-ui's
+  repository is the archive, read-only; cite it at `fe1c849`. The TUI is retired. The only
+  other TypeScript is the TypeScript indexer, which is Node because scip-typescript is. `testdata/golden/` holds sites the Node
   version built, and the Go version must match them in microdata.
   `internal/microdata` is a plain WHATWG parser (from the TUI) that the golden test reads with.
 - **`Plan:` trailers** (from 2026-11-20): a commit doing a plan's work ends with
