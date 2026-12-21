@@ -41,9 +41,10 @@ pace with the work, not coverage.
   the current draft, or a reply. Never edit a landed plan.
 - **Product and record** (bombazine, a premise): code, guides and `published/` are product
   and hold no anchors; plans, as-builts and views are record and ground them. Phoropter
-  reaches outside the repository only when someone runs it to. Adopting and publishing
-  are next, in the order bombazine gives, and the working notes are
-  `drafts/lenses/adopting-and-publishing.md` (Jeff's focus) until the last as-built.
+  reaches outside the repository only when someone runs it to. Publishing (`published/`), adopting
+  (`phoropter adopt`, `adopted/`), citing (`cites:`) and the two facing views all exist;
+  software-center and help-desk are the fixtures they were first used on (help-desk's
+  zephyr), and either repository is free to use that way, its code excepted.
 - **The shelf:** `shelf/` holds seeds for later (many from the TUI's old brief); restate
   a seed into a draft when it's picked up, and delete it then.
 - **Norn is gone** (madapolam): it was inspiration, and phoropter does what it did for us
