@@ -5,6 +5,7 @@ import { useContext, useState } from "react";
 import { EnhanceButton, targetOf, ZoomFrom } from "../app/zoom.tsx";
 import { all, type Item, items, text, type Value } from "../microdata/microdata.ts";
 import { HyperLink, usePageContext, withFrom } from "../app/links.tsx";
+import { CodeLine, highlight } from "../app/highlight.tsx";
 import { SafeHtml } from "../app/SafeHtml.tsx";
 import { GenericItem, ValueView } from "./generic.tsx";
 import { AnchorStops, ItemView, register, type RendererProps } from "./registry.tsx";
@@ -177,14 +178,14 @@ function Code({ item }: { item: Item }) {
   return (
     <>
       {codes.map((c, i) => {
-        const lines = (c.kind === "value" ? c.value : "").replace(/\n$/, "").split("\n");
+        const lines = highlight((c.kind === "value" ? c.value : "").replace(/\n$/, ""), text(item, "file"));
         const start = starts[i] ?? 1;
         return (
           <pre key={i} className="code-view overflow-x-auto rounded py-2 text-label leading-5">
             {lines.map((line, j) => (
               <div key={j} className={isMarked(start + j) ? "bg-amber-500/25" : undefined}>
                 <span className="line-number inline-block w-12 select-none pr-3 text-right">{start + j}</span>
-                {line}
+                <CodeLine pieces={line} />
               </div>
             ))}
           </pre>
@@ -230,7 +231,7 @@ function Trace({ item }: RendererProps) {
   const start = Number(text(item, "codeStart") ?? text(item, "startLine") ?? 1);
   const markedLine = Number(text(item, "markedLine") ?? 0);
   const code = all(item, "code")[0];
-  const lines = code?.kind === "value" ? code.value.replace(/\n$/, "").split("\n") : [];
+  const lines = code?.kind === "value" ? highlight(code.value.replace(/\n$/, ""), text(item, "file")) : [];
   return (
     <div className="space-y-1">
       <p className="rounded bg-amber-50 px-2 py-1 text-label text-amber-900">{text(item, "note")}</p>
@@ -239,7 +240,7 @@ function Trace({ item }: RendererProps) {
           {lines.map((line, j) => (
             <div key={j} className={start + j === markedLine ? "bg-amber-500/25" : undefined}>
               <span className="line-number inline-block w-12 select-none pr-3 text-right">{start + j}</span>
-              {line}
+              <CodeLine pieces={line} />
             </div>
           ))}
         </pre>

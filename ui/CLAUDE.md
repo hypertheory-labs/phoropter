@@ -25,7 +25,8 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
   line's buttons have no keys yet.
 - **Colours and sizes come from `src/tokens.css`,** named for their job: the ground's (`ground-*`),
   the text's (`ink`, `ink-soft`, `ink-faint`), five sizes (`text-title` to `text-label`), reading
-  text (`reading`), and the labels' (`mark-*`, through `kindLook` in `src/renderers/marks.tsx`).
+  text (`reading`), the labels' (`mark-*`, through `kindLook` in `src/renderers/marks.tsx`), and code's
+  (`code-*`, through `src/app/highlight.tsx`: comments, strings and keywords, nothing else).
   Use those, not Tailwind's `stone` text or `text-xs`. Surfaces, borders, links, and the amber,
   rose and violet boxes haven't moved yet. Colour never carries a meaning alone, and check both
   themes.

@@ -291,7 +291,7 @@ function Gear() {
           {guide && <Link className={item} to="/s/$" params={{ _splat: resolvePath("", guide.href) }}>the guide</Link>}
           {repository && <a className={item} href={repository.href} target="_blank" rel="noreferrer">the repository <Icon name="external" /></a>}
           <a className={item} href="/s/credits" target="_blank" rel="noreferrer">credits for the icons <Icon name="external" /></a>
-          <a className={item} href="/s/fonts-license.txt" target="_blank" rel="noreferrer">the fonts' licence <Icon name="external" /></a>
+          <a className={item} href="/s/licenses.txt" target="_blank" rel="noreferrer">licences: fonts, code colours <Icon name="external" /></a>
         </span>
       )}
     </span>

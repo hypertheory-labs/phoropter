@@ -95,6 +95,15 @@
   --reading-gap: 0.8em;
 }
 
+/* Code (ninon): three looks, on the code view's dark, which is the same in both themes. Sand and
+   blue, not the usual violet and blue, which are one colour to a green-blind eye. All three read
+   on the quote's amber. */
+:root {
+  --code-comment: oklch(74% 0.012 60);
+  --code-string: oklch(80% 0.1 240);
+  --code-keyword: oklch(86% 0.09 80);
+}
+
 /* Marks: what a label says before it's read (faille). Not a colour per kind: done, declined,
    open, departed, and quiet for the rest. They differ in fill and lightness as well as hue.
    A "-bar" is the same look as a thin stripe beside code, seen on dark and on light. */

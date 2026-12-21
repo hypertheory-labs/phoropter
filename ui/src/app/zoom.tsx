@@ -9,6 +9,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { all, type Item, items, text } from "../microdata/microdata.ts";
 import { pageQuery, postJson, useSettings } from "./api.ts";
 import { HyperLink, sitePath, usePageContext } from "./links.tsx";
+import { CodeLine, highlight } from "./highlight.tsx";
 import { SafeHtml } from "./SafeHtml.tsx";
 import { kindLook, kindStripe } from "../renderers/marks.tsx";
 import { useKeys } from "./keys.tsx";
@@ -451,7 +452,7 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
     );
   }
   if (!code.data) return <p className="p-4 text-detail text-ink-faint">Reading {t.file} at {t.commit.slice(0, 7)}…</p>;
-  const lines = code.data.text.replace(/\n$/, "").split("\n");
+  const lines = highlight(code.data.text.replace(/\n$/, ""), t.file);
   const lo = sel ? Math.min(sel.a, sel.b) : 0, hi = sel ? Math.max(sel.a, sel.b) : 0;
   const bands = standing.flatMap((s) => s.here && "lines" in s.here ? [{ key: s.key, kind: s.kind, a: s.here.lines[0], b: s.here.lines[1] }] : []);
   const activeBand = bands.find((b) => b.key === active);
@@ -505,7 +506,7 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
               >
                 {n}
               </span>
-              <span className="whitespace-pre">{line}</span>
+              <span className="whitespace-pre"><CodeLine pieces={line} /></span>
             </div>
           );
         })}
