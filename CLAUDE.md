@@ -87,7 +87,8 @@ pace with the work, not coverage.
   purpose. Other indexes are cached in `~/.cache/phoropter/`.
   `go install github.com/hypertheory-labs/phoropter@latest` installs it; here,
   `go build -o bin/phoropter .`, and Jeff's `~/.local/bin/phoropter` is a symlink to
-  `bin/phoropter`. A binary built in this repository finds `indexers/` by walking up
+  `bin/phoropter`. An older `go install` copy under mise's Go comes first on PATH here, so
+  run checks as `./bin/phoropter` (buckram: the PATH copy found 3 entries of 79). A binary built in this repository finds `indexers/` by walking up
   from itself; anywhere else, indexers come from `PATH`.
 - **Lenses** (percale): a reader's own subsets of plans in `drafts/lenses/<name>.md`, one
   reference per line in `where:` syntax. Phoropter no longer serves or checks them
