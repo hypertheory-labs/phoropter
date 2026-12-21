@@ -283,7 +283,7 @@ function Gear() {
   return (
     <span className="relative">
       <button type="button" onClick={() => setOpen(!open)} title="The record, the repository, the guide, credits" className="rounded px-1.5 hover:bg-ground-strong hover:text-ground-ink">
-        more
+        <Icon name="gear" className="mr-1" />more
       </button>
       {open && (
         <span className="absolute bottom-full right-0 mb-1.5 flex w-56 flex-col rounded-lg border border-stone-300 bg-white p-1.5 shadow-xl" onClick={() => setOpen(false)}>

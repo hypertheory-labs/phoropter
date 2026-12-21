@@ -13,7 +13,7 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
   short. A change that contradicts one of them is a decision, not styling.
 - **When it needs a plan.** Colour, spacing, type and wording are free: commit them. A plan is
   needed when a change alters what something says or shows, which key does what, or something a
-  view claims: every button on a stop has a key; icons come from one set (NoviAir), named for
+  view claims: every button on a stop has a key; icons come from one set (Lucide), named for
   what they mean, and a new one is added to `src/icons/LICENSE.md`'s list of what changed; the
   record never links into `/s/`, and the client reads the record only through its pages, rels
   and microdata. `phoropter guide` prints the plan format; `phoropter check` checks one.
@@ -21,9 +21,8 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
   build`, then `go build -o bin/phoropter .` at the root), but leave it out of your commits: it
   changes with every client change and would conflict on every merge. It's rebuilt on main after
   the merge.
-- **Before committing:** `deno task check` and `deno task test`. Gaps worth knowing: the status
-  line's buttons have no keys yet, and its theme and "more" (the gear) are words, since the set
-  we borrowed has no icon for them.
+- **Before committing:** `deno task check` and `deno task test`. A gap worth knowing: the status
+  line's buttons have no keys yet.
 - **Colours and sizes come from `src/tokens.css`,** named for their job: the ground's (`ground-*`),
   the text's (`ink`, `ink-soft`, `ink-faint`), five sizes (`text-title` to `text-label`), reading
   text (`reading`), and the labels' (`mark-*`, through `kindLook` in `src/renderers/marks.tsx`).
