@@ -223,7 +223,10 @@ function View({ item }: RendererProps) {
   const entryId = item.element.closest('[itemprop~="entry"]')?.getAttribute("id");
   // Only code: an anchor at a file or a symbol links its place; one at an entry or a plan doesn't.
   const anchorEl = item.element.closest('[itemprop~="anchor"]');
-  const atCode = !anchorEl || !!anchorEl.querySelector('[itemprop~="place"]');
+  // In a view's evidence, an anchor with no entry or plan target is code by definition, whether
+  // or not a plan anchors its file, and enhance reads it from git (sacking).
+  const inEvidence = !!anchorEl?.closest('[itemprop~="evidence"]') && !anchorEl?.querySelector('[itemprop~="target"]');
+  const atCode = !anchorEl || inEvidence || !!anchorEl.querySelector('[itemprop~="place"]');
   const target = atCode ? targetOf(item, from ?? (entryId ? `${ctx.path}#${entryId}` : undefined)) : undefined;
   return (
     <div className="space-y-1 rounded-b rounded-tr bg-white p-2">

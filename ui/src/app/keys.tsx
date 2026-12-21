@@ -10,6 +10,7 @@ import { post } from "../renderers/lenses.tsx";
 import { Library, type LibraryStart } from "./Library.tsx";
 import { KeyList, modeKeys, readMode, StatusLine } from "./modes.tsx";
 import { useRefresh } from "./api.ts";
+import { say } from "./status.ts";
 
 /** Jeff's preference: after a short pause, as nvim's which-key (brocade). */
 const whichKeyDelay = 400;
@@ -178,13 +179,18 @@ function stopButtons(block: HTMLElement | undefined): { el: HTMLElement; label: 
     .slice(0, 9);
 }
 
-/** A key's target: the current entry's own action, or the page's own when there's no entry. */
+/** A key's target: the current stop's own action, or the page's own when no stop is under the
+ * cursor. A stop without the action does nothing: the key never reaches past it to the page's
+ * button, which did something else, silently (sacking). */
 function press(action: string): boolean {
   const block = currentBlock();
-  const button = (block && (own<HTMLElement>(block, `[data-key-action="${action}"]`) ??
-    // An entry's code is drawn as stops inside it: z on the entry enhances the first (wadmal).
-    (action === "zoom" ? block.querySelector<HTMLElement>('[data-key-action="zoom"]') ?? zoomAfter(block) : undefined))) ??
-    document.querySelector<HTMLElement>(`[data-page-actions] [data-key-action="${action}"]`);
+  const ownAction = block &&
+    (own<HTMLElement>(block, `[data-key-action="${action}"]`) ??
+      // An entry's code is drawn as stops inside it: z on the entry enhances the first (wadmal).
+      (action === "zoom" ? block.querySelector<HTMLElement>('[data-key-action="zoom"]') ?? zoomAfter(block) : undefined));
+  // A stop the cursor is on keeps the key; with no cursor placed, the page's own action answers.
+  const onStop = !!cursor?.isConnected && scope().contains(cursor);
+  const button = ownAction ?? (onStop ? undefined : document.querySelector<HTMLElement>(`[data-page-actions] [data-key-action="${action}"]`));
   button?.click();
   return !!button;
 }
@@ -335,13 +341,14 @@ export function KeysProvider({ children }: { children: ReactNode }) {
             e.preventDefault();
             link.click();
             setCursor(undefined);
-          }
+          } else say("Nothing to open here.");
         }
         return;
       }
       // z enhances the stop's code, bare (wadmal): enter goes, shift looks, z enhances.
       if (bare && e.key === "z" && !document.querySelector("[data-zoom]")) {
         if (press("zoom")) e.preventDefault();
+        else say("Nothing to enhance here.");
         return;
       }
       // a on a page (no panels): into a lens, by the stop's "+ lens", which asks which (wadmal).

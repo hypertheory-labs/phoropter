@@ -866,14 +866,19 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
           onFocus={() => setCurrent(1)}
           onClose={() => setStack([])}
           tools={
-            <>
-              <HyperLink
-                href={`/${parseParagraphPanel(second) ? lensPath(parseParagraphPanel(second)!.file) : parseWholePanel(second) ? lensPath(parseWholePanel(second)!) : second === draftWholePath || parseDraftEntry(second) ? "draft/" : second}`}
+            // The record's own page, the one an agent reads, in a new tab (sacking). A lens, or a
+            // lens's paragraph, is only the workshop's, so its panel shows none.
+            parseParagraphPanel(second) || parseWholePanel(second) ? undefined : (
+              <a
+                href={`/${second === draftWholePath || parseDraftEntry(second) ? "draft/" : second}`}
+                target="_blank"
+                rel="noreferrer"
                 className="hover:text-stone-900"
+                title="The record's own page, as an agent reads it, in a new tab"
               >
-                <Icon name="as-a-page" className="mr-1" />as a page
-              </HyperLink>
-            </>
+                record <Icon name="external" />
+              </a>
+            )
           }
         >
           {/* A link followed out of the lens's item leaves the work: it's weighed, raised. */}

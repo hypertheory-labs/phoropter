@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>phoropter · A lens lives for a session, holds what a draft would weigh, and is the workshop's · 7c3a022</title>
+<link rel="profile" href="../../profile/">
+<link rel="help" href="../../guide/">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="provenance local" itemscope>
+Generated from <span itemprop="repository">phoropter</span>
+at <data itemprop="commit" value="7c3a022a0908319303be8c88d012c98bbd337f2b"><code>7c3a022</code></data>
+<span class="meta">7c3a022a0908319303be8c88d012c98bbd337f2b</span>
+<span class="links"><span class="local-badge" itemprop="served">local</span><a class="home-link" href="../../">home</a>
+
+<a rel="help" href="../../guide/">guide</a>
+<a class="profile-link" href="../../profile/">profile</a>
+<a rel="views" class="views-link" href="../../snapshots/">views</a>
+<a rel="repository" href="https://github.com/hypertheory-labs/phoropter">repository</a></span>
+<p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="../../profile/">profile</a> says what they mean.</p>
+</header>
+<main>
+
+<nav><a rel="collection" href="../../">phoropter at 7c3a022</a> · <a rel="up" href="../">views</a></nav>
+<article class="snapshot" itemscope>
+<p class="draft-label">A view, kept as a snapshot: what the pair thinks now about one topic, as of one commit. A view, not testimony.</p>
+<h1 itemprop="title">A lens lives for a session, holds what a draft would weigh, and is the workshop's</h1>
+<dl class="facts">
+<dt>File</dt><dd><code itemprop="file">snapshots/lenses.md</code></dd>
+<dt>Taken at</dt><dd><data itemprop="at" value="2594f23233780c737aa4ac09e7b1bbbcd2cdb846"><code>2594f23</code></data></dd>
+<dt>Last written</dt><dd><data itemprop="taken" value="a2abe1997fd4a7655870cccdca09355f0d888ad1"><code>a2abe19</code></data>, <time itemprop="takenDate" datetime="2026-12-21">2026-12-21</time></dd>
+<dt>Evidence</dt><dd><span itemprop="itemCount">7</span> items, <span itemprop="codeCount">2</span> of them code; <span itemprop="unexplained">1</span> no plan explains yet</dd>
+</dl>
+<div class="snapshot-view"><p><strong>View (<span itemprop="viewSource">Claude, retaken when serge brought the workshop home, from phoropter-ui's last take of lenses and this view's last take after barathea; not yet read by Jeff</span>):</strong></p><div itemprop="snapshotView"><p>a lens is the pair's whiteboard for one session, never testimony, and it belongs to the
+workshop at <code>/s/</code>: the record doesn't read, serve or check one, and a built site never shows
+one. It says where the pair is heading and holds the evidence a draft would weigh, each item
+with a why. It may point at what isn't grounded (another lens, a thought, an issue), because
+it goes; whatever should outlast it lands in a view, a plan or a guide. The workshop arranges
+it by the views that hold its items, and what no view holds is the bucket, the gap a draft is
+about. A lens lives for the session: when a plan lands, what it didn't take is carried into
+the next lens, folded into a view, or let go. Nothing in a lens changes behind anyone's back:
+the other answers with notes beside it, and asks for it to go with a note, carried out
+between sessions. The record still keeps the syntax, one reference per line as <code>where:</code>
+writes it, because a snapshot's evidence is written in it and <code>affected</code> prints its answers
+in it, so the workshop takes them in as lenses. When this view was last taken, the live view
+of lenses was another repository's; now it's here.</p>
+</div></div>
+<div class="intro" itemprop="intro"><p>Read this when the workshop changes what a lens holds or how it ends, when someone asks the
+record to do something with a lens, or when the reference syntax changes.</p>
+<p>How sure we are: the shape is phoropter-ui's, from days of sessions there. In this repository
+lenses have been used the whole time, by hand: the adopting-and-publishing lens was pinned,
+worked and retired in two days, its open items moved to the magnets file. Through the
+workshop here, only the first afternoon.</p>
+<p>Evidence wanted: a lens begun in <code>/s/</code> and ended there, with what it ended in said.</p>
+<p>What it's for: one view of lenses, in the repository that serves them.</p>
+</div>
+<section>
+<h2>Evidence</h2>
+<ol class="evidence">
+<li itemprop="evidence" itemscope id="evidence-1">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">ui/src/renderers/lenses.tsx</code></p>
+<p class="quote"><span class="label">quote</span> <code itemprop="quote">bucket: { item: LensItemText; heldBy: string[]; nearTo: string[] }[];</code></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="7c3a022a0908319303be8c88d012c98bbd337f2b"><code>7c3a022</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">ui/src/renderers/lenses.tsx</code>
+<meta itemprop="matches" content="1"><span itemprop="match" itemscope hidden><meta itemprop="startLine" content="478"><meta itemprop="endLine" content="478"></span>
+<span class="note" itemprop="note">quote at line 478</span>
+</figcaption>
+<meta itemprop="codeStart" content="475"><pre itemprop="code" data-start="475"><code style="counter-reset: line 474"><span class="line"></span>
+<span class="line">interface Arrangement {</span>
+<span class="line">  groups: Group[];</span>
+<mark class="line">  bucket: { item: LensItemText; heldBy: string[]; nearTo: string[] }[];</mark>
+<span class="line">  touches: Touched[];</span>
+<span class="line">}</span>
+<span class="line"></span></code></pre>
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>What no view holds: the gap a draft is about.</p>
+</div><p class="pair">No plan explains this code yet.</p></li>
+<li itemprop="evidence" itemscope id="evidence-2">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">internal/workshop/lensesapi.go</code> <a rel="anchored-at" itemprop="place" href="../../files/internal/workshop/lensesapi.go/">file page</a></p>
+<div class="views"><figure class="view status-no-quote" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="7c3a022a0908319303be8c88d012c98bbd337f2b"><code>7c3a022</code></data>
+<span class="status" itemprop="status">no-quote</span>
+<code class="file" itemprop="file">internal/workshop/lensesapi.go</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the file is here; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>The lens writes, all into <code>drafts/lenses/</code>.</p>
+</div><p class="pair">Explained by: <a rel="anchored-by" itemprop="explainedBy" href="../../plans/serge/as-built/#the-port-is-stricter-than-the-typescript-where-it-was-loose">Changed: The port is stricter than the TypeScript where it was loose</a> <span class="meta">in serge's as-built</span>.</p></li>
+<li itemprop="evidence" itemscope id="evidence-3">
+<div class="anchor cite" itemprop="cites" itemscope>
+<p class="where"><span class="label">cites</span> <a itemprop="url" href="https://github.com/hypertheory-labs/phoropter-ui/blob/fe1c849b7a8c6b7e249df5737e20f48a18047619/snapshots/lenses.md">https://github.com/hypertheory-labs/phoropter-ui/blob/fe1c849b7a8c6b7e249df5737e20f48a18047619/snapshots/lenses.md</a> <span class="meta">at <data itemprop="commit" value="fe1c849b7a8c6b7e249df5737e20f48a18047619">fe1c849</data></span></p>
+<p class="note" itemprop="note">another repository's, at `fe1c849`; phoropter doesn't fetch it, so nothing here is resolved</p>
+</div><div class="note-text" itemprop="note"><p>Its last take there, with how each part was earned.</p>
+</div></li>
+<li itemprop="evidence" itemscope id="evidence-4">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-11-01-percale.md › A lens is a markdown file of references, the syntax `where:` already uses</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/percale/#a-lens-is-a-markdown-file-of-references-the-syntax-where-already-uses">Decision: A lens is a markdown file of references, the syntax <code>where:</code> already uses</a> <span class="meta">in percale</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="7c3a022a0908319303be8c88d012c98bbd337f2b"><code>7c3a022</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-11-01-percale.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in percale; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>The syntax, still the record's.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/not-a-path/drafts-lenses-name-md/"><code>drafts/lenses/&lt;name&gt;.md</code></a></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-5">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-11-20-chambray.md</code></p>
+<p class="target"><span class="label">plan</span> <a rel="anchored-at" itemprop="target" href="../../plans/chambray/"><code>phoropter affected</code>: the plans that bear on a file, or on a change</a> <span class="meta">chambray</span></p>
+</div><div class="note-text" itemprop="note"><p><code>affected</code> prints a lens.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/main.go/"><code>main.go</code></a> <span class="meta">3 entries</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/internal/site/lens.go/"><code>internal/site/lens.go</code></a> <span class="meta">1 entry</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/internal/site/resolve.go/"><code>internal/site/resolve.go</code></a> <span class="meta">1 entry</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-6">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-18-barathea.md › Phoropter stops serving and checking lenses</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/barathea/#phoropter-stops-serving-and-checking-lenses">Decision: Phoropter stops serving and checking lenses</a> <span class="meta">in barathea</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="7c3a022a0908319303be8c88d012c98bbd337f2b"><code>7c3a022</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-18-barathea.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in barathea; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="note-text" itemprop="note"><p>The record's pages still don't.</p>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/internal/site/lens.go/"><code>internal/site/lens.go</code></a> <span class="meta">the whole file</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../symbols/not-at-generated/scip-go-gomod-github-com-hypertheory-labs-phoropter-github-com-hypertheory-labs-phoropter-internal-site-handler-servelens/"><code>handler#serveLens().</code></a> <span class="meta">not there now</span></li>
+<li><a rel="anchored-at" itemprop="reaches" href="../../files/internal/site/plancheck.go/"><code>internal/site/plancheck.go</code></a> <span class="meta">its lines were replaced by <code>internal/site/plancheck.go</code> lines 102–110, and line 102 is most like it</span></li></ul></div></li>
+<li itemprop="evidence" itemscope id="evidence-7">
+<div class="anchor" itemprop="anchor" itemscope>
+
+<p class="where"><span class="label">where</span> <code itemprop="where">plans/2026-12-21-serge.md › Barathea's premise is reworded: the workshop is beside the record, behind `/s/`</code></p>
+<p class="target"><span class="label">entry</span> <a rel="anchored-at" itemprop="target" href="../../plans/serge/#barathea-s-premise-is-reworded-the-workshop-is-beside-the-record-behind-s">Decision: Barathea's premise is reworded: the workshop is beside the record, behind <code>/s/</code></a> <span class="meta">in serge</span></p><div class="views"><figure class="view status-found" itemprop="view" itemscope>
+<figcaption>
+<span class="role" itemprop="role">generated</span>
+<data itemprop="commit" value="7c3a022a0908319303be8c88d012c98bbd337f2b"><code>7c3a022</code></data>
+<span class="status" itemprop="status">found</span>
+<code class="file" itemprop="file">plans/2026-12-21-serge.md</code>
+<meta itemprop="matches" content="0">
+<span class="note" itemprop="note">the entry is in serge; no quote, so nothing to search for</span>
+</figcaption>
+
+</figure></div>
+</div><div class="reaches"><span class="label">reaches</span><ul><li><a rel="anchored-at" itemprop="reaches" href="../../files/premises.md/"><code>premises.md</code></a> <span class="meta">its lines were replaced by <code>premises.md</code> lines 96–103, and line 96 is most like it</span></li></ul></div></li>
+</ol>
+
+</section>
+<section id="since">
+<h2>Since it was taken</h2>
+<p>Nothing added since it was taken touches it: no entry anchors at its evidence, at this snapshot, or at the code its evidence entries are anchored at.</p>
+</section>
+<section>
+<h2>Earlier views</h2>
+<p>The file at each earlier commit that changed it, newest first: <code>git show &lt;commit&gt;:snapshots/lenses.md</code>.</p>
+<ul class="list"><li itemprop="earlier" itemscope><data itemprop="commit" value="3a33156c3f12a9086c0a00c0e55b2e5c168309b4"><code>3a33156</code></data>, <time itemprop="date" datetime="2026-12-18">2026-12-18</time>, <span itemprop="title">A lens is the workshop's; phoropter keeps only its syntax</span>: <span itemprop="snapshotView">a lens is the workshop's: phoropter doesn't read, serve or check one.</span> <span class="meta">(<span itemprop="viewSource">Claude, retaken after barathea, not yet read by Jeff</span>)</span></li>
+<li itemprop="earlier" itemscope><data itemprop="commit" value="3ca0a12b750a28c6ea0f51f66cf87a1bdf724506"><code>3ca0a12</code></data>, <time itemprop="date" datetime="2026-12-13">2026-12-13</time>, <span itemprop="title">Lenses</span>: <span itemprop="snapshotView">a lens is one reader's gathering for a question: a markdown file in <code>drafts/lenses/</code>, one reference per line in the syntax <code>where:</code> uses, with notes under any item and prose after the list.</span> <span class="meta">(<span itemprop="viewSource">Jeff and Claude</span>)</span></li></ul>
+</section>
+</article>
+</main>
+</body>
+</html>

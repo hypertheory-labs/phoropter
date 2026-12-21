@@ -12,6 +12,7 @@ import { all, type Item, items, text } from "../microdata/microdata.ts";
 import { CopyAction, SnapshotPage } from "./copy.tsx";
 import { GenericItem } from "./generic.tsx";
 import { labelled } from "./lenses.tsx";
+import { codeKind } from "./evidence.ts";
 import { ItemView, register, type RendererProps } from "./registry.tsx";
 
 /** The text phoropter puts beside a link, as the profile says it does ("as text beside it"). */
@@ -56,6 +57,22 @@ function linesIn(now: string): { start?: number; end?: number } {
   return m ? { start: Number(m[1]), end: Number(m[2] ?? m[1]) } : {};
 }
 
+/** A citation in a view's evidence (sacking): its address, opened in a new tab, and its commit. */
+function Citation({ cite }: { cite: Item }) {
+  const url = all(cite, "url")[0];
+  const href = url?.kind === "value" ? url.value : undefined;
+  const commit = text(cite, "commit");
+  return (
+    <>
+      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">citation</span>
+      {href
+        ? <a href={href} target="_blank" rel="noreferrer" className="break-all text-sm text-sky-800 hover:underline">{href}</a>
+        : <code className="text-sm">{text(cite, "written")}</code>}
+      <span className="text-xs text-stone-500">{commit ? `at ${commit.slice(0, 7)}` : "at no commit"}</span>
+    </>
+  );
+}
+
 function Evidence({ item }: { item: Item }) {
   const ctx = usePageContext();
   const head = useHeadCommit(ctx.site);
@@ -70,7 +87,9 @@ function Evidence({ item }: { item: Item }) {
   const reaches = all(item, "reaches");
   const explainedBy = all(item, "explainedBy");
   const other = all(item, "snapshotEvidence")[0];
-  const isCode = !target && !other;
+  // Another repository's page or file (cretonne): never resolved, never code.
+  const cite = items(item, "cites")[0];
+  const isCode = !target && !other && !cite;
   const [kind, ...rest] = (target?.element.textContent ?? "").split(":");
   const title = rest.join(":").trim();
   return (
@@ -91,9 +110,11 @@ function Evidence({ item }: { item: Item }) {
               <HyperLink href={other.value} className="font-medium text-sky-800 hover:underline">{other.element.textContent}</HyperLink>
             </>
           )
+          : cite
+          ? <Citation cite={cite} />
           : (
             <>
-              <span className="rounded bg-stone-200 px-1.5 py-0.5 text-xs font-semibold text-stone-700">code</span>
+              <span className="rounded bg-stone-200 px-1.5 py-0.5 text-xs font-semibold text-stone-700">{codeKind(where, generated)}</span>
               <code className="text-sm">{where}</code>
             </>
           )}
