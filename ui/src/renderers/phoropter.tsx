@@ -86,19 +86,21 @@ const entryShown = ["kind", "title", "anchor", "reason", "source", "verdict", "a
 
 function Entry({ item }: RendererProps) {
   return (
-    <section className="space-y-2 rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
+    <section className="space-y-3 rounded-lg border border-stone-200 bg-white p-4 shadow-sm">
       <h2 className="flex items-baseline gap-2 text-heading font-semibold">
         <KindBadge kind={text(item, "kind")} />
         <Rich item={item} name="title" as="span" />
       </h2>
-      {items(item, "anchor").map((a, i) => <ItemView key={i} name="anchor" item={a} />)}
+      {/* The reason first, then what it can be checked against (the file has them the other way). */}
       <Rich item={item} name="reason" className="reading" />
       {text(item, "verdict") && (
         <p className="text-detail">
           <span className="font-mono text-label text-ink-faint">verdict</span> <strong>{text(item, "verdict")}</strong>
         </p>
       )}
-      <Links item={item} names={["answeredBy", "answers", "anchoredBy"]} />
+      <Links item={item} names={["answeredBy", "answers"]} />
+      {items(item, "anchor").map((a, i) => <ItemView key={i} name="anchor" item={a} />)}
+      <Links item={item} names={["anchoredBy"]} />
       <Leftovers item={item} shown={entryShown} />
     </section>
   );
