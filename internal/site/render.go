@@ -688,7 +688,8 @@ func entryHTML(here string, d *Doc, e *ResolvedEntry) string {
 }
 
 // entryAnchorsHTML is an entry with something after each anchor, for the
-// draft page (poplin).
+// draft page (poplin). The reason comes first, then the verdict, the
+// anchors, and what anchors at the entry, as in the workshop (georgine).
 func entryAnchorsHTML(here string, d *Doc, e *ResolvedEntry, after func(string, *ResolvedAnchor) string) string {
 	heading := fmt.Sprintf(`<span itemprop="title">%s</span>`, inline(e.Title))
 	if e.Kind != "" {
@@ -715,7 +716,7 @@ func entryAnchorsHTML(here string, d *Doc, e *ResolvedEntry, after func(string, 
 %s
 %s
 %s
-</section>`, e.Slug, e.Slug, heading, pairHTML(here, e), anchoredByHTML(here, e), strings.Join(anchors, "\n"), reason)
+</section>`, e.Slug, e.Slug, heading, reason, pairHTML(here, e), strings.Join(anchors, "\n"), anchoredByHTML(here, e))
 }
 
 var sourceLeadRE = regexp.MustCompile(`^<p><strong>(Because|Answer) \((.*?)\):</strong>`)
