@@ -128,10 +128,12 @@ function SitePage() {
 
 const root = createRootRoute({ component: Shell });
 const home = createRoute({ getParentRoute: () => root, path: "/", component: Home });
+// The workshop's own address, now that phoropter serves it at /s/ (serge): home too.
+const workshopHome = createRoute({ getParentRoute: () => root, path: "/s", component: Home });
 const page = createRoute({ getParentRoute: () => root, path: "/s/$site/$", component: SitePage });
 
 export const router = createRouter({
-  routeTree: root.addChildren([home, page]),
+  routeTree: root.addChildren([home, workshopHome, page]),
   trailingSlash: "preserve",
 });
 
