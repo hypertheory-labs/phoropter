@@ -14,8 +14,8 @@ The plan format itself is in [`published/guide.md`](published/guide.md), and eve
 
 ## Install
 
-phoropter is one Go binary, with the terminal reader inside. You need git, and Go 1.25+
-to build it.
+phoropter is one Go binary: the record, and the workshop the pair works in, served side
+by side. You need git, and Go 1.25+ to build it.
 
 ```sh
 go install github.com/hypertheory-labs/phoropter@latest
@@ -56,8 +56,8 @@ phoropter
 
 `phoropter init` prints what to do next. After that, `phoropter` finds the repository's
 root, builds the site at `HEAD`, serves it on `http://localhost:4173/` (or the next free
-port), and prints the address. `phoropter url` prints it again, from anywhere in the
-repository. As commits land, the site follows `HEAD`. In a terminal, `h` + enter lists
+port), and prints the address, and the workshop's, at `/s/`. `phoropter url` prints the
+first again, from anywhere in the repository, and `phoropter ui` the second. As commits land, the site follows `HEAD`. In a terminal, `h` + enter lists
 keys to rebuild, open the browser, print the address, or quit. Usually your agent runs
 it, in the background, and one server lasts the session. With no plans yet, the home
 page says how to start. After that it's short on purpose, since an agent reads it
@@ -71,8 +71,7 @@ A day's loop:
    nothing. Usually the agent writes it. Commit it before the work starts. The guide
    says what goes in it.
 2. **When you want to think it through first, make it a draft:** `drafts/plan.draft.md`,
-   one at a time. Open it at `draft/` on the site, or in
-   [phoropter-ui](https://github.com/hypertheory-labs/phoropter-ui). Annotate it there,
+   one at a time. Read it at `draft/` on the site, and annotate it in the workshop (`/s/`),
    or in an editor that speaks the annotating agreement. Notes go in `drafts/plan.draft.notes.md`. When it's ready, the draft
    converts into a plan, and the draft and its notes are deleted.
 3. **Do the work.**
@@ -84,13 +83,14 @@ A day's loop:
 
 **`drafts/` in git:** ignore it if you work alone or as a pair on main. Commit it on a
 branch when a teammate or a mentor should read a draft before anything is decided.
-Phoropter reads only the draft and its notes there; the rest of `drafts/` belongs to
-whatever tool you work in.
+The record reads only the draft and its notes there; the rest of `drafts/` is the
+workshop's (lenses and their notes), or whatever other tool you work in.
 
 **Lenses:** a lens is your own subset of plans and entries, like "auth" or "what this
 work should keep in mind": a title and one reference per line, in the syntax a plan's
 `where:` uses, each optionally followed by a note. Lenses are the workshop's, not the
-record's: phoropter-ui keeps them in `drafts/lenses/`, and phoropter doesn't read them.
+record's: the workshop at `/s/` keeps them in `drafts/lenses/`, and the record's pages
+never show them.
 
 **What bears on a file or a change:** `phoropter affected <file>…` lists every plan
 entry anchored in those files, symbol anchors included, and `phoropter affected --since
@@ -130,15 +130,51 @@ changes: the format comes from the binary, and the conventions from your own fir
 If you pasted the longer block this section used to hold, replace it with the pointer
 and run `phoropter init`.
 
-## Reading it elsewhere
+## The workshop
 
-[phoropter-ui](https://github.com/hypertheory-labs/phoropter-ui) is a desktop reader for
-the same site, and where lenses and annotating live. It reads the served pages and
-nothing else, through the [profile](https://hypertheory-labs.github.io/phoropter/profile/).
-The terminal reader that used to ship as `phoropter ui` is retired.
+Served, phoropter also serves the workshop at `/s/`: the app the pair works in, with
+sessions and lenses, the draft and its notes, views to tend, and code at any commit, all
+from the keyboard. It writes only into `drafts/` and its settings file
+(`~/.config/phoropter/settings.json`), and reads the repository through git without
+changing it. The record's pages never link to it, so the terminal says where it is.
+`phoropter --no-workshop` serves the record alone. It came from phoropter-ui, whose
+repository is now the archive of how it was made.
+
+Anything else can read the same site: every page is HTML with link relations and
+microdata, defined by the [profile](https://hypertheory-labs.github.io/phoropter/profile/).
+The terminal reader that used to ship as `phoropter ui` is retired; `phoropter ui` prints
+the workshop's address now.
 
 ## Publishing
 
-`phoropter build` writes the static site to `site/`. It holds plans and their code,
-never drafts or notes. Publishing it, to GitHub Pages or anywhere static, is a seed in
-`shelf/pages.md`.
+`phoropter build` writes the static site to `site/` (`--out` for elsewhere). It holds
+plans and their code, never drafts, notes or the workshop. The guide's "Publishing the
+site" section says how to put it on GitHub Pages or any static host, with a workflow.
+
+## Working on phoropter itself
+
+In a clone:
+
+```sh
+go build -o bin/phoropter .        # the binary, the workshop's client embedded
+go test -count=1 ./...             # everything; -count=1, since many tests read git
+./bin/phoropter                    # serve phoropter's own plans, and the workshop
+```
+
+The tests read `../mock-control` for the golden comparison, and skip what needs it when
+it isn't there.
+
+The workshop's client is TypeScript in `ui/` (React and Vite, run with Deno 2). The
+binary embeds its build, `ui/dist/`, which is committed, so `go install` needs no build
+step and no Deno. To change the client:
+
+```sh
+./bin/phoropter &                  # the record and the workshop's endpoints
+cd ui && deno task dev             # /s/ with hot reload, everything else passed to phoropter
+```
+
+Open the address Vite prints. If phoropter isn't on port 4173, set `PHOROPTER` to its
+address. When the change is done, `deno task check`, `deno task test` and `deno task build`
+in `ui/`, then `go build` again, and commit `ui/dist/` with the change. A running
+`phoropter` keeps serving the client it was built with until it's restarted.
+`ui/README.md` says the same, beside the code.
