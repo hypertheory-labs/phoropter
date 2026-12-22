@@ -20,3 +20,24 @@ export function onSay(l: Listener): () => void {
   listeners.add(l);
   return () => void listeners.delete(l);
 }
+
+// Where you are on the trail (wincey), shown in the message area when there's no message, with
+// the trail's copy, the current column's record, and the way back to the start.
+export interface Where {
+  text: string;
+  copy?: () => Promise<string>;
+  record?: string;
+  home?: () => void;
+}
+type WhereListener = (w: Where | undefined) => void;
+const whereListeners = new Set<WhereListener>();
+let whereNow: Where | undefined;
+export function setWhere(w: Where | undefined) {
+  whereNow = w;
+  for (const l of whereListeners) l(w);
+}
+export function onWhere(l: WhereListener): () => void {
+  whereListeners.add(l);
+  l(whereNow);
+  return () => void whereListeners.delete(l);
+}

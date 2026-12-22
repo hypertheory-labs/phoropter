@@ -52,6 +52,8 @@ export interface Panels {
   move(d: 1 | -1): void;
   /** Closes the second panel; false at panel 1. */
   close(): boolean;
+  /** Back to the start of the trail: the root and the column it opened first (wincey). */
+  home?(): void;
 }
 
 /** The keys with no leader, by mode and place, are `modeKeys` in modes.tsx (sarcenet). */
@@ -245,7 +247,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
     },
     {
       key: "y",
-      label: "copy for Claude",
+      label: "copy for agent",
       when: () => !!document.querySelector('[data-key-action="copy"]'),
       run: () => press("copy"),
     },
@@ -318,8 +320,16 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         step(e.key === "j" ? 1 : -1);
         return;
       }
-      // The session's panels (matelasse, Niri's keys): h/l between them, enter opens the
-      // entry to the right, backspace closes the panel.
+      // The session's panels (matelasse, Niri's keys; a trail since wincey): h/l along it, enter
+      // goes deeper, backspace breaks it where you are, 0 goes back to the start.
+      // 0 snaps back to the start of the trail (wincey; vim's start of the line, since shift looks).
+      if (bare && panels.current?.home && e.key === "0") {
+        e.preventDefault();
+        setCursor(undefined);
+        panels.current.home();
+        landSoon();
+        return;
+      }
       if (bare && panels.current && (e.key === "h" || e.key === "l")) {
         e.preventDefault();
         setCursor(undefined);
@@ -327,23 +337,22 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         landSoon();
         return;
       }
-      // enter goes in: the row opens to the right; code opens in the overlay, above the
-      // panels, and esc comes back to the same cursor; else the entry's own link opens.
       if (bare && panels.current && e.key === "Enter" && cursor?.isConnected && !controlFocused()) {
+        // Enter goes deeper (wincey): the stop's own open, else its link, into a new column; only
+        // a stop with nothing to follow enhances.
+        const link = own<HTMLElement>(cursor, "a[href]");
         if (press("open")) {
           e.preventDefault();
           setCursor(undefined);
           landSoon();
+        } else if (link) {
+          e.preventDefault();
+          link.click();
+          setCursor(undefined);
+          landSoon();
         } else if (press("zoom")) {
           e.preventDefault();
-        } else {
-          const link = own<HTMLElement>(cursor, "a[href]");
-          if (link) {
-            e.preventDefault();
-            link.click();
-            setCursor(undefined);
-          } else say("Nothing to open here.");
-        }
+        } else say("Nothing to open here.");
         return;
       }
       // z enhances the stop's code, bare (wadmal): enter goes, shift looks, z enhances.

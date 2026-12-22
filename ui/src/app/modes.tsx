@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { pageQuery, sitesQuery } from "./api.ts";
-import { onSay } from "./status.ts";
+import { onSay, onWhere, say, type Where } from "./status.ts";
 import { ThemeToggle } from "./theme.tsx";
 import { Icon } from "./Icon.tsx";
 import { type Face, faceFrom } from "../renderers/session.tsx";
@@ -30,8 +30,9 @@ export const modeKeys: Record<Place, ModeKey[]> = {
   panels: [
     move,
     { key: "h / l", label: "the panel to the left / right" },
-    { key: "enter", label: "go in: open it to the right, or its code in enhance" },
-    { key: "backspace", label: "close this panel" },
+    { key: "enter", label: "go deeper: open it to the right; with nothing to follow, its code in enhance" },
+    { key: "backspace", label: "close this column; further back, close everything right of it" },
+    { key: "0", label: "back to the start: the root and the column it opened first" },
     { key: "tab", label: "on through the stop's buttons; enter presses one" },
     { key: "hold shift", label: "look at what a link names, or with none, the stop itself, wide" },
     { key: "z", label: "enhance: the stop's code in its file" },
@@ -67,7 +68,7 @@ export const modeKeys: Record<Place, ModeKey[]> = {
     { key: "a", label: "bring into the session, or the open lens" },
     { key: "i", label: "insert in the note being written" },
     { key: "f", label: "make it the focus" },
-    { key: "y", label: "copy for Claude" },
+    { key: "y", label: "copy for agent" },
     { key: "/ · @ ? #", label: "filter: anything, views, questions, plans" },
     { key: "esc", label: "close the library" },
   ],
@@ -187,6 +188,7 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
   const [open, setOpen] = useState(false);
   const { work, words } = useWork(focus);
   const message = useMessage();
+  const where = useWhere();
   const sites = useQuery(sitesQuery);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const repo = sites.data?.sites.find((x) => x.local)?.title ?? "phoropter";
@@ -222,7 +224,7 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
         </button>
         <span aria-hidden>·</span>
         <Faces work={work} words={words} />
-        <span className="min-w-0 flex-1 truncate text-center font-medium text-ground-ink" role="status">{message}</span>
+        <span className="min-w-0 flex-1 truncate text-center font-medium text-ground-ink" role="status">{message ?? (where && <WhereNow where={where} />)}</span>
         <ThemeToggle />
         <Gear />
       </div>
@@ -234,6 +236,59 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
 function useMessage(): string | undefined {
   const [text, setText] = useState<string | undefined>();
   useEffect(() => onSay(setText), []);
+  return text;
+}
+
+/** Where you are on the trail (wincey): the current column, the trail's copy, its record, and
+ * past the second column, the way back to the start. */
+function WhereNow({ where }: { where: Where }) {
+  const copy = where.copy;
+  return (
+    <span className="font-normal">
+      {where.text}
+      {copy && (
+        <>
+          {" · "}
+          <button
+            type="button"
+            className="hover:text-ink hover:underline"
+            title="The trail to here, root first, as references an agent can resolve, and the address that reopens it"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(await copy());
+                say("copied the trail");
+              } catch {
+                say("Couldn't reach the clipboard.");
+              }
+            }}
+          >
+            copy for agent
+          </button>
+        </>
+      )}
+      {where.home && (
+        <>
+          {" · "}
+          <button type="button" className="hover:text-ink hover:underline" onClick={where.home} title="Back to the root and the column it opened first (0)">
+            back to the start
+          </button>
+        </>
+      )}
+      {where.record && (
+        <>
+          {" · "}
+          <a href={where.record} target="_blank" rel="noreferrer" className="hover:text-ink hover:underline" title="This column's page as the record, as an agent reads it, in a new tab">
+            record ↗
+          </a>
+        </>
+      )}
+    </span>
+  );
+}
+
+function useWhere(): Where | undefined {
+  const [text, setText] = useState<Where | undefined>();
+  useEffect(() => onWhere(setText), []);
   return text;
 }
 

@@ -1,4 +1,4 @@
-// "copy for Claude" (flannel): something that resolves without the app. A reference
+// "copy for agent" (flannel): something that resolves without the app. A reference
 // with the title as written, a lens's file, a snapshot with the commit it was read at;
 // never the app's own address.
 
@@ -27,7 +27,7 @@ async function referenceFor(copy: NonNullable<ReturnType<typeof usePageContext>[
 }
 
 /** Copies `fixed` when given; otherwise the reference for the entry, or the whole page's. */
-export function CopyAction({ entry, fixed, label = "copy for Claude" }: { entry?: Item; fixed?: string; label?: string }) {
+export function CopyAction({ entry, fixed, label = "copy for agent" }: { entry?: Item; fixed?: string; label?: string }) {
   const ctx = usePageContext();
   const [shown, setShown] = useState<{ text: string; copied: boolean } | undefined>();
   const [error, setError] = useState<string | undefined>();
@@ -56,7 +56,7 @@ export function CopyAction({ entry, fixed, label = "copy for Claude" }: { entry?
         className={button}
         onClick={copy}
         data-key-action="copy"
-        title="A reference Claude can resolve, with no host or port"
+        title="A reference an agent can resolve, with no host or port"
       >
         <Icon name="copy" className="mr-1" />{label}
       </button>

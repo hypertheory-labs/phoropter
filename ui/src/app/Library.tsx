@@ -2,7 +2,7 @@
 // and views first, each last touched first. Type to filter; `esc` from the filter to the
 // list, where `j`/`k` move, `enter` opens (a panel in the session, when there is one; a lens it focuses), `i`
 // inserts the reference into the note you came from, `a` brings it into the session's
-// lens (or the open one), `f` makes a lens the focus, `y` copies it for Claude; `/` filters
+// lens (or the open one), `f` makes a lens the focus, `y` copies it for an agent; `/` filters
 // again, and `esc` closes. The record is from phoropter's pages; the lenses from drafts/.
 // It opens on the list, as nvim-tree does; `↓`, `tab` or `ctrl+j` from the filter go
 // back to the list (Jeff: with nothing typed there was no way down).
@@ -361,7 +361,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
         const ref = await referenceFor(row);
         await navigator.clipboard.writeText(ref).then(
           () => say(`Copied: ${ref}`),
-          () => say(`For Claude: ${ref}`),
+          () => say(`For an agent: ${ref}`),
         );
       }
     } catch (e) {
@@ -438,7 +438,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
     ...(canInsert ? ["i insert in the note"] : []),
     ...(canAdd ? [`a bring into ${into === focus ? "the session" : "the lens"}`] : []),
     ...(settingDown ? ["f set the focus down"] : []),
-    ...(row?.kind === "face" ? [] : ["y copy for Claude"]),
+    ...(row?.kind === "face" ? [] : ["y copy for agent"]),
     mode === "list" ? "j/k move · / filter" : "↓ or esc to the list",
     "esc close",
   ];

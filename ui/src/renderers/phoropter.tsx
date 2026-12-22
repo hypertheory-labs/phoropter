@@ -393,7 +393,7 @@ export function DocWhole({ item }: { item: Item }) {
       <Facts item={item} />
       <div className="flex flex-wrap gap-2" data-page-actions>
         <NoteAction />
-        <CopyAction label="copy for Claude (the whole draft)" />
+        <CopyAction label="copy for agent (the whole draft)" />
       </div>
       <Rich item={item} name="intro" className="reading" />
       {before.length > 0 && <div className="space-y-3">{before.map((v, i) => <BodyPart key={i} v={v} />)}</div>}
@@ -412,7 +412,7 @@ function PlanPage({ item }: RendererProps) {
         <div className="flex flex-wrap gap-2" data-page-actions>
           <NoteAction />
           <LensAction />
-          <CopyAction label="copy for Claude (whole plan)" />
+          <CopyAction label="copy for agent (whole plan)" />
         </div>
       </header>
       {/* In document order: a prompt follows its entry, a note the entry it quotes. */}

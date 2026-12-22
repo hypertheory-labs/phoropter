@@ -13,7 +13,7 @@ export interface PageContextValue {
   local?: boolean;
   /** On a plan or as-built of the local site, its file, for "+ lens" (chiffon). */
   collect?: string;
-  /** What "copy for Claude" makes references from: a plan's file, or the draft (flannel). */
+  /** What "copy for agent" makes references from: a plan's file, or the draft (flannel). */
   copy?: { kind: "plan"; file: string } | { kind: "draft" };
   /** The repository's web address, from the header's `repository` rel, for a forge link (moquette). */
   repository?: string;

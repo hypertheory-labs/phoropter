@@ -36,11 +36,12 @@ import {
   useLensText,
 } from "./lenses.tsx";
 import { register, type RendererProps } from "./registry.tsx";
-import { CopyAction } from "./copy.tsx";
 import { bodyOf, BodyPart, DocWhole } from "./phoropter.tsx";
 import { ItemView } from "./registry.tsx";
 import { SafeHtml } from "../app/SafeHtml.tsx";
 import { kindLook } from "./marks.tsx";
+import { setWhere } from "../app/status.ts";
+import { type Step, stepOf, trailText } from "../app/trail.ts";
 import { Icon } from "../app/Icon.tsx";
 import { HistoryButton } from "../app/zoom.tsx";
 
@@ -746,6 +747,19 @@ function usePanelTitles(site: string, stack: string[]): string[] {
   });
 }
 
+
+// The trail's steps (wincey): each column as what it is, for the status line, the titles and
+// the copy (app/trail.ts).
+function useTrailSteps(site: string, stack: string[], titles: string[]): Step[] {
+  const draft = useQuery({ ...pageQuery(site, "draft/"), retry: false, enabled: stack.some((p) => !!parseDraftEntry(p)) });
+  const pages = useQueries({
+    queries: stack.map((p) => ({ ...pageQuery(site, p.split("#")[0].split("?")[0]), enabled: !lensFileAt(p) && !p.startsWith("@") })),
+  });
+  return stack.map((p, i) =>
+    stepOf(p, { title: titles[i], draft: draft.data?.page.main, page: pages[i]?.data?.page.main, draftId: parseDraftEntry(p) })
+  );
+}
+
 function Panel({ index, title, current, onFocus, onClose, children, tools }: {
   index: number;
   title: string;
@@ -758,7 +772,7 @@ function Panel({ index, title, current, onFocus, onClose, children, tools }: {
 }) {
   return (
     <section
-      className={`flex h-full min-w-0 flex-1 basis-0 flex-col overflow-hidden rounded-lg bg-white shadow-lg ring-1 ${current ? "ring-ground-edge" : "ring-ground-line"}`}
+      className={`flex h-full w-[calc(50%-0.5rem)] flex-none flex-col overflow-hidden rounded-lg bg-white shadow-lg ring-1 ${current ? "ring-ground-edge" : "ring-ground-line"}`}
       data-panel={index}
       data-panel-current={current ? "" : undefined}
       onMouseDown={onFocus}
@@ -783,19 +797,32 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
   const ctx = usePageContext();
   const [stack, setStack] = useStack();
   const titles = usePanelTitles(ctx.site, stack);
+  const steps = useTrailSteps(ctx.site, stack, titles);
   const lens = useLensText(focus ?? undefined).data?.lens;
   const lensTitle = lens?.title ?? focus ?? "";
   const keys = useKeys();
   const [raised, setRaised] = useRaised();
-  // Two columns, half the width each (tiretaine): panel 1 and what it opens. `?p=` stays a list, so a
-  // stack in the second column can come later; for now the second shows the list's last.
+  // The trail (wincey): column 0 is the root (the draft, the lens, a face), and each later column
+  // is what the one before it opened, half the width each, the row scrolling to the current one.
+  // Opening from a column drops whatever was right of it; h/l walk the trail.
+  const columns = stack.length + 1;
   const second = stack.length ? stack[stack.length - 1] : undefined;
-  // The panel keys act in: the second, when something opens there (Niri: focus follows it).
-  const [current, setCurrent] = useState(second ? 1 : 0);
-  useEffect(() => setCurrent(second ? 1 : 0), [second]);
-  const open = (path: string) => {
-    setStack([path]);
-    setCurrent(1);
+  const [current, setCurrent] = useState(columns - 1);
+  useEffect(() => setCurrent(columns - 1), [columns, second]);
+  const openFrom = (column: number) => (path: string) => {
+    setStack([...stack.slice(0, column), path]);
+    setCurrent(column + 1);
+  };
+  const open = openFrom(0);
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    row.current?.querySelector(`[data-panel="${current}"]`)?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+  }, [current, columns]);
+  // 0, or the status line's button: back to the root and the column it opened first.
+  const backToStart = () => {
+    if (raised.length) setRaised([]);
+    setStack(stack.slice(0, 1));
+    setCurrent(stack.length ? 1 : 0);
   };
   // Arriving at the panels, the cursor lands in the current one, on its first stop.
   useEffect(() => landSoon(), []);
@@ -803,43 +830,55 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
     keys.setPanels({
       move: (d) => {
         if (raised.length) return;
-        setCurrent(Math.max(0, Math.min(second ? 1 : 0, current + d)));
+        setCurrent(Math.max(0, Math.min(columns - 1, current + d)));
       },
       close: () => {
         if (raised.length) return (setRaised(raised.slice(0, -1)), true);
         if (current === 0) return false;
-        setStack([]);
-        setCurrent(0);
+        // At the trail's end, close this column; further back, the trail breaks here: close
+        // everything right of it, and stay.
+        if (current < columns - 1) setStack(stack.slice(0, current));
+        else {
+          setStack(stack.slice(0, current - 1));
+          setCurrent(current - 1);
+        }
         return true;
       },
+      home: backToStart,
     });
     return () => keys.setPanels(undefined);
   });
-  const trail = [...titles].reverse();
-  const where = face === "session" && focus ? `, for the session "${lensTitle}" (\`${focus}\`)` : `, from ${faceTitle[face].toLowerCase()}`;
   const first = face === "draft" && draft ? `Draft: ${text(draft, "title")}` : face !== "session" ? faceTitle[face] : focus ? `Session: ${lensTitle}` : "No session";
-  // One hand-off for the whole row (etamine): the trail in words, and the address that opens
-  // the same panels, so a paste puts the pair on the same screen.
-  const handOff = `${
-    stack.length ? `Looking at ${trail[0]}${trail.length > 1 ? `, via ${trail.slice(1).join(", via ")}` : ""}${where}.` : `${first}.`
-  }\n${globalThis.location?.href ?? ""}`;
-
+  // The status line says where you are on the trail, with the copy, the record and, past the
+  // second column, the way back (wincey). The panels' titles say only what each is.
+  const whereNow = current === 0 ? first : steps[current - 1]?.label;
+  useEffect(() => {
+    const path = current > 0 ? stack[current - 1] : undefined;
+    const record = path && !parseParagraphPanel(path) && !parseWholePanel(path) && !lensFileAt(path) && !(path.startsWith("@") && !parseDraftEntry(path))
+      ? `/${path === draftWholePath || parseDraftEntry(path) ? "draft/" : path}`
+      : undefined;
+    setWhere(whereNow
+      ? { text: `${current + 1} of ${columns} · ${whereNow}`, copy: () => trailText(first, steps.slice(0, current)), record, home: columns > 2 ? backToStart : undefined }
+      : undefined);
+    return () => setWhere(undefined);
+  }, [whereNow, current, columns, stack.join("|")]);
 
   const [looking, setLooking] = useHeldLook(ctx.site, (path) => setRaised([...raised, path]));
   const up = raised.length > 0 || keys.libraryOpen;
   return (
     <div className="-mx-6 flex h-[calc(100vh-2.6rem)] flex-col">
     <div
+      ref={row}
       inert={up}
       style={{ gap, padding: gap }}
-      className="flex min-h-0 flex-1 overflow-hidden bg-stone-300"
+      className="flex min-h-0 flex-1 overflow-x-auto overflow-y-hidden bg-stone-300"
     >
       <Panel
         index={0}
         title={first}
         current={!up && current === 0}
         onFocus={() => setCurrent(0)}
-        tools={<CopyAction fixed={handOff} label="copy this path" />}
+
       >
         <PanelContext.Provider value={{ open, next: second }}>
           <div className="space-y-4">
@@ -857,38 +896,22 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
           </div>
         </PanelContext.Provider>
       </Panel>
-      {second ? (
+      {stack.map((path, i) => (
         <Panel
-          key={second}
-          index={1}
-          title={titles[titles.length - 1]}
-          current={!up && current === 1}
-          onFocus={() => setCurrent(1)}
-          onClose={() => setStack([])}
-          tools={
-            // The record's own page, the one an agent reads, in a new tab (sacking). A lens, or a
-            // lens's paragraph, is only the workshop's, so its panel shows none.
-            parseParagraphPanel(second) || parseWholePanel(second) ? undefined : (
-              <a
-                href={`/${second === draftWholePath || parseDraftEntry(second) ? "draft/" : second}`}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-ink"
-                title="The record's own page, as an agent reads it, in a new tab"
-              >
-                record <Icon name="external" />
-              </a>
-            )
-          }
+          key={`${i}:${path}`}
+          index={i + 1}
+          title={steps[i]?.label ?? titles[i]}
+          current={!up && current === i + 1}
+          onFocus={() => setCurrent(i + 1)}
+          onClose={() => setStack(stack.slice(0, i))}
         >
-          {/* A link followed out of the lens's item leaves the work: it's weighed, raised. */}
-          <PanelContext.Provider value={{ open: (p) => setRaised([p]), next: undefined }}>
-            <PanelPage site={ctx.site} path={second} />
+          <PanelContext.Provider value={{ open: openFrom(i + 1), next: stack[i + 1] }}>
+            <PanelPage site={ctx.site} path={path} />
           </PanelContext.Provider>
         </Panel>
-      ) : (
-        // The second column waits, so panel 1 never changes width when something opens.
-        <div className="flex min-w-0 flex-1 basis-0 items-center justify-center rounded-lg border border-dashed border-stone-400 text-detail text-ink-soft">
+      ))}
+      {!stack.length && (
+        <div className="flex w-[calc(50%-0.5rem)] flex-none items-center justify-center rounded-lg border border-dashed border-stone-400 text-detail text-ink-soft">
           enter on a line opens it here
         </div>
       )}

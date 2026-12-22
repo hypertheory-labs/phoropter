@@ -44,7 +44,7 @@ function Standing({ item, from, file }: { item: Item; from?: boolean; file?: str
 }
 
 /**
- * What to hand Claude from here: the file, and the entry you came in by, as references
+ * What to hand an agent from here: the file, and the entry you came in by, as references
  * that resolve without the app, the entry's title as written in its plan (flannel's rule).
  */
 function HandOff({ name, entry, entryPath }: { name: string; entry?: Item; entryPath?: string }) {
@@ -72,7 +72,7 @@ function HandOff({ name, entry, entryPath }: { name: string; entry?: Item; entry
   const said = entry && ref.data
     ? `Looking at ${code(name)}, which I reached from ${code(ref.data)}.`
     : `Looking at ${code(name)}.`;
-  return <CopyAction fixed={said} label="copy for Claude" />;
+  return <CopyAction fixed={said} label="copy for agent" />;
 }
 
 const shown = ["name", "kind", "file", "symbol", "anchoredBy"];

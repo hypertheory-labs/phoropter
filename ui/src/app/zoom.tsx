@@ -675,7 +675,7 @@ function Cart({ onLeave }: { onLeave: () => void }) {
   const copy = async () => {
     const said = items_.map((i) => i.kind === "entry" ? `- ${span(i.reference)}` : `- ${codeLine(i)}`).join("\n");
     await navigator.clipboard.writeText(`From exploring the code:\n${said}`).catch(() => {});
-    setStatus("Copied for Claude.");
+    setStatus("Copied for an agent.");
   };
   return (
     <div className="space-y-2">
@@ -729,7 +729,7 @@ function Cart({ onLeave }: { onLeave: () => void }) {
           </span>
         )}
         <button type="button" className="rounded bg-stone-700 px-2 py-0.5 text-ink hover:bg-stone-600" onClick={copy}>
-          <Icon name="copy" className="mr-1" />copy for Claude
+          <Icon name="copy" className="mr-1" />copy for agent
         </button>
         <button type="button" className="text-ink-faint hover:text-ink" onClick={() => setCart([])}>empty</button>
         <button type="button" className="text-ink-faint hover:text-ink" onClick={onLeave}>leave</button>
