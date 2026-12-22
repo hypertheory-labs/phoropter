@@ -23,6 +23,8 @@ pace with the work, not coverage.
   plan for a session. Never an approval gate; silence means proceed. Most work just
   goes. Run `phoropter` (`npx phoropter`, from anywhere in the repo) and it's at `draft/`; Jeff
   annotates in nvim. Convert when confident, and delete the draft and its notes.
+  When Jeff asks for a dummy draft to look at, `cp testdata/dummy.draft.md drafts/plan.draft.md`
+  (tacos), and remove it when he's done.
 - **End of day:** when something's half-formed, leave it as the draft, so the next day
   (and the next context) starts from a decision in progress, like a failing test left
   before stepping away (Jeff). An invitation, not a quota: a day with nothing open ends
