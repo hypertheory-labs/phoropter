@@ -68,6 +68,21 @@ export function useSetFocus() {
   });
 }
 
+/** Leaving the session (tammy, barege): asks by name, since the focus is what the agent reads,
+ * then drops it and lands on the doors. The status line's "leave" and `space l` both run it. */
+export function useLeaveSession(): (focus: string) => Promise<void> {
+  const client = useQueryClient();
+  const router = useRouter();
+  return async (focus) => {
+    const name = focus.replace(/^.*\//, "").replace(/\.md$/, "");
+    if (!confirm(`Leave the session "${name}"? The focus is dropped, and the agent sees no session.`)) return;
+    await post({ action: "focus", file: null });
+    client.setQueryData(["focus"], null);
+    client.invalidateQueries({ queryKey: ["page", "local"] });
+    router.navigate({ href: "/s/" });
+  };
+}
+
 // no session yet
 
 function Start({ embedded }: { embedded?: boolean } = {}) {

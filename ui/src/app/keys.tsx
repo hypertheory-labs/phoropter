@@ -3,10 +3,11 @@
 // short pause. A key acts on the current entry, the one at the top of the screen,
 // outlined while which-key is open.
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { post } from "../renderers/lenses.tsx";
+import { useLeaveSession } from "../renderers/session.tsx";
 import { Library, type LibraryStart } from "./Library.tsx";
 import { KeyList, modeKeys, readMode, StatusLine } from "./modes.tsx";
 import { pageQuery, useRefresh } from "./api.ts";
@@ -230,15 +231,8 @@ export function KeysProvider({ children }: { children: ReactNode }) {
   // No palette with nothing chosen (tammy): the doors replace it; a session or a draft keeps it.
   const draftUp = useQuery({ ...pageQuery("local", "draft/"), retry: false });
   const grounded = !!focus.data || (!!draftUp.data && draftUp.data.status < 400 && draftUp.data.page.kind === "draft");
-  const client = useQueryClient();
-  const leave = async () => {
-    const name = focus.data?.replace(/^.*\//, "").replace(/\.md$/, "");
-    if (!focus.data || !confirm(`Leave the session "${name}"? The focus is dropped, and the agent sees no session.`)) return;
-    await post({ action: "focus", file: null });
-    client.setQueryData(["focus"], null);
-    client.invalidateQueries({ queryKey: ["page", "local"] });
-    router.navigate({ href: "/s/" });
-  };
+  const leaveSession = useLeaveSession();
+  const leave = () => focus.data ? leaveSession(focus.data) : Promise.resolve();
 
   const refresh = useRefresh();
   const go = useCallback((path: string) => router.navigate({ href: `/s/${path}` }), [router, site]);
@@ -267,8 +261,8 @@ export function KeysProvider({ children }: { children: ReactNode }) {
     // One key home (wadmal): s and f did the same; the faces are rows in the library, where
     // gathering is too (@ views, ? questions), so v and q are gone.
     { key: "h", label: focus.data ? "home: the session" : "home", run: () => go("") },
-    // Leaving is deliberate (tammy): F asks, by name, since the focus is what the agent reads.
-    { key: "F", label: "leave the session", when: () => !!focus.data, run: () => void leave() },
+    // Leaving is deliberate (tammy): it asks, by name. `l`, since shift owns the capitals (barege).
+    { key: "l", label: "leave the session", when: () => !!focus.data, run: () => void leave() },
     { key: "r", label: "refresh", insert: true, run: refresh },
   ];
   const latest = useRef(bindings);

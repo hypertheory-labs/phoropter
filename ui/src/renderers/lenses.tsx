@@ -1209,7 +1209,7 @@ function LensEnds({ file, answering }: { file: string; answering: Answering | un
   };
   return (
     <span className="flex items-baseline gap-2">
-      {isFocus && <button type="button" className={button} onClick={() => setDown().catch((e) => setError(e.message))}><Icon name="set-focus-down" className="mr-1" />set the focus down</button>}
+      {isFocus && <button type="button" className={button} onClick={() => setDown().catch((e) => setError(e.message))}><Icon name="set-focus-down" className="mr-1" />leave the session</button>}
       {asked
         ? <span className="rounded bg-rose-100 px-1.5 text-label text-rose-800">{asked === list.data?.me ? "asked to drop" : `${asked} asks to drop`}</span>
         : answering && (

@@ -11,6 +11,7 @@ import { onSay, onWhere, say, type Where } from "./status.ts";
 import { ThemeToggle } from "./theme.tsx";
 import { Icon } from "./Icon.tsx";
 import { resolvePath } from "../lens/resolve.ts";
+import { useLeaveSession } from "../renderers/session.tsx";
 
 export type Mode = "Normal" | "Insert" | "Weighing" | "Looking";
 export type Place = "panels" | "a page" | "a pinned look" | "the sheet" | "the library" | "enhance" | "a text box" | "the library's filter" | "a look";
@@ -219,7 +220,7 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
           <span>{place}</span>
         </button>
         <span aria-hidden>·</span>
-        <Faces work={work} words={words} />
+        <Faces work={work} words={words} focus={focus} />
         <span className="min-w-0 flex-1 truncate text-center font-medium text-ground-ink" role="status">{message ?? (where && <WhereNow where={where} />)}</span>
         <ThemeToggle />
         <Gear />
@@ -290,8 +291,22 @@ function useWhere(): Where | undefined {
 
 /** The work, as a word (tammy): the faces it used to switch between are gathering's first
  * column now, so the status line has nothing to go to, only where you are. */
-function Faces({ work, words }: { work: Work; words: string }) {
-  return <span className={work === "exploring" ? "italic" : ""} data-work={work}>{words}</span>;
+function Faces({ work, words, focus }: { work: Work; words: string; focus?: string | null }) {
+  const leave = useLeaveSession();
+  return (
+    <span className={work === "exploring" ? "italic" : ""} data-work={work}>
+      {words}
+      {/* Leaving shows where the session is named (barege). */}
+      {work === "session" && focus && (
+        <>
+          {" · "}
+          <button type="button" className="hover:text-ground-ink hover:underline" onClick={() => void leave(focus)} title="Leave the session: the focus is dropped (space l)">
+            leave
+          </button>
+        </>
+      )}
+    </span>
+  );
 }
 
 /** The gear (tarpaulin): what the bar held that isn't for every minute. The icons' credits

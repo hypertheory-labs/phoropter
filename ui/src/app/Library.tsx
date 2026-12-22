@@ -437,7 +437,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
     ...(row && row.kind !== "face" && !canFocus && !isCode ? ["o open it to the right"] : []),
     ...(canInsert ? ["i insert in the note"] : []),
     ...(canAdd ? [`a bring into ${into === focus ? "the session" : "the lens"}`] : []),
-    ...(settingDown ? ["f set the focus down"] : []),
+    ...(settingDown ? ["f leave the session"] : []),
     ...(row?.kind === "face" ? [] : ["y copy for agent"]),
     mode === "list" ? "j/k move · / filter" : "↓ or esc to the list",
     "esc close",
