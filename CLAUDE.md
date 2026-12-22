@@ -65,7 +65,10 @@ pace with the work, not coverage.
   `internal/workshop/` is the workshop's back end (serge). The client is TypeScript in
   `ui/` (React, Vite, Deno): after changing it, `deno task build` there and commit
   `ui/dist/` with the change, since `go install` embeds it and runs no build. `deno task
-  dev` in `ui/` serves `/s/` with hot reload in front of a running `phoropter`. phoropter-ui's
+  dev` in `ui/` serves `/s/` with hot reload in front of a running `phoropter`. Before
+  committing client work, `deno task smoke <url>` against a running `phoropter`: it opens the
+  main addresses in a headless Chrome and fails on a thrown error (crash), so a crash isn't
+  Jeff's to find. phoropter-ui's
   repository is the archive, read-only; cite it at `fe1c849`. The TUI is retired. The only
   other TypeScript is the TypeScript indexer, which is Node because scip-typescript is. `testdata/golden/` holds sites the Node
   version built, and the Go version must match them in microdata.

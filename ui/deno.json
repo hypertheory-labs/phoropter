@@ -3,7 +3,8 @@
     "dev": "deno run -A npm:vite",
     "build": "deno run -A npm:vite build",
     "test": "deno test -A src/",
-    "check": "deno check src/main.tsx"
+    "check": "deno check src/main.tsx",
+    "smoke": "deno run -A smoke.ts"
   },
   "nodeModulesDir": "auto",
   "compilerOptions": {

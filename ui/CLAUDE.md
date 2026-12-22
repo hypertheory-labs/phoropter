@@ -23,7 +23,9 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
   build`, then `go build -o bin/phoropter .` at the root), but leave it out of your commits: it
   changes with every client change and would conflict on every merge. It's rebuilt on main after
   the merge.
-- **Before committing:** `deno task check` and `deno task test`. A gap worth knowing: the status
+- **Before committing:** `deno task check`, `deno task test`, and with a `phoropter` running,
+  `deno task smoke <its url>`, which opens the main addresses headless and fails on a thrown
+  error (crash). A gap worth knowing: the status
   line's buttons have no keys yet.
 - **Colours and sizes come from `src/tokens.css`,** named for their job: the ground's (`ground-*`),
   the text's (`ink`, `ink-soft`, `ink-faint`), five sizes (`text-title` to `text-label`), reading
