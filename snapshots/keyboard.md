@@ -1,10 +1,10 @@
 ---
-at: cf82da2
+at: 2df4022
 ---
 
 # Four modes, always named; the work decides which acts there are, never what a key means
 
-**View (Claude, retaken with tammy, after the trail's keys and the doors; first taken from phoropter-ui's last take of the keyboard):**
+**View (Claude, retaken with genappe, after the key table; before that with tammy, and first from phoropter-ui's last take of the keyboard):**
 the workshop's keyboard is vim's and Niri's, Jeff's hands first, and where you are is two
 things at once, both named on the mode line: the **mode**, what the hands are doing
 (Normal, Insert, Weighing, Looking), and the **work**, what they're doing it for (a
@@ -27,9 +27,10 @@ let's make an exception here".
 
 How sure we are: phoropter-ui's last take says how each rule was earned in use, and that
 assistive technology was never designed for: accessibility is poor right now. Here, two days of
-Jeff's use, which found one collision (`H` under shift) by hand. Nothing checks keys for
-collisions yet; a single table of keys, with a test that no two collide, is a thought, not a
-plan.
+Jeff's use, which found two collisions (`H`, then `F`, under shift) by hand. Since genappe the
+rebindable keys are one table (`ui/src/app/keymap.ts`) with a test that no two collide and none
+needs shift, and a developer rebinds them in the settings file's `"keys"`, held to the same
+rules. The library's, the look's and a text box's keys aren't in it yet.
 
 Evidence wanted: a key whose meaning moves with the work, which would break the rule; and a
 first look at the workshop with a screen reader.
@@ -40,6 +41,9 @@ What it's for: keeping the keyboard honest as the workshop grows here.
     quote: `export type Mode = "Normal" | "Insert" | "Weighing" | "Looking";`
 - `ui/src/app/modes.tsx`
     quote: `export type Work = "drafting" | "session" | "exploring";`
+- `ui/src/app/keymap.ts`
+    quote: `export function problems(keys: Keymap): string[] {`
+    The rules every binding is held to, the defaults and a person's own alike.
 - `ui/src/app/keys.tsx`
     quote: `const whichKeyDelay = 400;`
     The leader's which-key, after a pause, as nvim's.
