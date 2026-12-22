@@ -70,7 +70,7 @@ export function useSetFocus() {
 
 // no session yet
 
-function Start() {
+function Start({ embedded }: { embedded?: boolean } = {}) {
   const keys = useKeys();
   const client = useQueryClient();
   const [name, setName] = useState("");
@@ -97,10 +97,9 @@ function Start() {
       client.invalidateQueries({ queryKey: ["page", "local"] });
     },
   });
-  return (
-    <div className="-mx-6 h-[calc(100vh-2.6rem)] overflow-y-auto bg-stone-300 p-2">
+  const form = (
     <form
-      className="mx-auto mt-16 max-w-2xl space-y-3 rounded-lg bg-white p-6 shadow-lg ring-1 ring-stone-300"
+      className={embedded ? "space-y-3" : "mx-auto mt-16 max-w-2xl space-y-3 rounded-lg bg-white p-6 shadow-lg ring-1 ring-stone-300"}
       onSubmit={(e) => {
         e.preventDefault();
         if (name.trim()) begin.mutate();
@@ -111,8 +110,8 @@ function Start() {
         if (e.key === "Escape") (document.activeElement as HTMLElement | null)?.blur();
       }}
     >
-      <h1 className="text-title font-semibold">What do you want to work on?</h1>
-      <p className="text-label text-ink-faint">i to write here · space e the library</p>
+      {!embedded && <h1 className="text-title font-semibold">What do you want to work on?</h1>}
+      <p className="text-label text-ink-faint">{embedded ? "1 or i to write here" : "i to write here · space e the library"}</p>
       <textarea
         ref={box}
         value={direction}
@@ -130,15 +129,114 @@ function Start() {
       {begin.error && <p className="text-label text-rose-700">{begin.error.message}</p>}
       <div className="flex items-center gap-3">
         <button type="submit" className={primary} disabled={begin.isPending || !name.trim()}>Start the session</button>
-        <span className="text-detail text-ink-faint">
-          or pick a lens in the{" "}
-          <button type="button" className="text-sky-800 underline" onClick={() => keys.setLibraryOpen(true)}>library</button>
-          {" "}(<kbd>space e</kbd>)
-        </span>
+        {!embedded && (
+          <span className="text-detail text-ink-faint">
+            or pick a lens in the{" "}
+            <button type="button" className="text-sky-800 underline" onClick={() => keys.setLibraryOpen(true)}>library</button>
+            {" "}(<kbd>space e</kbd>)
+          </span>
+        )}
       </div>
     </form>
+  );
+  return embedded ? form : <div className="-mx-6 h-[calc(100vh-2.6rem)] overflow-y-auto bg-stone-300 p-2">{form}</div>;
+}
+
+// the doors (tammy): with no draft and no focus, choose your adventure
+
+function Door({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3 rounded-lg bg-white p-5 shadow-lg ring-1 ring-stone-300" data-door={n}>
+      <h2 className="flex items-baseline gap-2 text-heading font-semibold">
+        <kbd className="rounded border border-stone-300 px-1.5 font-mono text-label text-ink-soft">{n}</kbd>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** Every lens, one line each; enter or a click makes it the focus, which opens the session. */
+function LensDoor() {
+  const list = useLensList();
+  const setFocus = useSetFocus();
+  const lenses = list.data?.lenses ?? [];
+  if (list.isPending) return <p className="text-detail text-ink-faint">Reading your lenses…</p>;
+  if (!lenses.length) return <p className="text-detail text-ink-faint">No lenses yet: make one with the first door.</p>;
+  return (
+    <ul className="text-detail">
+      {lenses.map((l) => (
+        <li key={l.file} data-entry-block>
+          <button
+            type="button"
+            data-key-action="open"
+            data-lens-door
+            onClick={() => setFocus.mutate(l.file)}
+            className="flex w-full flex-col rounded px-2 py-1 text-left hover:bg-stone-200/60 focus:bg-stone-200/60 focus:outline-none"
+          >
+            <span>
+              <span className="font-medium">{l.title}</span>
+              <span className="ml-2 text-label text-ink-faint">{l.count} items</span>
+            </span>
+            {l.direction && <span className="line-clamp-2 text-label text-ink-soft">{l.direction}</span>}
+          </button>
+        </li>
+      ))}
+      {setFocus.error && <p className="text-label text-rose-700">{setFocus.error.message}</p>}
+    </ul>
+  );
+}
+
+function Doors() {
+  const router = useRouter();
+  const keys = useKeys();
+  const gather = () => router.navigate({ href: stackHref("/s/", [], "gathering") });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || typingNow() || keys.libraryOpen) return;
+      if (document.querySelector("[data-sheet], [data-zoom]")) return;
+      if (e.key === "1") {
+        e.preventDefault();
+        document.querySelector<HTMLTextAreaElement>("[data-door='1'] textarea")?.focus();
+      } else if (e.key === "2") {
+        e.preventDefault();
+        document.querySelector<HTMLButtonElement>("[data-lens-door]")?.focus();
+      } else if (e.key === "3") {
+        e.preventDefault();
+        gather();
+      }
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  });
+  return (
+    <div className="-mx-6 h-[calc(100vh-2.6rem)] overflow-y-auto bg-stone-300 p-2">
+      <div className="mx-auto mt-10 max-w-2xl space-y-4">
+        <h1 className="text-title font-semibold">Choose your adventure</h1>
+        <Door n={1} title="A new focus">
+          <Start embedded />
+        </Door>
+        <Door n={2} title="A lens you have">
+          <LensDoor />
+        </Door>
+        <Door n={3} title="Go gathering">
+          <p className="text-detail text-ink-soft">
+            Dig through the views, plans, questions, lenses and code for something worth focusing on.
+          </p>
+          <button type="button" className={primary} onClick={gather}>Go gathering</button>
+        </Door>
+      </div>
     </div>
   );
+}
+
+/** An old face address (`?face=views`, `?face=questions`): gathering, with that list open. */
+function OldFace({ face }: { face: "views" | "questions" }) {
+  const router = useRouter();
+  useEffect(() => {
+    router.navigate({ href: stackHref("/s/", [face === "views" ? viewsListPath : questionsListPath], "gathering"), replace: true });
+  }, [face]);
+  return null;
 }
 
 // the draft (tussah, raised by organza): its outline in the sheet, each entry answered further in
@@ -699,6 +797,9 @@ function PanelPage({ site, path }: { site: string; path: string }) {
     if (el && panel) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 40;
   }, [q.data, hash]);
   if (path === "@draft") return <DraftSheet site={site} />;
+  if (path === viewsListPath) return <ViewsFace />;
+  if (path === questionsListPath) return <QuestionsFace />;
+  if (path === lensesListPath) return <LensIndex compact />;
   if (path === draftWholePath) return <DraftWholePanel site={site} />;
   if (guess) return <GuessPanel site={site} path={guess} />;
   if (draftEntry) return <DraftEntryPanel site={site} id={draftEntry} />;
@@ -732,6 +833,9 @@ function usePanelTitles(site: string, stack: string[]): string[] {
     if (para) return `A paragraph of the lens (${para.index + 1})`;
     if (parseWholePanel(p)) return "The lens as a whole";
     if (p === "@draft") return draft.data?.page.main ? `Draft: ${text(draft.data.page.main, "title")}` : "The draft";
+    if (p === viewsListPath) return "Views";
+    if (p === questionsListPath) return "Open questions";
+    if (p === lensesListPath) return "Lenses";
     if (p === draftWholePath) return "The draft as a whole";
     if (parseGuess(p)) return `Guess: ${p.split("#")[1]?.replace(/-/g, " ") ?? ""}`;
     const id = parseDraftEntry(p);
@@ -882,10 +986,8 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
       >
         <PanelContext.Provider value={{ open, next: second }}>
           <div className="space-y-4">
-            {face === "views"
-              ? <ViewsFace />
-              : face === "questions"
-              ? <QuestionsFace />
+            {face === "gathering"
+              ? <GatherRoot />
               : face === "draft" && draft
               ? <DraftOutline draft={draft} focus={focus} focusTitle={lensTitle} />
               : (
@@ -929,14 +1031,44 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
 
 // faces (grenadine): panel 1 holds the session, the views to tend, or the questions to sort
 
-export type Face = "session" | "views" | "questions" | "draft";
+// Since tammy, views and questions are lists in gathering's first column; their faces only
+// redirect there, so an old address still lands.
+export type Face = "session" | "views" | "questions" | "draft" | "gathering";
 
 export function faceFrom(search: unknown): Face {
   const f = (search as { face?: unknown } | undefined)?.face;
-  return f === "views" || f === "questions" || f === "draft" ? f : "session";
+  return f === "views" || f === "questions" || f === "draft" || f === "gathering" ? f : "session";
 }
 
-const faceTitle: Record<Face, string> = { session: "Session", views: "Views to tend", questions: "Open questions", draft: "The draft" };
+const faceTitle: Record<Face, string> = { session: "Session", views: "Views to tend", questions: "Open questions", draft: "The draft", gathering: "Gathering" };
+
+// gathering (tammy): the trail from the record's categories, each opening its list to the right
+
+const viewsListPath = "@views";
+const questionsListPath = "@questions";
+const lensesListPath = "@lenses";
+
+function GatherRoot() {
+  const rows: [string, string, string][] = [
+    [viewsListPath, "Views", "what we think now, last taken first, and how far behind each is"],
+    ["plans/", "Plans", "every plan, newest first"],
+    [questionsListPath, "Questions", "the open guesses, by plan"],
+    [lensesListPath, "Lenses", "every lens, to read or make the focus"],
+    ["files/", "Code", "each file plans point at"],
+  ];
+  return (
+    <div className="space-y-3">
+      <h1 className="text-heading font-semibold">What do you want to dig into?</h1>
+      <ul className="text-detail">
+        {rows.map(([to, label, hint]) => (
+          <OutlineRow key={to} to={to} hint={hint}>
+            <span className="font-medium">{label}</span>
+          </OutlineRow>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 
 /** Every view, last taken first, each with how far behind it is and the plans that moved it. */
@@ -1100,12 +1232,13 @@ function Session({ item }: RendererProps) {
   if (list.isPending) return <p className="text-detail text-ink-faint">Reading your lenses…</p>;
   const focus = list.data?.focus;
   const draftItem = draft.data && draft.data.status < 400 && draft.data.page.kind === "draft" ? draft.data.page.main : undefined;
-  // The views and the questions need no session (grenadine).
-  if (face === "views" || face === "questions") return <Panels focus={focus ?? undefined} draft={draftItem} face={face} />;
+  // Old face addresses open gathering with their list (tammy).
+  if (face === "views" || face === "questions") return <OldFace face={face} />;
+  if (face === "gathering") return <Panels focus={focus ?? undefined} draft={draftItem} face="gathering" />;
   // A draft up is what you're dealing with: the home is the draft, in panel 1, answered in
   // panel 2, and the session's lens is one line of it (drugget).
   if (draftItem) return <Panels focus={focus ?? undefined} draft={draftItem} face="draft" />;
-  if (!focus) return <Start />;
+  if (!focus) return <Doors />;
   return <Panels focus={focus} face="session" />;
 }
 
@@ -1113,11 +1246,11 @@ register("page:home", { id: "session", label: "the session", component: Session 
 
 // every lens, at `lenses/`: the app's own list now
 
-export function LensIndex() {
+export function LensIndex({ compact }: { compact?: boolean } = {}) {
   const list = useLensList();
   const setFocus = useSetFocus();
   return (
-    <div className="max-w-3xl space-y-3 p-6">
+    <div className={compact ? "space-y-3" : "max-w-3xl space-y-3 p-6"}>
       <h1 className="text-title font-semibold">Lenses</h1>
       <p className="text-detail text-ink-faint">
         From <code>drafts/lenses/</code>, last touched first. One is the focus: the session.

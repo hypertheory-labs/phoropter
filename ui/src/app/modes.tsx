@@ -1,6 +1,6 @@
 // The modes and the work (sarcenet): what the hands are doing (Normal, Insert, Weighing,
-// Looking) and what for (a session, tending views, sorting questions, exploring), named on
-// the mode line. It changes no key: it lists what each does now, by place, and marks the
+// Looking) and what for (a session, drafting, exploring; tammy folded tending and sorting into
+// gathering), named on the mode line. It changes no key: it lists what each does now, by place, and marks the
 // keys that share an act with another, or mean something else by the work.
 
 import { useEffect, useState } from "react";
@@ -10,7 +10,6 @@ import { pageQuery, sitesQuery } from "./api.ts";
 import { onSay, onWhere, say, type Where } from "./status.ts";
 import { ThemeToggle } from "./theme.tsx";
 import { Icon } from "./Icon.tsx";
-import { type Face, faceFrom } from "../renderers/session.tsx";
 import { resolvePath } from "../lens/resolve.ts";
 
 export type Mode = "Normal" | "Insert" | "Weighing" | "Looking";
@@ -138,7 +137,7 @@ export function useMode(libraryOpen: boolean) {
 }
 
 /** The work: what the hands are doing it for. A face of the home, else the focus, else none. */
-export type Work = "drafting" | "session" | "tending" | "sorting" | "exploring";
+export type Work = "drafting" | "session" | "exploring";
 
 export function useWork(focus: string | null | undefined): { work: Work; words: string } {
   const { pathname, search } = useRouterState({ select: (s) => s.location });
@@ -146,8 +145,7 @@ export function useWork(focus: string | null | undefined): { work: Work; words: 
   // A draft up turns the home to it: the home is the draft (drugget).
   const draft = useQuery({ ...pageQuery("local", "draft/"), retry: false });
   const up = draft.data && draft.data.status < 400 && draft.data.page.kind === "draft";
-  if (face === "views") return { work: "tending", words: "tending views" };
-  if (face === "questions") return { work: "sorting", words: "sorting questions" };
+  if (face === "gathering" || face === "views" || face === "questions") return { work: "exploring", words: "gathering" };
   if (up && pathname === "/s/") return { work: "drafting", words: "drafting" };
   if (focus) return { work: "session", words: `in a session · ${focus.replace(/^.*\//, "").replace(/\.md$/, "")}` };
   return { work: "exploring", words: "exploring" };
@@ -157,9 +155,7 @@ export function useWork(focus: string | null | undefined): { work: Work; words: 
 export const workAdds: Record<Work, string> = {
   drafting: "enter opens an entry beside it, to answer; its line for the session opens the lens",
   session: "a brings in; space e, then @ or ?, to gather",
-  tending: "nothing of its own yet (a retake could live here)",
-  sorting: "nothing of its own yet",
-  exploring: "nothing to bring into, unless a lens is open: a brings into it",
+  exploring: "gathering: enter goes deeper from a category; nothing to bring into yet",
 };
 
 /** Normal is plain and every other mode is solid: the one thing on the line that stands out
@@ -292,38 +288,10 @@ function useWhere(): Where | undefined {
   return text;
 }
 
-/** The work, as the faces you can turn to (tarpaulin): the one you're on in bold, the others as
- * links, and the draft when one is up. Away from the home, the work's own words, as before. */
+/** The work, as a word (tammy): the faces it used to switch between are gathering's first
+ * column now, so the status line has nothing to go to, only where you are. */
 function Faces({ work, words }: { work: Work; words: string }) {
-  const location = useRouterState({ select: (s) => s.location });
-  const onHome = location.pathname === "/s/";
-  const draft = useQuery({ ...pageQuery("local", "draft/"), retry: false });
-  const hasDraft = !!draft.data && draft.data.status < 400 && draft.data.page.kind === "draft";
-  const face = onHome ? faceFrom(location.search) : undefined;
-  const faces: { face: Face; label: string }[] = [
-    { face: "session", label: "session" },
-    { face: "views", label: "views" },
-    { face: "questions", label: "questions" },
-    ...(hasDraft ? [{ face: "draft" as Face, label: "draft" }] : []),
-  ];
-  return (
-    <span className="flex items-baseline gap-1.5" data-work={work} title={words}>
-      {faces.map((f, i) => (
-        <span key={f.face} className="flex items-baseline gap-1.5">
-          {i > 0 && <span aria-hidden>·</span>}
-          <Link
-            to="/s/$"
-            params={{ _splat: "" }}
-            search={f.face === "session" ? {} : { face: f.face }}
-            className={face === f.face ? "font-semibold text-ground-ink underline decoration-2 underline-offset-4" : "hover:text-ground-ink hover:underline"}
-          >
-            {f.label}
-          </Link>
-        </span>
-      ))}
-      {!onHome && <span className={work === "exploring" ? "italic" : ""}>· {words}</span>}
-    </span>
-  );
+  return <span className={work === "exploring" ? "italic" : ""} data-work={work}>{words}</span>;
 }
 
 /** The gear (tarpaulin): what the bar held that isn't for every minute. The icons' credits
