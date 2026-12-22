@@ -3,7 +3,7 @@
 // itself (matelasse); phoropter's lens pages aren't read.
 
 import { useLeaveSession } from "./session.tsx";
-import { stop, act } from "../app/stops.ts";
+import { asStop, act } from "../app/stops.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
@@ -236,7 +236,7 @@ function Add() {
   }, [answering?.adding]);
   if (!answering) return null;
   return (
-    <div ref={ref} className="space-y-1 py-2" {...stop}>
+    <div ref={ref} className="space-y-1 py-2" {...asStop}>
       <PlacedNotes notes={answering.whole} />
       {answering.adding
         ? (
@@ -299,7 +299,7 @@ function Paragraph({ element, section, index }: { element: Element; section: Sec
     shown.firstChild!.textContent = (first!.textContent ?? "").slice(m[0].length);
   }
   return (
-    <div className="my-2 rounded py-0.5" {...stop}>
+    <div className="my-2 rounded py-0.5" {...asStop}>
       <div className="flex items-start gap-2">
         <div className="reading min-w-0 flex-1">
           {label && (
@@ -348,7 +348,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
     <span className={`rounded px-1.5 py-0.5 text-label font-semibold ${style}`}>{label}</span>
   );
   return (
-    <div className="space-y-1 border-b border-stone-100 py-2" {...stop}>
+    <div className="space-y-1 border-b border-stone-100 py-2" {...asStop}>
       <div className={asHead ? "hidden" : "flex flex-wrap items-baseline gap-2"}>
         {resolved.kind === "entry" && (
           <>
@@ -675,7 +675,7 @@ export function OutlineRow({ to, chip, children, hint: h, indent, also }: {
   const panel = useContext(PanelContext);
   const open = panel?.next === to;
   return (
-    <li {...stop}>
+    <li {...asStop}>
       <button
         type="button"
         onClick={() => panel?.open(to)}
@@ -704,7 +704,7 @@ function ParagraphRow({ to, block }: { to: string; block: string }) {
     <div
       className={`group relative -mx-1.5 cursor-pointer rounded px-1.5 py-0.5 hover:bg-stone-200/60 ${open ? "bg-sky-100 ring-1 ring-sky-300" : ""}`}
       onClick={(e) => !(e.target as HTMLElement).closest("a") && panel?.open(to)}
-      {...stop}
+      {...asStop}
     >
       <LabelledBlock block={block} />
       <button
@@ -935,7 +935,7 @@ export function WholePanel({ file }: { file: string }) {
   if (!lens) return <p className="text-detail text-ink-faint">Reading {file}…</p>;
   const isFocus = list.data?.focus === file;
   return (
-    <section className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/40 p-3" {...stop}>
+    <section className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/40 p-3" {...asStop}>
       <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">
         {isFocus ? "In this session, the lens as a whole" : "The lens as a whole"}
       </p>
@@ -1112,7 +1112,7 @@ export function LensView({ file, compact, footer }: { file: string; compact?: bo
   return (
     <article className="max-w-4xl space-y-3">
       {/* The lens's own header is its first stop: entering lands here, Tab walks its buttons. */}
-      <header className="space-y-3 rounded" {...stop}>
+      <header className="space-y-3 rounded" {...asStop}>
       <h1 className={compact ? "text-heading font-semibold" : "text-title font-semibold"}>
         <SafeHtml element={mdInline(lens.title)} as="span" />
       </h1>

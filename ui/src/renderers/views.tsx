@@ -2,7 +2,7 @@
 // agenda; the evidence is a tree from each decision to where it lives now. A view is held,
 // not written on: nothing here writes, and a view changes only by a retake, a commit.
 
-import { stop } from "../app/stops.ts";
+import { asStop } from "../app/stops.ts";
 import { useQuery } from "@tanstack/react-query";
 import { pageQuery } from "../app/api.ts";
 import { HyperLink, sitePath, usePageContext, withFrom } from "../app/links.tsx";
@@ -95,7 +95,7 @@ function Evidence({ item }: { item: Item }) {
   const [kind, ...rest] = (target?.element.textContent ?? "").split(":");
   const title = rest.join(":").trim();
   return (
-    <li className="border-l-2 border-sky-200 py-2 pl-3" {...stop} id={item.element.getAttribute("id") ?? undefined}>
+    <li className="border-l-2 border-sky-200 py-2 pl-3" {...asStop} id={item.element.getAttribute("id") ?? undefined}>
       <div className="flex flex-wrap items-baseline gap-2">
         {target && target.kind === "value"
           ? (
@@ -158,7 +158,7 @@ function Evidence({ item }: { item: Item }) {
             // Code it reaches is a stop of its own, and enhance opens it at HEAD, at its line.
             const file = /\/files\//.test(r.value) ? r.element.textContent?.trim() : undefined;
             return (
-              <li key={i} className="flex flex-wrap items-baseline gap-2" {...stop}>
+              <li key={i} className="flex flex-wrap items-baseline gap-2" {...asStop}>
                 <span className="text-ink-faint">↳</span>
                 <HyperLink
                   href={target?.kind === "value" ? withFrom(r.value, sitePath(ctx, target.value)) : r.value}

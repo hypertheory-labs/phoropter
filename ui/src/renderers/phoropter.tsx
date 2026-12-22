@@ -1,7 +1,7 @@
 // The first renderers written for the profile's items. Each shows what it knows how to
 // draw, and hands anything else to the generic view, so nothing on a page is hidden.
 
-import { stopIf } from "../app/stops.ts";
+import { asStop, stopIf } from "../app/stops.ts";
 import { useContext, useState } from "react";
 import { EnhanceButton, targetOf, ZoomFrom } from "../app/zoom.tsx";
 import { all, type Item, items, text, type Value } from "../microdata/microdata.ts";
@@ -295,7 +295,8 @@ const planRowShown = ["url", "title", "name", "date", "added", "base", "entryCou
 function PlanRow({ item }: RendererProps) {
   const url = first(item, "url");
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 border-b border-stone-100 py-1.5">
+    // A stop (harrateen): enter follows the title, into the next column in a trail.
+    <div {...asStop} className="flex flex-wrap items-baseline gap-x-3 border-b border-stone-100 py-1.5">
       {url && url.kind === "value"
         ? (
           <HyperLink href={url.value} className="font-medium text-sky-800 hover:underline">
@@ -313,6 +314,34 @@ function PlanRow({ item }: RendererProps) {
 }
 
 register("plan", { id: "row", label: "row", component: PlanRow });
+
+// a place, in a list (harrateen): a file, a symbol or a path, one line, a stop
+
+function PlaceRow({ item }: RendererProps) {
+  const url = first(item, "url");
+  const name = text(item, "name") ?? "";
+  const kind = text(item, "kind");
+  const count = text(item, "entryCount");
+  // A path reads by its last part: the directory quiet, the name plain.
+  const cut = kind === "file" ? name.lastIndexOf("/") + 1 : 0;
+  const label = (
+    <code className="font-mono">
+      <span className="text-ink-faint">{name.slice(0, cut)}</span>
+      <span className="text-ink">{name.slice(cut)}</span>
+    </code>
+  );
+  return (
+    <div {...asStop} className="flex flex-wrap items-baseline gap-x-3 border-b border-stone-100 py-1">
+      {url && url.kind === "value" ? <HyperLink href={url.value} className="hover:underline">{label}</HyperLink> : label}
+      <span className="text-label text-ink-faint">
+        {kind && kind !== "file" && <>{kind} · </>}
+        {count && <>{count} {count === "1" ? "entry" : "entries"}</>}
+      </span>
+    </div>
+  );
+}
+
+register("place", { id: "row", label: "row", component: PlaceRow });
 
 // a plan, an as-built or the draft, as a page
 

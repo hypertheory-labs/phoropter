@@ -4,7 +4,7 @@
 // raised over it in one sheet, its trail in the address: the draft, the library's rows,
 // links followed out of the lens's item.
 
-import { stop, act } from "../app/stops.ts";
+import { asStop, act } from "../app/stops.ts";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -182,7 +182,7 @@ function LensDoor() {
   return (
     <ul className="text-detail">
       {lenses.map((l) => (
-        <li key={l.file} {...stop}>
+        <li key={l.file} {...asStop}>
           <button
             type="button"
             {...act("open")}
@@ -1297,7 +1297,7 @@ export function LensIndex({ compact }: { compact?: boolean } = {}) {
           .map((l) => (
           // Each lens a stop (drabbet): enter follows its title, into the next column in a trail,
           // and making it the focus is a button on the stop, which which-key numbers.
-          <li key={l.file} {...stop} className={`rounded p-2 ${l.file === list.data?.focus ? "bg-amber-50 ring-1 ring-amber-300" : ""}`}>
+          <li key={l.file} {...asStop} className={`rounded p-2 ${l.file === list.data?.focus ? "bg-amber-50 ring-1 ring-amber-300" : ""}`}>
             <div className="flex flex-wrap items-baseline gap-2">
               <HyperLink href={`/${lensPath(l.file)}`} className="font-medium text-sky-800 hover:underline">{l.title}</HyperLink>
               <span className="text-label text-ink-faint">{l.count} items</span>

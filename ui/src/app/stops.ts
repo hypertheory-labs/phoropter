@@ -4,11 +4,12 @@
 /** The acts a bare key or enter presses on the current stop. */
 export type KeyAction = "open" | "zoom" | "note" | "drop" | "copy" | "lens" | "cancel";
 
-/** Spread on an element to make it a stop: `<li {...stop}>`. */
-export const stop = { "data-entry-block": "" } as const;
+/** Spread on an element to make it a stop: `<li {...asStop}>`. */
+// Not `stop`: a missing import of that would compile, as the browser's own window.stop.
+export const asStop = { "data-entry-block": "" } as const;
 
 /** Spread on a stop's element only when it should be one. */
-export const stopIf = (yes: boolean | undefined) => (yes ? stop : {});
+export const stopIf = (yes: boolean | undefined) => (yes ? asStop : {});
 
 /** Spread on the button a key presses: `<button {...act("open")}>`. */
 export const act = (action: KeyAction) => ({ "data-key-action": action });
