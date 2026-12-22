@@ -3,6 +3,7 @@
 // short pause. A key acts on the current entry, the one at the top of the screen,
 // outlined while which-key is open.
 
+import { is, keyOf, merge, setKeymap } from "./keymap.ts";
 import { actSelector, type KeyAction, stopSelector } from "./stops.ts";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
@@ -11,7 +12,7 @@ import { post } from "../renderers/lenses.tsx";
 import { useLeaveSession } from "../renderers/session.tsx";
 import { Library, type LibraryStart } from "./Library.tsx";
 import { KeyList, modeKeys, readMode, StatusLine } from "./modes.tsx";
-import { pageQuery, useRefresh } from "./api.ts";
+import { pageQuery, useRefresh, useSettings } from "./api.ts";
 import { say } from "./status.ts";
 import { Rail } from "./rail.tsx";
 
@@ -201,6 +202,15 @@ function press(action: KeyAction): boolean {
 }
 
 export function KeysProvider({ children }: { children: ReactNode }) {
+  // A person's own bindings (genappe), from the settings file's "keys", held to the table's
+  // rules: a bad one is dropped and said on the status line, so the defaults always work.
+  const settings = useSettings();
+  const ownKeys = JSON.stringify(settings.data?.keys ?? {});
+  useEffect(() => {
+    const { keys, dropped } = merge(settings.data?.keys);
+    setKeymap(keys);
+    if (dropped.length) say(`Your key bindings: ${dropped.join("; ")}`);
+  }, [ownKeys]);
   const router = useRouter();
   const pathname = useLocation({ select: (l) => l.pathname });
   // One site since the tabs went (tarpaulin): the record served here.
@@ -239,32 +249,32 @@ export function KeysProvider({ children }: { children: ReactNode }) {
   const go = useCallback((path: string) => router.navigate({ href: `/s/${path}` }), [router, site]);
 
   const bindings: Binding[] = [
-    { key: "e", label: "the library", insert: true, when: () => grounded || libraryOpen, run: () => setLibraryOpen(!libraryOpen) },
+    { key: keyOf("leader.library"), label: "the library", insert: true, when: () => grounded || libraryOpen, run: () => setLibraryOpen(!libraryOpen) },
     {
-      key: "n",
+      key: keyOf("leader.note"),
       label: "note on the current entry",
       when: () => !!document.querySelector(actSelector("note")),
       run: () => press("note"),
     },
     {
-      key: "x",
+      key: keyOf("leader.drop"),
       label: "drop the current item from the lens",
       when: () => !!document.querySelector(actSelector("drop")),
       run: () => press("drop"),
     },
     {
-      key: "y",
+      key: keyOf("leader.copy"),
       label: "copy for agent",
       when: () => !!document.querySelector(actSelector("copy")),
       run: () => press("copy"),
     },
-    { key: "c", label: "cancel the open editor", insert: true, when: () => !!editor, run: () => editor?.cancel() },
+    { key: keyOf("leader.cancel"), label: "cancel the open editor", insert: true, when: () => !!editor, run: () => editor?.cancel() },
     // One key home (wadmal): s and f did the same; the faces are rows in the library, where
     // gathering is too (@ views, ? questions), so v and q are gone.
-    { key: "h", label: focus.data ? "home: the session" : "home", run: () => go("") },
+    { key: keyOf("leader.home"), label: focus.data ? "home: the session" : "home", run: () => go("") },
     // Leaving is deliberate (tammy): it asks, by name. `l`, since shift owns the capitals (barege).
-    { key: "l", label: "leave the session", when: () => !!focus.data, run: () => void leave() },
-    { key: "r", label: "refresh", insert: true, run: refresh },
+    { key: keyOf("leader.leave"), label: "leave the session", when: () => !!focus.data, run: () => void leave() },
+    { key: keyOf("leader.refresh"), label: "refresh", insert: true, run: refresh },
   ];
   const latest = useRef(bindings);
   latest.current = bindings;
@@ -323,29 +333,29 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         (pane ?? window).scrollBy({ top: by, behavior: "smooth" });
         return;
       }
-      if (bare && (e.key === "j" || e.key === "k")) {
+      if (bare && (is(e.key, "stop.next") || is(e.key, "stop.prev"))) {
         e.preventDefault();
-        step(e.key === "j" ? 1 : -1);
+        step(is(e.key, "stop.next") ? 1 : -1);
         return;
       }
       // The session's panels (matelasse, Niri's keys; a trail since wincey): h/l along it, enter
       // goes deeper, backspace breaks it where you are, 0 goes back to the start.
       // 0 snaps back to the start of the trail (wincey; vim's start of the line, since shift looks).
-      if (bare && panels.current?.home && e.key === "0") {
+      if (bare && panels.current?.home && is(e.key, "trail.start")) {
         e.preventDefault();
         setCursor(undefined);
         panels.current.home();
         landSoon();
         return;
       }
-      if (bare && panels.current && (e.key === "h" || e.key === "l")) {
+      if (bare && panels.current && (is(e.key, "column.left") || is(e.key, "column.right"))) {
         e.preventDefault();
         setCursor(undefined);
-        panels.current.move(e.key === "l" ? 1 : -1);
+        panels.current.move(is(e.key, "column.right") ? 1 : -1);
         landSoon();
         return;
       }
-      if (bare && panels.current && e.key === "Enter" && cursor?.isConnected && !controlFocused()) {
+      if (bare && panels.current && is(e.key, "go") && cursor?.isConnected && !controlFocused()) {
         // Enter goes deeper (wincey): the stop's own open, else its link, into a new column; only
         // a stop with nothing to follow enhances.
         const link = own<HTMLElement>(cursor, "a[href]");
@@ -364,18 +374,18 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         return;
       }
       // z enhances the stop's code, bare (wadmal): enter goes, shift looks, z enhances.
-      if (bare && e.key === "z" && !document.querySelector("[data-zoom]")) {
+      if (bare && is(e.key, "zoom") && !document.querySelector("[data-zoom]")) {
         if (press("zoom")) e.preventDefault();
         else say("Nothing to enhance here.");
         return;
       }
       // a on a page (no panels): into a lens, by the stop's "+ lens", which asks which (wadmal).
       // The panels and the sheet bring into the session themselves.
-      if (bare && e.key === "a" && !panels.current && !document.querySelector("[data-sheet], [data-zoom]")) {
+      if (bare && is(e.key, "bring") && !panels.current && !document.querySelector("[data-sheet], [data-zoom]")) {
         if (press("lens")) e.preventDefault();
         return;
       }
-      if (bare && panels.current && e.key === "Backspace") {
+      if (bare && panels.current && is(e.key, "close")) {
         e.preventDefault();
         setCursor(undefined);
         panels.current.close();
@@ -383,7 +393,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
       }
       const leader = inBox
         ? e.key === " " && e.ctrlKey && !e.metaKey && !e.altKey
-        : e.key === " " && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+        : is(e.key, "leader") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
       if (!leader) return;
       e.preventDefault();
       setPending({ insert: inBox });
@@ -442,7 +452,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
           {pending.insert ? <p className="mt-2 text-label text-ink-faint">esc closes</p> : (
             <div className="mt-2 border-t border-stone-200 pt-2">
               <p className="mb-1 text-label text-ink-faint">{readMode(libraryOpen).mode}, with no leader:</p>
-              <KeyList keys={modeKeys[readMode(libraryOpen).place]} />
+              <KeyList keys={modeKeys()[readMode(libraryOpen).place]} />
               <p className="mt-1 text-label text-ink-faint">esc closes</p>
             </div>
           )}

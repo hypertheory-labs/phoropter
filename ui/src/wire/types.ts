@@ -103,4 +103,6 @@ export interface Settings {
   lastLens?: string;
   /** "system" when absent (velveteen). */
   theme?: "system" | "light" | "dark";
+  /** A person's own key bindings, command to key (genappe): checked by app/keymap.ts. */
+  keys?: Record<string, string>;
 }

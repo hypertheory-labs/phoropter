@@ -20,6 +20,9 @@ type Settings struct {
 	Author    string            `json:"author,omitempty"`
 	LastLens  string            `json:"lastLens,omitempty"`
 	Theme     string            `json:"theme,omitempty"` // "system" when absent
+	// Keys are a person's own key bindings, command to key (genappe); the
+	// client checks them. Kept here so saving the theme doesn't drop them.
+	Keys map[string]string `json:"keys,omitempty"`
 }
 
 type Bookmark struct {

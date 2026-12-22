@@ -3,6 +3,7 @@
 // gathering), named on the mode line. It changes no key: it lists what each does now, by place, and marks the
 // keys that share an act with another, or mean something else by the work.
 
+import { type Command, commands, display, keyOf } from "./keymap.ts";
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -23,31 +24,34 @@ export interface ModeKey {
   odd?: string;
 }
 
-const move = { key: "j / k · ctrl+d / u", label: "next / previous stop · half a screen" };
-
-/** What each mode's keys do now, where it is. One table, listed by the line and which-key. */
-export const modeKeys: Record<Place, ModeKey[]> = {
+/** What each mode's keys do now, where it is. One table, listed by the line and which-key; the
+ * rebindable ones read the key table (genappe), so a person's own keys show as theirs. */
+export function modeKeys(): Record<Place, ModeKey[]> {
+  const k = (c: Command) => display(keyOf(c));
+  const move = { key: `${k("stop.next")} / ${k("stop.prev")} · ctrl+d / u`, label: "next / previous stop · half a screen" };
+  const row = (c: Command): ModeKey => ({ key: k(c), label: commands[c].label });
+  return {
   panels: [
     move,
-    { key: "h / l", label: "the panel to the left / right" },
-    { key: "enter", label: "go deeper: open it to the right; with nothing to follow, its code in enhance" },
-    { key: "backspace", label: "close this column; further back, close everything right of it" },
-    { key: "0", label: "back to the start: the root and the column it opened first" },
+    { key: `${k("column.left")} / ${k("column.right")}`, label: "the column to the left / right" },
+    row("go"),
+    row("close"),
+    row("trail.start"),
     { key: "tab", label: "on through the stop's buttons; enter presses one" },
     { key: "hold shift", label: "look at what a link names, or with none, the stop itself, wide" },
-    { key: "z", label: "enhance: the stop's code in its file" },
-    { key: "a", label: "bring the stop under the cursor into the session (or the open lens)" },
+    row("zoom"),
+    row("bring"),
     { key: "esc", label: "nothing: already Normal" },
-    { key: "space", label: "the leader" },
+    row("leader"),
   ],
   "a page": [
     move,
-    { key: "enter", label: "nothing: a page has no going in", odd: "it goes in, in panels" },
-    { key: "a", label: "the stop under the cursor into a lens: it asks which" },
-    { key: "z", label: "enhance: the stop's code in its file" },
+    { key: k("go"), label: "nothing: a page has no going in", odd: "it goes in, in panels" },
+    { key: k("bring"), label: "the stop under the cursor into a lens: it asks which" },
+    row("zoom"),
     { key: "i", label: "into the box, on the home with no focus" },
     { key: "esc", label: "nothing: already Normal" },
-    { key: "space", label: "the leader" },
+    row("leader"),
   ],
   "the sheet": [
     move,
@@ -94,7 +98,8 @@ export const modeKeys: Record<Place, ModeKey[]> = {
     { key: "", label: "a stop with no link shows itself, wide" },
     { key: "shift+a", label: "bring it in" },
   ],
-};
+  };
+}
 
 const typing = (el: Element | null) =>
   !!el && (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement || el instanceof HTMLSelectElement ||
@@ -201,7 +206,7 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
           <p className="mb-1.5 text-label font-semibold uppercase tracking-wide text-ink-faint">
             {mode}, in {place}
           </p>
-          <KeyList keys={modeKeys[place]} />
+          <KeyList keys={modeKeys()[place]} />
           <p className="mt-2 border-t border-stone-200 pt-2 text-label text-ink-faint">
             <span className="font-semibold">{words}</span>: {workAdds[work]}
           </p>
