@@ -844,7 +844,7 @@ function usePanelTitles(site: string, stack: string[]): string[] {
       return e ? `Draft: ${text(e, "title")}` : "Draft entry";
     }
     if (lensFileAt(p)) return `The lens, whole: ${p.replace(/^lenses\//, "").replace(/\/$/, "")}`;
-    const main = pages[i]?.data?.page.main;
+    const main = p.startsWith("@") ? undefined : pages[i]?.data?.page?.main;
     // A page's title, or a file page's file: never the address, with its query.
     const title = main && (text(main, "title") || text(main, "file"));
     return title || p.split("?")[0].replace(/\/$/, "");
@@ -860,7 +860,9 @@ function useTrailSteps(site: string, stack: string[], titles: string[]): Step[] 
     queries: stack.map((p) => ({ ...pageQuery(site, p.split("#")[0].split("?")[0]), enabled: !lensFileAt(p) && !p.startsWith("@") })),
   });
   return stack.map((p, i) =>
-    stepOf(p, { title: titles[i], draft: draft.data?.page.main, page: pages[i]?.data?.page.main, draftId: parseDraftEntry(p) })
+    // An "@" column is the workshop's own, never a page: its query key can be shared with other
+    // data (the lens list is cached as "@lenses"), so its cache is never read as one.
+    stepOf(p, { title: titles[i], draft: draft.data?.page?.main, page: p.startsWith("@") ? undefined : pages[i]?.data?.page?.main, draftId: parseDraftEntry(p) })
   );
 }
 
