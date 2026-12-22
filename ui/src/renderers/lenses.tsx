@@ -2,6 +2,8 @@
 // plans; and the whole lens edited as markdown. The app reads lenses from drafts/lenses/
 // itself (matelasse); phoropter's lens pages aren't read.
 
+import { useLeaveSession } from "./session.tsx";
+import { stop, act } from "../app/stops.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
@@ -208,14 +210,14 @@ function PlaceActions({ place, noteLabel, onNote, className }: {
   const asked = answering.notesAt(place).some((n) => asksToDrop(n.comment));
   return (
     <span className={`flex items-baseline gap-1 ${className ?? ""}`}>
-      <button type="button" className={button} onClick={onNote} data-key-action="note"><Icon name="note" className="mr-1" />{noteLabel}</button>
+      <button type="button" className={button} onClick={onNote} {...act("note")}><Icon name="note" className="mr-1" />{noteLabel}</button>
       <button
         type="button"
         className={button}
         disabled={asked}
         title="Leaves a note asking for it to be dropped"
         onClick={() => answering.write({ action: "lens-note", place, text: dropAsk }).catch((e) => setError(e.message))}
-        data-key-action="drop"
+        {...act("drop")}
       >
         <Icon name="drop" className="mr-1" />drop
       </button>
@@ -234,7 +236,7 @@ function Add() {
   }, [answering?.adding]);
   if (!answering) return null;
   return (
-    <div ref={ref} className="space-y-1 py-2" data-entry-block>
+    <div ref={ref} className="space-y-1 py-2" {...stop}>
       <PlacedNotes notes={answering.whole} />
       {answering.adding
         ? (
@@ -257,7 +259,7 @@ function Add() {
             </label>
           </Write>
         )
-        : <button type="button" className={button} onClick={() => answering.setAdding(true)} data-key-action="note">add</button>}
+        : <button type="button" className={button} onClick={() => answering.setAdding(true)} {...act("note")}>add</button>}
     </div>
   );
 }
@@ -297,7 +299,7 @@ function Paragraph({ element, section, index }: { element: Element; section: Sec
     shown.firstChild!.textContent = (first!.textContent ?? "").slice(m[0].length);
   }
   return (
-    <div className="my-2 rounded py-0.5" data-entry-block>
+    <div className="my-2 rounded py-0.5" {...stop}>
       <div className="flex items-start gap-2">
         <div className="reading min-w-0 flex-1">
           {label && (
@@ -346,7 +348,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
     <span className={`rounded px-1.5 py-0.5 text-label font-semibold ${style}`}>{label}</span>
   );
   return (
-    <div className="space-y-1 border-b border-stone-100 py-2" data-entry-block>
+    <div className="space-y-1 border-b border-stone-100 py-2" {...stop}>
       <div className={asHead ? "hidden" : "flex flex-wrap items-baseline gap-2"}>
         {resolved.kind === "entry" && (
           <>
@@ -393,7 +395,7 @@ function LensItem({ item, resolved, why, alsoUnder, asHead }: {
                   e.preventDefault();
                   router.navigate({ href: `${location.pathname}${withZoom(location.searchStr, { file: resolved.file, commit: head })}` });
                 }}
-                data-key-action="zoom"
+                {...act("zoom")}
               >
                 enhance
               </a>
@@ -673,11 +675,11 @@ export function OutlineRow({ to, chip, children, hint: h, indent, also }: {
   const panel = useContext(PanelContext);
   const open = panel?.next === to;
   return (
-    <li data-entry-block>
+    <li {...stop}>
       <button
         type="button"
         onClick={() => panel?.open(to)}
-        data-key-action="open"
+        {...act("open")}
         className={`group flex w-full items-baseline gap-2 rounded px-2 py-0.5 text-left hover:bg-stone-200/60 ${indent ? "pl-6" : ""} ${
           open ? "bg-sky-100 ring-1 ring-sky-300" : ""
         }`}
@@ -702,12 +704,12 @@ function ParagraphRow({ to, block }: { to: string; block: string }) {
     <div
       className={`group relative -mx-1.5 cursor-pointer rounded px-1.5 py-0.5 hover:bg-stone-200/60 ${open ? "bg-sky-100 ring-1 ring-sky-300" : ""}`}
       onClick={(e) => !(e.target as HTMLElement).closest("a") && panel?.open(to)}
-      data-entry-block
+      {...stop}
     >
       <LabelledBlock block={block} />
       <button
         type="button"
-        data-key-action="open"
+        {...act("open")}
         onClick={(e) => (e.stopPropagation(), panel?.open(to))}
         className="absolute right-1 top-0.5 rounded px-1 text-label text-ink-faint opacity-0 group-hover:opacity-100 [.key-cursor>&]:opacity-100"
         title="Open it to the right, to answer it"
@@ -933,7 +935,7 @@ export function WholePanel({ file }: { file: string }) {
   if (!lens) return <p className="text-detail text-ink-faint">Reading {file}…</p>;
   const isFocus = list.data?.focus === file;
   return (
-    <section className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/40 p-3" data-entry-block>
+    <section className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/40 p-3" {...stop}>
       <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">
         {isFocus ? "In this session, the lens as a whole" : "The lens as a whole"}
       </p>
@@ -1110,7 +1112,7 @@ export function LensView({ file, compact, footer }: { file: string; compact?: bo
   return (
     <article className="max-w-4xl space-y-3">
       {/* The lens's own header is its first stop: entering lands here, Tab walks its buttons. */}
-      <header className="space-y-3 rounded" data-entry-block>
+      <header className="space-y-3 rounded" {...stop}>
       <h1 className={compact ? "text-heading font-semibold" : "text-title font-semibold"}>
         <SafeHtml element={mdInline(lens.title)} as="span" />
       </h1>
@@ -1201,12 +1203,9 @@ function LensEnds({ file, answering }: { file: string; answering: Answering | un
   const [error, setError] = useState<string | undefined>();
   const isFocus = list.data?.focus === file;
   const asked = list.data?.lenses.find((l) => l.file === file)?.dropAskedBy;
-  const setDown = async () => {
-    await post({ action: "focus", file: null });
-    client.invalidateQueries({ queryKey: ["focus"] });
-    client.invalidateQueries({ queryKey: ["page", "local"] });
-    router.navigate({ href: "/s/" });
-  };
+  // The same leaving as the status line's and space l's: it asks first (drabbet).
+  const leaveSession = useLeaveSession();
+  const setDown = () => leaveSession(file);
   return (
     <span className="flex items-baseline gap-2">
       {isFocus && <button type="button" className={button} onClick={() => setDown().catch((e) => setError(e.message))}><Icon name="set-focus-down" className="mr-1" />leave the session</button>}
@@ -1323,7 +1322,7 @@ function LensEditor({ file, onDone }: { file: string; onDone: () => void }) {
       )}
       <div className="flex gap-2">
         <button type="button" className={primary} disabled={save.isPending} onClick={() => save.mutate()}>Save</button>
-        <button type="button" className={button} onClick={cancel} data-key-action="cancel">Cancel</button>
+        <button type="button" className={button} onClick={cancel} {...act("cancel")}>Cancel</button>
       </div>
     </div>
   );
@@ -1379,7 +1378,7 @@ export function LensAction({ entry }: { entry?: Item }) {
           setOpen(!open);
           setDone(undefined);
         }}
-        data-key-action="lens"
+        {...act("lens")}
         title={entry ? "Add this entry to a lens" : "Add the whole plan to a lens"}
       >
         <Icon name="add-to-lens" className="mr-1" />lens{entry ? "" : " (whole plan)"}

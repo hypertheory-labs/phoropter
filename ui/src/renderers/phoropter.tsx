@@ -1,6 +1,7 @@
 // The first renderers written for the profile's items. Each shows what it knows how to
 // draw, and hands anything else to the generic view, so nothing on a page is hidden.
 
+import { stopIf } from "../app/stops.ts";
 import { useContext, useState } from "react";
 import { EnhanceButton, targetOf, ZoomFrom } from "../app/zoom.tsx";
 import { all, type Item, items, text, type Value } from "../microdata/microdata.ts";
@@ -160,7 +161,7 @@ function Anchor({ item }: RendererProps) {
   const isNew = text(item, "new") === "true";
   const stop = useContext(AnchorStops);
   return (
-    <div className="space-y-1 rounded border border-stone-200 bg-stone-50 p-2 text-detail" data-entry-block={stop ? "" : undefined}>
+    <div className="space-y-1 rounded border border-stone-200 bg-stone-50 p-2 text-detail" {...stopIf(!!stop)}>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="font-mono text-label text-ink-faint">{isNew ? "where (new)" : "where"}</span>
         <code className="font-mono">{text(item, "where")}</code>
@@ -366,7 +367,7 @@ export function bodyOf(item: Item): Extract<Value, { kind: "item" }>[] {
 /** One part of the body: an entry, or prompts and notes, with an entry's own actions. */
 export function BodyPart({ v }: { v: Extract<Value, { kind: "item" }> }) {
   return (
-    <div className="space-y-1" {...(v.name === "entry" ? { "data-entry-block": "" } : {})}>
+    <div className="space-y-1" {...stopIf(v.name === "entry")}>
       <ItemView name={v.name} item={v.item} />
       {v.name === "entry" && (
         <div className="flex flex-wrap items-start gap-2">

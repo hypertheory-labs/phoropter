@@ -2,6 +2,7 @@
 // with the title as written, a lens's file, a snapshot with the commit it was read at;
 // never the app's own address.
 
+import { act } from "../app/stops.ts";
 import { useState } from "react";
 import { usePageContext } from "../app/links.tsx";
 import { type Item, text } from "../microdata/microdata.ts";
@@ -55,7 +56,7 @@ export function CopyAction({ entry, fixed, label = "copy for agent" }: { entry?:
         type="button"
         className={button}
         onClick={copy}
-        data-key-action="copy"
+        {...act("copy")}
         title="A reference an agent can resolve, with no host or port"
       >
         <Icon name="copy" className="mr-1" />{label}

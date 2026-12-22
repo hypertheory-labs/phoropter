@@ -1,0 +1,18 @@
+// Stops and acts (drabbet): what j/k land on, and which button a key presses. Both are attributes
+// in the page, read by keys.tsx, but written only through here, so an act's name is checked.
+
+/** The acts a bare key or enter presses on the current stop. */
+export type KeyAction = "open" | "zoom" | "note" | "drop" | "copy" | "lens" | "cancel";
+
+/** Spread on an element to make it a stop: `<li {...stop}>`. */
+export const stop = { "data-entry-block": "" } as const;
+
+/** Spread on a stop's element only when it should be one. */
+export const stopIf = (yes: boolean | undefined) => (yes ? stop : {});
+
+/** Spread on the button a key presses: `<button {...act("open")}>`. */
+export const act = (action: KeyAction) => ({ "data-key-action": action });
+
+/** The selectors keys.tsx reads them by. */
+export const stopSelector = "[data-entry-block]";
+export const actSelector = (action: KeyAction) => `[data-key-action="${action}"]`;

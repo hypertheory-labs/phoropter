@@ -3,6 +3,7 @@
 // short pause. A key acts on the current entry, the one at the top of the screen,
 // outlined while which-key is open.
 
+import { actSelector, type KeyAction, stopSelector } from "./stops.ts";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -73,7 +74,7 @@ const typing = (el: Element | null) =>
 
 /** Where `j`/`k` move: the current panel's entries, when the session's panels are up, else the page's. */
 const scope = (): ParentNode => document.querySelector("[data-panel-current]") ?? document;
-const blocks = () => Array.from(scope().querySelectorAll<HTMLElement>("[data-entry-block]"));
+const blocks = () => Array.from(scope().querySelectorAll<HTMLElement>(stopSelector));
 
 /** The entry `j`/`k` chose (shantung), kept until a new page. */
 let cursor: HTMLElement | undefined;
@@ -133,14 +134,14 @@ export function landSoon() {
 /** Tab moving the focus into a stop moves the cursor with it: one cursor, never two. */
 function followFocus(e: FocusEvent) {
   const el = e.target as HTMLElement | null;
-  const stop = el?.closest?.<HTMLElement>("[data-entry-block]");
+  const stop = el?.closest?.<HTMLElement>(stopSelector);
   if (stop && stop !== cursor) setCursor(stop, false);
 }
 
 /** A control with the focus, inside a stop (Tab put it there): `enter` is its own. */
 const controlFocused = () => {
   const a = document.activeElement as HTMLElement | null;
-  return !!a && a !== cursor && !!a.closest("[data-entry-block]") && a.matches("button, a[href], summary, [role=button]");
+  return !!a && a !== cursor && !!a.closest(stopSelector) && a.matches("button, a[href], summary, [role=button]");
 };
 
 /** `j`/`k`: the next or the previous entry. */
@@ -156,7 +157,7 @@ function step(d: 1 | -1) {
 
 /** What's in a block and not in a block inside it: a stop's own, never a nested stop's. */
 function own<T extends Element>(block: HTMLElement, selector: string): T | undefined {
-  return Array.from(block.querySelectorAll<T>(selector)).find((el) => el.closest("[data-entry-block]") === block);
+  return Array.from(block.querySelectorAll<T>(selector)).find((el) => el.closest(stopSelector) === block);
 }
 
 /**
@@ -166,8 +167,8 @@ function own<T extends Element>(block: HTMLElement, selector: string): T | undef
 function zoomAfter(block: HTMLElement): HTMLElement | undefined {
   const panel = block.closest("[data-zoom-falls-through]");
   if (!panel) return undefined;
-  const all = Array.from(panel.querySelectorAll<HTMLElement>("[data-entry-block]"));
-  return all.slice(all.indexOf(block) + 1).map((b) => own<HTMLElement>(b, '[data-key-action="zoom"]')).find(Boolean);
+  const all = Array.from(panel.querySelectorAll<HTMLElement>(stopSelector));
+  return all.slice(all.indexOf(block) + 1).map((b) => own<HTMLElement>(b, actSelector("zoom"))).find(Boolean);
 }
 
 /**
@@ -186,15 +187,15 @@ function stopButtons(block: HTMLElement | undefined): { el: HTMLElement; label: 
 /** A key's target: the current stop's own action, or the page's own when no stop is under the
  * cursor. A stop without the action does nothing: the key never reaches past it to the page's
  * button, which did something else, silently (sacking). */
-function press(action: string): boolean {
+function press(action: KeyAction): boolean {
   const block = currentBlock();
   const ownAction = block &&
-    (own<HTMLElement>(block, `[data-key-action="${action}"]`) ??
+    (own<HTMLElement>(block, actSelector(action)) ??
       // An entry's code is drawn as stops inside it: z on the entry enhances the first (wadmal).
-      (action === "zoom" ? block.querySelector<HTMLElement>('[data-key-action="zoom"]') ?? zoomAfter(block) : undefined));
+      (action === "zoom" ? block.querySelector<HTMLElement>(actSelector("zoom")) ?? zoomAfter(block) : undefined));
   // A stop the cursor is on keeps the key; with no cursor placed, the page's own action answers.
   const onStop = !!cursor?.isConnected && scope().contains(cursor);
-  const button = ownAction ?? (onStop ? undefined : document.querySelector<HTMLElement>(`[data-page-actions] [data-key-action="${action}"]`));
+  const button = ownAction ?? (onStop ? undefined : document.querySelector<HTMLElement>(`[data-page-actions] ${actSelector(action)}`));
   button?.click();
   return !!button;
 }
@@ -242,19 +243,19 @@ export function KeysProvider({ children }: { children: ReactNode }) {
     {
       key: "n",
       label: "note on the current entry",
-      when: () => !!document.querySelector('[data-key-action="note"]'),
+      when: () => !!document.querySelector(actSelector("note")),
       run: () => press("note"),
     },
     {
       key: "x",
       label: "drop the current item from the lens",
-      when: () => !!document.querySelector('[data-key-action="drop"]'),
+      when: () => !!document.querySelector(actSelector("drop")),
       run: () => press("drop"),
     },
     {
       key: "y",
       label: "copy for agent",
-      when: () => !!document.querySelector('[data-key-action="copy"]'),
+      when: () => !!document.querySelector(actSelector("copy")),
       run: () => press("copy"),
     },
     { key: "c", label: "cancel the open editor", insert: true, when: () => !!editor, run: () => editor?.cancel() },

@@ -2,6 +2,7 @@
 // answer to a prompt, and editing or removing a note. The server writes the file; the
 // page, read again, shows what was written.
 
+import { act } from "../app/stops.ts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { NotesRequest } from "../wire/types.ts";
@@ -86,7 +87,7 @@ export function NoteEditor(
       {error && <p className="text-label text-rose-700">{error}</p>}
       <div className="flex gap-2">
         <button type="button" className={primary} disabled={busy} onClick={() => onSave(value)}>Save</button>
-        <button type="button" className={button} onClick={cancel} data-key-action="cancel">Cancel</button>
+        <button type="button" className={button} onClick={cancel} {...act("cancel")}>Cancel</button>
       </div>
     </div>
   );
@@ -109,7 +110,7 @@ export function NoteAction({ entry }: { entry?: Item }) {
         type="button"
         className={button}
         onClick={() => setOpen(true)}
-        data-key-action="note"
+        {...act("note")}
         title={`A note on ${what}`}
       >
         {`+ note${entry ? "" : ` on ${what}`}`}

@@ -3,6 +3,7 @@
 // it landed. Only what phoropter's file page says: no code, no git. The code is past the
 // line, in an overlay for a later plan.
 
+import { stop } from "../app/stops.ts";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
 import { HyperLink, sitePath, usePageContext } from "../app/links.tsx";
@@ -20,7 +21,7 @@ function Standing({ item, from, file }: { item: Item; from?: boolean; file?: str
   const url = all(item, "url")[0];
   const isNew = text(item, "new") === "true" || /\bnew\b/.test(item.element.querySelector(".meta")?.textContent ?? "");
   return (
-    <li className={`py-1 ${from ? "rounded border border-sky-300 bg-sky-50 px-2" : ""}`} data-entry-block>
+    <li className={`py-1 ${from ? "rounded border border-sky-300 bg-sky-50 px-2" : ""}`} {...stop}>
       <div className="flex flex-wrap items-baseline gap-2">
         <span className="rounded bg-sky-100 px-1.5 py-0.5 text-label font-semibold text-sky-800">{text(item, "kind")}</span>
         {url?.kind === "value"

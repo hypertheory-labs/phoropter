@@ -3,6 +3,7 @@
 // here is the app's own reading of git, nobody's claim. What leaves is plain references,
 // through a cart that lives only in memory until it becomes a lens or is copied.
 
+import { act } from "./stops.ts";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -67,7 +68,7 @@ export function HistoryButton({ file, taken }: { file: string; taken: string }) 
       type="button"
       className="rounded border border-stone-300 bg-white px-1.5 py-0 text-label text-ink-soft hover:bg-stone-100"
       onClick={() => open({ file, commit: taken })}
-      data-key-action="zoom"
+      {...act("zoom")}
       title="The view's takes, one after another (z)"
     >
       <Icon name="enhance" className="mr-1" />its takes
@@ -82,7 +83,7 @@ export function EnhanceButton({ target }: { target: ZoomTarget }) {
   const button = "rounded border border-stone-300 bg-white px-1.5 py-0 text-label text-ink-soft hover:bg-stone-100";
   if (ctx.local) {
     return (
-      <button type="button" className={button} onClick={() => open(target)} data-key-action="zoom" title="The code in its file (z)">
+      <button type="button" className={button} onClick={() => open(target)} {...act("zoom")} title="The code in its file (z)">
         <Icon name="enhance" className="mr-1" />enhance
       </button>
     );

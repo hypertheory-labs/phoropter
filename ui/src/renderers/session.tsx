@@ -4,6 +4,7 @@
 // raised over it in one sheet, its trail in the address: the draft, the library's rows,
 // links followed out of the lens's item.
 
+import { stop, act } from "../app/stops.ts";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -181,10 +182,10 @@ function LensDoor() {
   return (
     <ul className="text-detail">
       {lenses.map((l) => (
-        <li key={l.file} data-entry-block>
+        <li key={l.file} {...stop}>
           <button
             type="button"
-            data-key-action="open"
+            {...act("open")}
             data-lens-door
             onClick={() => setFocus.mutate(l.file)}
             className="flex w-full flex-col rounded px-2 py-1 text-left hover:bg-stone-200/60 focus:bg-stone-200/60 focus:outline-none"
@@ -1294,7 +1295,9 @@ export function LensIndex({ compact }: { compact?: boolean } = {}) {
         {[...(list.data?.lenses ?? [])]
           .sort((a, b) => Number(a.dropAskedBy === list.data?.me) - Number(b.dropAskedBy === list.data?.me))
           .map((l) => (
-          <li key={l.file} className={`rounded p-2 ${l.file === list.data?.focus ? "bg-amber-50 ring-1 ring-amber-300" : ""}`}>
+          // Each lens a stop (drabbet): enter follows its title, into the next column in a trail,
+          // and making it the focus is a button on the stop, which which-key numbers.
+          <li key={l.file} {...stop} className={`rounded p-2 ${l.file === list.data?.focus ? "bg-amber-50 ring-1 ring-amber-300" : ""}`}>
             <div className="flex flex-wrap items-baseline gap-2">
               <HyperLink href={`/${lensPath(l.file)}`} className="font-medium text-sky-800 hover:underline">{l.title}</HyperLink>
               <span className="text-label text-ink-faint">{l.count} items</span>
