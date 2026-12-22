@@ -47,6 +47,10 @@ pace with the work, not coverage.
   (`phoropter adopt`, `adopted/`), citing (`cites:`) and the two facing views all exist;
   software-center and help-desk are the fixtures they were first used on (help-desk's
   zephyr), and either repository is free to use that way, its code excepted.
+- **Housekeeping** (Jeff, 2026-12-22): "we should do some housekeeping" means a clean-up round
+  done as plans, and then retaking `snapshots/housekeeping.md`: its take is that round's tour,
+  in reading order, and it carries every deferral still standing with the round it's from. How
+  far behind it is counts the plans since the last round.
 - **The shelf:** `shelf/` holds seeds for later (many from the TUI's old brief); restate
   a seed into a draft when it's picked up, and delete it then.
 - **Norn is gone** (madapolam): it was inspiration, and phoropter does what it did for us
