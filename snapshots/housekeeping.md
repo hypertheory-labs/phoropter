@@ -37,8 +37,9 @@ what we did about it.
 What it's for: a running account of the code's condition, round by round, and of what keeps
 being put off.
 
-- `plans/2026-12-22-tammy.as-built.md`
-    The symptom: gathering's Lenses crashed, and only Jeff could see it.
+- `plans/2026-12-22-calendered.md`
+    The symptom, in its intro: gathering's Lenses crashed, and only Jeff could see it, because a
+    column's path was read in five places and two disagreed.
 - `` plans/2026-12-22-calendered.md › `kindOf(path)` says everything about a column, once ``
 - `ui/src/renderers/session/panels.tsx`
     quote: `export function kindOf(path: string): Kind {`
