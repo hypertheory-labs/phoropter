@@ -1,14 +1,14 @@
 ---
-at: 2594f23
+at: cf82da2
 ---
 
 # Four modes, always named; the work decides which acts there are, never what a key means
 
-**View (Claude, from phoropter-ui's last take of the keyboard and the code that came home unchanged; taken at Jeff's ask, as one of the six views serge brought here; not yet read by Jeff):**
+**View (Claude, retaken with tammy, after the trail's keys and the doors; first taken from phoropter-ui's last take of the keyboard):**
 the workshop's keyboard is vim's and Niri's, Jeff's hands first, and where you are is two
 things at once, both named on the mode line: the **mode**, what the hands are doing
 (Normal, Insert, Weighing, Looking), and the **work**, what they're doing it for (a
-session, drafting, tending views, sorting questions, exploring). They cross, and they do
+session, drafting, or exploring). They cross, and they do
 different jobs: the mode and the place inside it decide what a key means; the work decides
 only which acts exist, so a key learned in one work means the same in all of them. In Normal
 a bare key moves or looks or adds; taking away and ending is never one key. The leader,
@@ -17,14 +17,19 @@ stop, numbered in the order it's drawn, so nothing has to be remembered and no c
 browser owns is taken. A key presses a button that's on the screen, so the mouse and the keys
 reach the same things. Coming home changed none of it: the client moved as it was. What
 changed around it is that the record at `/` has no keys of its own, and an agent reading it
-needs none.
+needs none. The trail kept to it: `h`/`l` walk the columns, enter goes deeper, backspace breaks
+the trail where you are, and `0`, vim's start of the line, goes back to the start, with a
+button for it. Holding shift is the look, so shift owns every capital letter: a key that needs
+one collides with it, which is why the start is `0` and not `H`.
 
-Read this before adding a key, a mode or a face, or when Jeff catches himself saying "but
+Read this before adding a key, a mode or a kind of work, or when Jeff catches himself saying "but
 let's make an exception here".
 
 How sure we are: phoropter-ui's last take says how each rule was earned in use, and that
-assistive technology was never designed for: accessibility is poor right now. Nothing here
-has tested the keys on phoropter's side yet beyond Jeff's first afternoon.
+assistive technology was never designed for: accessibility is poor right now. Here, two days of
+Jeff's use, which found one collision (`H` under shift) by hand. Nothing checks keys for
+collisions yet; a single table of keys, with a test that no two collide, is a thought, not a
+plan.
 
 Evidence wanted: a key whose meaning moves with the work, which would break the rule; and a
 first look at the workshop with a screen reader.
@@ -34,7 +39,7 @@ What it's for: keeping the keyboard honest as the workshop grows here.
 - `ui/src/app/modes.tsx`
     quote: `export type Mode = "Normal" | "Insert" | "Weighing" | "Looking";`
 - `ui/src/app/modes.tsx`
-    quote: `export type Work = "drafting" | "session" | "tending" | "sorting" | "exploring";`
+    quote: `export type Work = "drafting" | "session" | "exploring";`
 - `ui/src/app/keys.tsx`
     quote: `const whichKeyDelay = 400;`
     The leader's which-key, after a pause, as nvim's.

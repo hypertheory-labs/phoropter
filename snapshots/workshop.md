@@ -1,18 +1,22 @@
 ---
-at: 2594f23
+at: cf82da2
 ---
 
 # The workshop is where the record gets made, beside it at `/s/`
 
-**View (Claude, from serge, phoropter-ui's last take of what it was for, and the code that came home; taken at Jeff's ask, as the first of the six views serge brought here; not yet read by Jeff):**
+**View (Claude, retaken with tammy, after the trail and the doors; first taken from serge and phoropter-ui's last take of what it was for):**
 phoropter is the record, and the workshop at `/s/` is where the record gets made, by the
 same binary, in the same repository, at the same address. The line between them is the
 point, and it was always the line, not the repository: the record never links into `/s/`,
 the workshop reads the record only as any client does, and a built site never contains it.
-The work is five kinds, a face for each: a session (a lens heading somewhere), drafting (the
-draft that answers it), tending views, sorting questions, and exploring when there's none.
-In a session the lens is the ground, what you're shaping; what you weigh (the record, code)
-is raised over it. When a draft is up, it takes the ground. A session ends one of three
+The work is three kinds, each with a root: a session (a lens heading somewhere, its lens the
+root), drafting (the draft that answers it, the draft the root), and exploring when there's
+neither, whose root is the record's categories, Views, Plans, Questions, Lenses and Code. From
+any root the panels are a trail: each column is what the one before it opened, so how you got
+somewhere stays on the screen, and the trail is what gets handed to an agent. With nothing
+chosen, home is three doors, a new focus, a lens, or gathering, and each leads to a session in
+the end. In a session the lens is the ground, what you're shaping; when a draft is up, it takes
+the ground. A session ends one of three
 ways: a plan, when the code changes or use answers a guess; a view taken or retaken, when
 understanding does; or nothing, the lens let go. Whatever it ends in is grounded only when
 something is manifest in the code, a guide, or the use the record quotes. The workshop's own
@@ -21,16 +25,18 @@ changed what it is, not what it does: it's phoropter's own app now, held to phor
 premises, and a developer who runs `phoropter` gets both.
 
 Read this when deciding whether something belongs to the record or the workshop, when a
-face or the panels change, or when a session ends and nobody can say what it produced.
+root or the trail changes, or when a session ends and nobody can say what it produced.
 
 How sure we are: the shape is phoropter-ui's, from days of use there, and its last take says
 how each part was earned. Here it's an afternoon old: Jeff used `/s/` on phoropter's own
 record and on a fake draft, and the notes it wrote were byte for byte the format. Whether
-anything was lost in the move is what the next week of use says.
+anything was lost in the move is what the next week of use says. The trail and the doors are
+a day old: Jeff used the trail in a scratch build and called it brilliant; the doors are
+unused.
 
 Evidence wanted: a session begun and ended in `/s/` on a repository that isn't phoropter
-(help-desk or software-center), saying which of the three ways it ended. A face Jeff stops
-using, or wants.
+(help-desk or software-center), saying which of the three ways it ended. A category in gathering Jeff stops
+using, or wants; a cart for what gathering finds, which is the plan after the doors.
 
 What it's for: the view the workshop is held to first, here. Jeff's dream for it, quoted in
 phoropter-ui's last take, is that it becomes where a developer works, not only where the
@@ -43,10 +49,13 @@ record gets made; if that holds, this view is where it's said.
 - `https://github.com/hypertheory-labs/phoropter-ui/blob/fe1c849b7a8c6b7e249df5737e20f48a18047619/snapshots/what-the-app-is-for.md`
     Its last take there: how each part was earned, the three endings, and Jeff's dream.
 - `ui/src/app/modes.tsx`
-    quote: `export type Work = "drafting" | "session" | "tending" | "sorting" | "exploring";`
-    The five kinds of work, in code.
-- `ui/src/renderers/session.tsx`
-    quote: `export type Face = "session" | "views" | "questions" | "draft";`
+    quote: `export type Work = "drafting" | "session" | "exploring";`
+    The three kinds of work, in code.
+- `ui/src/app/trail.ts`
+    quote: `export function stepOf(`
+    A column of the trail as what it is, for the status line and the copy.
+- `plans/2026-12-22-tammy.md › With no draft and no focus, home is three doors`
+- `plans/2026-12-22-wincey.md › The panels are a trail of columns, the root first`
 - `ui/src/lens/resolve.ts`
     quote: `export function useResolution(site: string, refs: string[]): Map<string, Resolved> {`
     Research through the record: a lens's references found by walking the record's lists,
