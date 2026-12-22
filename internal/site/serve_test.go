@@ -94,7 +94,7 @@ func TestDraftShowsWhatsAlreadyHere(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := DraftPage(s, d).HTML
-	links := regexp.MustCompile(`itemprop="alreadyHere" href="[^"]*">(\w+):`).FindAllStringSubmatch(page, -1)
+	links := regexp.MustCompile(`itemprop="alreadyHere(?: openGuessHere)?" href="[^"]*">(\w+):`).FindAllStringSubmatch(page, -1)
 	seen := map[*ResolvedEntry]bool{}
 	for _, r := range place.Refs {
 		seen[r.Entry] = true

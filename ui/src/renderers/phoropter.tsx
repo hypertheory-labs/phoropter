@@ -116,7 +116,42 @@ register("entry", { id: "line", label: "one line", component: EntryLine });
 
 // anchor
 
-const anchorShown = ["where", "quote", "new", "note", "place", "target", "view"];
+const anchorShown = ["where", "quote", "new", "note", "place", "target", "view", "alreadyHere", "openGuessHere", "touchesSnapshot"];
+
+/** On a draft's anchor (baize): how many landed entries are already at its place, naming any
+ * open guess, since this work might be its test; the file page lists the rest. And each snapshot
+ * that rests on it, by name, since its look holds the view. */
+function AlreadyHere({ anchor }: { anchor: Item }) {
+  const here = all(anchor, "alreadyHere");
+  const opens = all(anchor, "openGuessHere").filter((v) => v.kind === "value");
+  const snapshots = all(anchor, "touchesSnapshot").filter((v) => v.kind === "value");
+  if (!here.length && !snapshots.length) return null;
+  const link = (v: Value, i: number, rel?: string) =>
+    v.kind === "value" && (
+      <span key={i}>
+        {i > 0 && "; "}
+        <HyperLink href={v.value} rel={rel} className="text-sky-800 hover:underline">{v.element.textContent}</HyperLink>
+      </span>
+    );
+  return (
+    <>
+      {here.length > 0 && (
+        <p className="text-detail text-ink-soft">
+          <span className="mr-1 font-mono text-label text-ink-faint">already here</span>
+          {here.length} {here.length === 1 ? "entry" : "entries"}
+          {opens.length > 0 && <>, {opens.length === 1 ? "one an open guess" : `${opens.length} open guesses`}: {opens.map((v, i) => link(v, i, "already-here"))}</>}
+          {opens.length === 0 && <span className="text-ink-faint">; the file page lists them</span>}
+        </p>
+      )}
+      {snapshots.length > 0 && (
+        <p className="text-detail text-ink-soft">
+          <span className="mr-1 font-mono text-label text-ink-faint">rests on this</span>
+          {snapshots.map((v, i) => link(v, i))}
+        </p>
+      )}
+    </>
+  );
+}
 
 function Anchor({ item }: RendererProps) {
   const views = items(item, "view");
@@ -139,6 +174,7 @@ function Anchor({ item }: RendererProps) {
         </div>
       )}
       {first(item, "note") && <Rich item={item} name="note" className="text-ink-soft" />}
+      <AlreadyHere anchor={item} />
       {views.length > 0 && (
         <div>
           <div className="flex gap-1">

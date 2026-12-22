@@ -301,6 +301,15 @@ func nameTaken(s *Site, rel string) string {
 // AlreadyHere is the landed entries at an anchor's place, in the order a
 // drafter most needs them: an open guess, then declines, then decisions, then
 // the rest (poplin).
+// OpenGuess: a guess nobody has answered, or whose last answer is "not tested".
+func OpenGuess(e *ResolvedEntry) bool {
+	if e.Kind != "Guess" {
+		return false
+	}
+	n := len(e.AnsweredBy)
+	return n == 0 || e.AnsweredBy[n-1].Entry.Verdict == "not tested"
+}
+
 func AlreadyHere(ra *ResolvedAnchor) []PlaceRef {
 	if ra.Place == nil {
 		return nil
@@ -308,7 +317,7 @@ func AlreadyHere(ra *ResolvedAnchor) []PlaceRef {
 	rank := func(e *ResolvedEntry) int {
 		switch e.Kind {
 		case "Guess":
-			if n := len(e.AnsweredBy); n == 0 || e.AnsweredBy[n-1].Entry.Verdict == "not tested" {
+			if OpenGuess(e) {
 				return 0
 			}
 			return 3

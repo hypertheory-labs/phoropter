@@ -826,7 +826,12 @@ func alreadyHereHTML(here string, ra *ResolvedAnchor) string {
 	}
 	var items []string
 	for _, r := range refs {
-		items = append(items, fmt.Sprintf(`<a rel="already-here" itemprop="alreadyHere" href="%s#%s">%s</a> <span class="meta">in %s</span>`, Rel(here, r.Doc.Href), r.Entry.Slug, kindTitle(r.Entry), docName(EntryRef{Plan: r.Plan, Doc: r.Doc, Entry: r.Entry})))
+		// An open guess carries a second name, for readers that want only those (baize).
+		prop := "alreadyHere"
+		if OpenGuess(r.Entry) {
+			prop = "alreadyHere openGuessHere"
+		}
+		items = append(items, fmt.Sprintf(`<a rel="already-here" itemprop="%s" href="%s#%s">%s</a> <span class="meta">in %s</span>`, prop, Rel(here, r.Doc.Href), r.Entry.Slug, kindTitle(r.Entry), docName(EntryRef{Plan: r.Plan, Doc: r.Doc, Entry: r.Entry})))
 	}
 	return fmt.Sprintf("\n<p class=\"pair\">Already here: %s.</p>", strings.Join(items, "; "))
 }
