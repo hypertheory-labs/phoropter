@@ -524,7 +524,7 @@ const typingNow = () => {
 
 /** What you're weighing, raised: a link followed out of the work, a library row, the draft. `esc` steps back. */
 function RaisedSheet({ site, trail, setTrail, focus }: { site: string; trail: string[]; setTrail: (t: string[]) => void; focus?: string }) {
-  const titles = usePanelTitles(site, trail);
+  const titles = useColumns(site, trail).map((c) => c.title);
   const keys = useKeys();
   const top = trail[trail.length - 1];
   const b = useBring(site, top, focus);
@@ -791,18 +791,74 @@ function useStack(): [string[], (next: string[]) => void] {
   return [stack, (next) => router.navigate({ href: stackHref(location.pathname, next, face) })];
 }
 
+// panel kinds (calendered): what a column is, read once from its path
+
+interface Read {
+  draft?: Item;
+  page?: Item;
+}
+
+interface Kind {
+  /** A record page, read through the page query; otherwise the workshop's own, drawn by `render`. */
+  page?: boolean;
+  render?: (site: string) => ReactNode;
+  needsDraft?: boolean;
+  title: (read: Read) => string;
+  step?: (read: Read, title: string) => Step;
+  /** The record's own page for it, when the record has one. */
+  record?: string;
+}
+
+/** Everything about a column, from its path. A new kind of column is one entry here. */
+function kindOf(path: string): Kind {
+  const [where, hash] = path.split("#");
+  const page = where.split("?")[0];
+  const draftTitle = (r: Read) => r.draft ? text(r.draft, "title") : undefined;
+  if (path === "@draft") return { render: (site) => <DraftSheet site={site} />, needsDraft: true, title: (r) => draftTitle(r) ? `Draft: ${draftTitle(r)}` : "The draft", record: "/draft/" };
+  if (path === draftWholePath) return { render: (site) => <DraftWholePanel site={site} />, title: () => "The draft as a whole", record: "/draft/" };
+  if (path === viewsListPath) return { render: () => <ViewsFace />, title: () => "Views" };
+  if (path === questionsListPath) return { render: () => <QuestionsFace />, title: () => "Open questions" };
+  if (path === lensesListPath) return { render: () => <LensIndex compact />, title: () => "Lenses" };
+  const guess = parseGuess(path);
+  if (guess) return { render: (site) => <GuessPanel site={site} path={guess} />, title: () => `Guess: ${hash?.replace(/-/g, " ") ?? ""}`, record: `/${guess}` };
+  const draftId = parseDraftEntry(path);
+  if (draftId) {
+    return {
+      render: (site) => <DraftEntryPanel site={site} id={draftId} />,
+      needsDraft: true,
+      title: (r) => {
+        const e = r.draft && items(r.draft, "entry").find((e) => e.element.id === draftId);
+        return e ? `Draft: ${text(e, "title")}` : "Draft entry";
+      },
+      step: (r, title) => stepOf(path, { title, draft: r.draft, draftId }),
+      record: "/draft/",
+    };
+  }
+  const item = parseItemPanel(path);
+  if (item) return { render: () => <LensItemPanel {...item} />, title: () => item.reference };
+  const touches = parseTouchesPanel(path);
+  if (touches) return { render: () => <TouchesPanel file={touches} />, title: () => "Also touches" };
+  const paragraph = parseParagraphPanel(path);
+  if (paragraph) return { render: () => <ParagraphPanel {...paragraph} />, title: () => `A paragraph of the lens (${paragraph.index + 1})` };
+  const whole = parseWholePanel(path);
+  if (whole) return { render: () => <WholePanel file={whole} />, title: () => "The lens as a whole" };
+  const lensFile = lensFileAt(page);
+  if (lensFile) return { render: () => <LensView file={lensFile} compact />, title: () => `The lens, whole: ${page.replace(/^lenses\//, "").replace(/\/$/, "")}` };
+  return {
+    page: true,
+    // A page's title, or a file page's file: never the address, with its query.
+    title: (r) => (r.page && (text(r.page, "title") || text(r.page, "file"))) || page.replace(/\/$/, ""),
+    step: (r, title) => stepOf(path, { title, page: r.page }),
+    record: `/${path}`,
+  };
+}
+
 /** One page of the site, drawn in a panel, its links opening panels past it. */
 function PanelPage({ site, path }: { site: string; path: string }) {
   const [where, hash] = path.split("#");
   const [page, search] = where.split("?");
-  const lensFile = lensFileAt(page);
-  const lensItem = parseItemPanel(path);
-  const touches = parseTouchesPanel(path);
-  const paragraph = parseParagraphPanel(path);
-  const whole = parseWholePanel(path);
-  const draftEntry = parseDraftEntry(path);
-  const guess = parseGuess(path);
-  const q = useQuery({ ...pageQuery(site, page), enabled: !lensFile && !lensItem && !touches && !draftEntry && !guess && !page.startsWith("@") });
+  const kind = kindOf(path);
+  const q = useQuery({ ...pageQuery(site, page), enabled: !!kind.page });
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!hash || !q.data) return;
@@ -811,18 +867,7 @@ function PanelPage({ site, path }: { site: string; path: string }) {
     const panel = el?.closest("[data-panel-scroll]");
     if (el && panel) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 40;
   }, [q.data, hash]);
-  if (path === "@draft") return <DraftSheet site={site} />;
-  if (path === viewsListPath) return <ViewsFace />;
-  if (path === questionsListPath) return <QuestionsFace />;
-  if (path === lensesListPath) return <LensIndex compact />;
-  if (path === draftWholePath) return <DraftWholePanel site={site} />;
-  if (guess) return <GuessPanel site={site} path={guess} />;
-  if (draftEntry) return <DraftEntryPanel site={site} id={draftEntry} />;
-  if (lensItem) return <LensItemPanel {...lensItem} />;
-  if (touches) return <TouchesPanel file={touches} />;
-  if (paragraph) return <ParagraphPanel {...paragraph} />;
-  if (whole) return <WholePanel file={whole} />;
-  if (lensFile) return <LensView file={lensFile} compact />;
+  if (!kind.page) return <>{kind.render?.(site)}</>;
   if (q.isPending) return <p className="text-detail text-ink-faint">Reading {page}…</p>;
   if (q.isError) return <p className="text-detail text-rose-700">Couldn't read {page}: {q.error.message}</p>;
   return (
@@ -834,51 +879,26 @@ function PanelPage({ site, path }: { site: string; path: string }) {
   );
 }
 
-/** A panel's title, for its header and the hand-off: the page's own, read from the cache. */
-function usePanelTitles(site: string, stack: string[]): string[] {
-  const draft = useQuery({ ...pageQuery(site, "draft/"), retry: false, enabled: stack.some((p) => !!parseDraftEntry(p) || p === "@draft" || p === draftWholePath) });
-  const pages = useQueries({
-    queries: stack.map((p) => ({ ...pageQuery(site, p.split("#")[0].split("?")[0]), enabled: !lensFileAt(p) && !p.startsWith("@") })),
-  });
-  return stack.map((p, i) => {
-    const item = parseItemPanel(p);
-    if (item) return item.reference;
-    if (parseTouchesPanel(p)) return "Also touches";
-    const para = parseParagraphPanel(p);
-    if (para) return `A paragraph of the lens (${para.index + 1})`;
-    if (parseWholePanel(p)) return "The lens as a whole";
-    if (p === "@draft") return draft.data?.page.main ? `Draft: ${text(draft.data.page.main, "title")}` : "The draft";
-    if (p === viewsListPath) return "Views";
-    if (p === questionsListPath) return "Open questions";
-    if (p === lensesListPath) return "Lenses";
-    if (p === draftWholePath) return "The draft as a whole";
-    if (parseGuess(p)) return `Guess: ${p.split("#")[1]?.replace(/-/g, " ") ?? ""}`;
-    const id = parseDraftEntry(p);
-    if (id) {
-      const e = draft.data?.page.main && items(draft.data.page.main, "entry").find((e) => e.element.id === id);
-      return e ? `Draft: ${text(e, "title")}` : "Draft entry";
-    }
-    if (lensFileAt(p)) return `The lens, whole: ${p.replace(/^lenses\//, "").replace(/\/$/, "")}`;
-    const main = p.startsWith("@") ? undefined : pages[i]?.data?.page?.main;
-    // A page's title, or a file page's file: never the address, with its query.
-    const title = main && (text(main, "title") || text(main, "file"));
-    return title || p.split("?")[0].replace(/\/$/, "");
-  });
+interface Column {
+  title: string;
+  step: Step;
+  record?: string;
 }
 
-
-// The trail's steps (wincey): each column as what it is, for the status line, the titles and
-// the copy (app/trail.ts).
-function useTrailSteps(site: string, stack: string[], titles: string[]): Step[] {
-  const draft = useQuery({ ...pageQuery(site, "draft/"), retry: false, enabled: stack.some((p) => !!parseDraftEntry(p)) });
+/** Each column's title, step and record, from one set of queries: the draft when a column needs
+ * it, and the page for each column that is one. Nothing but a page's column reads a page's cache. */
+function useColumns(site: string, stack: string[]): Column[] {
+  const kinds = stack.map(kindOf);
+  const draft = useQuery({ ...pageQuery(site, "draft/"), retry: false, enabled: kinds.some((k) => k.needsDraft) });
   const pages = useQueries({
-    queries: stack.map((p) => ({ ...pageQuery(site, p.split("#")[0].split("?")[0]), enabled: !lensFileAt(p) && !p.startsWith("@") })),
+    queries: stack.map((p, i) => ({ ...pageQuery(site, p.split("#")[0].split("?")[0]), enabled: !!kinds[i].page })),
   });
-  return stack.map((p, i) =>
-    // An "@" column is the workshop's own, never a page: its query key can be shared with other
-    // data (the lens list is cached as "@lenses"), so its cache is never read as one.
-    stepOf(p, { title: titles[i], draft: draft.data?.page?.main, page: p.startsWith("@") ? undefined : pages[i]?.data?.page?.main, draftId: parseDraftEntry(p) })
-  );
+  return kinds.map((k, i) => {
+    const read: Read = { draft: draft.data?.page?.main, page: k.page ? pages[i]?.data?.page?.main : undefined };
+    const title = k.title(read);
+    const step: Step = k.step?.(read, title) ?? { side: "other", label: title, reference: () => Promise.resolve(title) };
+    return { title, step, record: k.record };
+  });
 }
 
 function Panel({ index, title, current, onFocus, onClose, children, tools }: {
@@ -917,8 +937,9 @@ function Panel({ index, title, current, onFocus, onClose, children, tools }: {
 function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Face }) {
   const ctx = usePageContext();
   const [stack, setStack] = useStack();
-  const titles = usePanelTitles(ctx.site, stack);
-  const steps = useTrailSteps(ctx.site, stack, titles);
+  const cols = useColumns(ctx.site, stack);
+  const titles = cols.map((c) => c.title);
+  const steps = cols.map((c) => c.step);
   const lens = useLensText(focus ?? undefined).data?.lens;
   const lensTitle = lens?.title ?? focus ?? "";
   const keys = useKeys();
@@ -974,10 +995,7 @@ function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Fa
   // second column, the way back (wincey). The panels' titles say only what each is.
   const whereNow = current === 0 ? first : steps[current - 1]?.label;
   useEffect(() => {
-    const path = current > 0 ? stack[current - 1] : undefined;
-    const record = path && !parseParagraphPanel(path) && !parseWholePanel(path) && !lensFileAt(path) && !(path.startsWith("@") && !parseDraftEntry(path))
-      ? `/${path === draftWholePath || parseDraftEntry(path) ? "draft/" : path}`
-      : undefined;
+    const record = current > 0 ? cols[current - 1]?.record : undefined;
     setWhere(whereNow
       ? { text: `${current + 1} of ${columns} · ${whereNow}`, copy: () => trailText(first, steps.slice(0, current)), record, home: columns > 2 ? backToStart : undefined }
       : undefined);
