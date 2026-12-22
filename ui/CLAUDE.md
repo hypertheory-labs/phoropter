@@ -25,8 +25,12 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
   the merge.
 - **Before committing:** `deno task check`, `deno task test`, and with a `phoropter` running,
   `deno task smoke <its url>`, which opens the main addresses headless and fails on a thrown
-  error (crash). A gap worth knowing: the status
+  error (crash) and walks the trail by keys (grogram). A gap worth knowing: the status
   line's buttons have no keys yet.
+- **Stops and keys.** Anything `j`/`k` should land on spreads `asStop` from `src/app/stops.ts`,
+  and the button a key presses spreads `act("open")` (or zoom, note, drop, copy, lens, cancel).
+  Keys come from the table in `src/app/keymap.ts`; a new key is a command there, and its test
+  says whether it collides.
 - **Colours and sizes come from `src/tokens.css`,** named for their job: the ground's (`ground-*`),
   the text's (`ink`, `ink-soft`, `ink-faint`), five sizes (`text-title` to `text-label`), reading
   text (`reading`), the labels' (`mark-*`, through `kindLook` in `src/renderers/marks.tsx`), and code's
