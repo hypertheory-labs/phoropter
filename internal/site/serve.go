@@ -62,12 +62,17 @@ type live struct {
 	failed  string // the commit a rebuild last failed at, so it isn't retried every second
 	failure error  // why, for the notice on every page while HEAD is there (taffeta)
 	n       int
+	// building is the commit a background rebuild is building, so a request
+	// while it runs doesn't start another (buckskin).
+	building string
 }
 
 // current is the site to serve this request from. At HEAD, it looks at most
 // once a second whether HEAD has moved; git rev-parse costs a few
 // milliseconds. A rebuild goes into a fresh directory, so no request sees half
-// a site, and a failed one leaves the last site up.
+// a site, and a failed one leaves the last site up. When HEAD has moved, the
+// rebuild runs in the background and this request is served the last site
+// (buckskin); forced, as by the terminal's rebuild key, it builds and waits.
 func (l *live) current(force bool) (*handler, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -79,11 +84,14 @@ func (l *live) current(force bool) (*handler, error) {
 			// HEAD came back to what's served, so the page is current again.
 			l.failed, l.failure = "", nil
 		}
-		if force || (sha != "" && sha != l.site.Generated.SHA && sha != l.failed) {
+		if force {
 			if err = l.rebuild(); err != nil {
 				l.failed, l.failure = sha, err
 				fmt.Fprintf(os.Stderr, "phoropter: couldn't rebuild at %s, still serving %s: %v\n", l.o.Repo.Short(sha), l.site.Generated.Short, err)
 			}
+		} else if sha != "" && sha != l.site.Generated.SHA && sha != l.failed && l.building == "" {
+			l.building = sha
+			go l.rebuildBehind(sha)
 		}
 	}
 	h := &handler{site: l.site, root: l.root, repoDir: l.o.Repo.Dir}
@@ -91,6 +99,26 @@ func (l *live) current(force bool) (*handler, error) {
 		h.stale = &stale{sha: l.failed, short: l.o.Repo.Short(l.failed), err: l.failure}
 	}
 	return h, err
+}
+
+// rebuildBehind builds the new commit without holding the lock, so requests
+// go on being served the last site, then swaps it in whole (buckskin).
+func (l *live) rebuildBehind(sha string) {
+	l.mu.Lock()
+	l.n++
+	dir := fmt.Sprintf("%s.rebuild-%d", l.o.Out, l.n)
+	l.mu.Unlock()
+	s, pages, err := Build(l.o.Repo, l.o.Ref, dir, l.o.Store, l.o.Guide)
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.building = ""
+	if err != nil {
+		os.RemoveAll(dir)
+		l.failed, l.failure = sha, err
+		fmt.Fprintf(os.Stderr, "phoropter: couldn't rebuild at %s, still serving %s: %v\n", l.o.Repo.Short(sha), l.site.Generated.Short, err)
+		return
+	}
+	l.swap(s, dir, pages)
 }
 
 func (l *live) rebuild() error {
@@ -101,13 +129,20 @@ func (l *live) rebuild() error {
 		os.RemoveAll(dir)
 		return err
 	}
+	l.swap(s, dir, pages)
+	return nil
+}
+
+// swap puts a built site in place of the last one, under the lock.
+func (l *live) swap(s *Site, dir string, pages int) {
 	old := l.root
 	l.site, l.root, l.failed, l.failure = s, dir, "", nil
 	os.RemoveAll(old)
+	// A build checks HEAD again after it, so a commit made during it is noticed.
+	l.checked = time.Time{}
 	if l.o.OnRebuild != nil {
 		l.o.OnRebuild(s, pages)
 	}
-	return nil
 }
 
 func (l *live) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -278,4 +313,3 @@ const wsaeaddrinuse = syscall.Errno(10048)
 func addrInUse(err error) bool {
 	return errors.Is(err, syscall.EADDRINUSE) || errors.Is(err, wsaeaddrinuse)
 }
-

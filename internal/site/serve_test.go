@@ -12,8 +12,20 @@ import (
 	"time"
 )
 
-// poplin: served at HEAD, the site follows HEAD; a request after a commit
-// builds the new one first.
+// eventually polls until ok holds, for a rebuild running in the background
+// (buckskin), or fails saying what never happened.
+func eventually(t *testing.T, what string, ok func() bool) {
+	t.Helper()
+	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); time.Sleep(100 * time.Millisecond) {
+		if ok() {
+			return
+		}
+	}
+	t.Fatalf("never: %s", what)
+}
+
+// poplin: served at HEAD, the site follows HEAD; since buckskin, a request
+// after a commit starts the new build and is served the last site until it's in.
 func TestServerFollowsHEAD(t *testing.T) {
 	dir := t.TempDir()
 	git := func(args ...string) string {
@@ -58,8 +70,12 @@ func TestServerFollowsHEAD(t *testing.T) {
 	}
 	second := commit("b.txt")
 	time.Sleep(1100 * time.Millisecond)
-	if got := at(); got != second || rebuilt != 1 {
-		t.Errorf("after a commit: at %s (want %s), %d rebuilds", got, second, rebuilt)
+	if got := at(); got != first {
+		t.Errorf("the request that notices a commit is served the last site: at %s, want %s", got, first)
+	}
+	eventually(t, "the new commit swapped in", func() bool { return at() == second })
+	if rebuilt != 1 {
+		t.Errorf("after a commit: %d rebuilds", rebuilt)
 	}
 	if got := at(); got != second || rebuilt != 1 {
 		t.Errorf("rebuilt again with nothing new: %d", rebuilt)
@@ -188,6 +204,8 @@ func TestAPageSaysHEADCouldntBeBuilt(t *testing.T) {
 	os.Chmod(parent, 0o555)
 	second := commit("b.txt")
 	time.Sleep(1100 * time.Millisecond)
+	get("")
+	eventually(t, "the failed rebuild said on the page", func() bool { return strings.Contains(get(""), `itemprop="stale"`) })
 	for _, p := range []string{"", "guide/", "plans/"} {
 		page := get(p)
 		if !strings.Contains(page, `itemprop="stale"`) || !strings.Contains(page, `value="`+second+`"`) || !strings.Contains(page, `itemprop="commit" value="`+first+`"`) {
@@ -204,7 +222,9 @@ func TestAPageSaysHEADCouldntBeBuilt(t *testing.T) {
 	os.Chmod(parent, 0o755)
 	third := commit("c.txt")
 	time.Sleep(1100 * time.Millisecond)
-	if page := get(""); strings.Contains(page, `itemprop="stale"`) || !strings.Contains(page, `value="`+third+`"`) {
-		t.Errorf("after a commit that builds:\n%.1500s", page)
-	}
+	get("")
+	eventually(t, "a commit that builds swapped in", func() bool {
+		page := get("")
+		return !strings.Contains(page, `itemprop="stale"`) && strings.Contains(page, `value="`+third+`"`)
+	})
 }
