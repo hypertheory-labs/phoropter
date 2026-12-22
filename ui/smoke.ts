@@ -1,6 +1,10 @@
-// The smoke check (crash): opens the workshop's main addresses in a headless Chrome against a
-// running server, and fails if the console shows a thrown error. `deno task smoke <url>`.
-// Whether something looks right is a person's to say; whether it crashes isn't.
+// The smoke check (crash, grogram): against a running server, drives a headless Chrome with
+// Playwright's library. It loads the workshop's main addresses and fails on a thrown error, then
+// walks the trail by keys and fails where the keys can't go. `deno task smoke <url>`.
+// Whether something looks right is a person's to say; whether it crashes, or the keys reach,
+// isn't.
+
+import { type Browser, chromium, type Page } from "npm:playwright-core@1.49";
 
 const base = (Deno.args[0] ?? Deno.env.get("PHOROPTER_URL") ?? "http://localhost:4173").replace(/\/$/, "");
 
@@ -54,29 +58,80 @@ async function addresses(): Promise<[string, string][]> {
   ];
   // A real plan and file from the record's own lists, so the trail goes three deep.
   const plans = await (await fetch(`${base}/plans/`)).text();
-  const plan = /itemprop="url" href="([^"]*plans\/[^"]+)"/.exec(plans)?.[1] ?? /href="(?:\.\.\/)*(plans\/[^"/]+\/)"/.exec(plans)?.[1];
+  const plan = /href="(?:\.\.\/)*(plans\/[^"/]+\/)"/.exec(plans)?.[1];
   const files = await (await fetch(`${base}/files/`)).text();
   const file = /href="(?:\.\.\/)*(files\/[^"]+\/)"/.exec(files)?.[1];
-  if (plan) {
-    const rel = plan.replace(/^.*?(plans\/)/, "$1");
-    out.push(["a plan, three deep", `/s/?face=gathering&${p("plans/", rel, ...(file ? [file] : []))}`]);
-  }
+  if (plan) out.push(["a plan, three deep", `/s/?face=gathering&${p("plans/", plan, ...(file ? [file] : []))}`]);
   if (file) out.push(["a file page", `/s/${file}`]);
   return out;
 }
 
-const thrown = /TypeError|ReferenceError|RangeError|SyntaxError|Uncaught|Unhandled|Minified React error|is not a function|Cannot read prop/;
-
-async function visit(chrome: string, url: string): Promise<string[]> {
-  const cmd = new Deno.Command(chrome, {
-    args: ["--headless", "--no-sandbox", "--disable-gpu", "--enable-logging=stderr", "--v=0", "--virtual-time-budget=6000", "--dump-dom", url],
-    stdout: "null",
-    stderr: "piped",
+/** A page that collects what's thrown: page errors, and the console errors React's boundary
+ * logs. A resource that answers 404 (the draft, when none is up) isn't a crash. */
+async function watched(browser: Browser): Promise<{ page: Page; errors: string[] }> {
+  const page = await browser.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text());
   });
-  const { stderr } = await cmd.output();
-  return new TextDecoder().decode(stderr).split("\n")
-    .filter((l) => l.includes(":CONSOLE") && thrown.test(l) && !l.includes("Failed to load resource"))
-    .map((l) => l.replace(/^.*:CONSOLE[^\]]*\] /, ""));
+  return { page, errors };
+}
+
+const settle = (page: Page) => page.waitForTimeout(700);
+const stack = (page: Page): string[] => {
+  const raw = new URL(page.url()).searchParams.get("p");
+  return raw ? JSON.parse(raw) : [];
+};
+
+/** Gathering's categories by keys: into each by enter, and from each one deeper. Then, on a trail
+ * three columns long, h and backspace break it, and 0 goes back to the start. */
+async function walk(browser: Browser): Promise<string[]> {
+  const fails: string[] = [];
+  const categories = ["Views", "Plans", "Questions", "Lenses", "Code"];
+  for (let i = 0; i < categories.length; i++) {
+    const { page, errors } = await watched(browser);
+    await page.goto(`${base}/s/?face=gathering`);
+    await page.waitForSelector("[data-panel='0'] [data-entry-block]");
+    await settle(page);
+    for (let j = 0; j < i; j++) await page.keyboard.press("j");
+    await page.keyboard.press("Enter");
+    await settle(page);
+    const first = stack(page);
+    if (first.length !== 1) fails.push(`${categories[i]}: enter on its row didn't open it (trail ${JSON.stringify(first)})`);
+    else {
+      await page.waitForTimeout(800);
+      await page.keyboard.press("Enter");
+      await settle(page);
+      if (stack(page).length !== 2) fails.push(`${categories[i]}: the keys can't go deeper from its list (no stop, or nothing to follow)`);
+    }
+    if (errors.length) fails.push(`${categories[i]}: threw: ${errors.join(" | ")}`);
+    await page.close();
+  }
+  // The trail's own keys, from Views: three columns deep, then h, backspace and 0.
+  const { page, errors } = await watched(browser);
+  await page.goto(`${base}/s/?face=gathering`);
+  await page.waitForSelector("[data-panel='0'] [data-entry-block]");
+  await settle(page);
+  await page.keyboard.press("Enter");
+  await settle(page);
+  await page.keyboard.press("Enter");
+  await settle(page);
+  const deep = stack(page);
+  if (deep.length === 2) {
+    await page.keyboard.press("h");
+    await page.keyboard.press("Backspace");
+    await settle(page);
+    if (stack(page).length !== 1) fails.push(`backspace further back: the trail should break there (trail ${JSON.stringify(stack(page))})`);
+    await page.keyboard.press("Enter");
+    await settle(page);
+    await page.keyboard.press("0");
+    await settle(page);
+    if (stack(page).length !== 1) fails.push(`0: should go back to the first two columns (trail ${JSON.stringify(stack(page))})`);
+  } else fails.push(`the trail's keys: couldn't get two deep from Views (trail ${JSON.stringify(deep)})`);
+  if (errors.length) fails.push(`the trail's keys: threw: ${errors.join(" | ")}`);
+  await page.close();
+  return fails;
 }
 
 const chrome = await findChrome();
@@ -90,12 +145,22 @@ try {
   console.error(`Nothing answers at ${base}: run phoropter there first.`);
   Deno.exit(2);
 }
+const browser = await chromium.launch({ executablePath: chrome, args: ["--no-sandbox"] });
 let failed = 0;
 for (const [name, path] of await addresses()) {
-  const errors = await visit(chrome, base + path);
+  const { page, errors } = await watched(browser);
+  await page.goto(base + path);
+  await page.waitForLoadState("networkidle").catch(() => {});
+  await settle(page);
   console.log(`${errors.length ? "FAIL" : "ok  "}  ${name}  ${path}`);
   for (const e of errors) console.log(`        ${e}`);
   if (errors.length) failed++;
+  await page.close();
 }
-console.log(failed ? `${failed} address(es) threw.` : "Nothing threw.");
+const fails = await walk(browser);
+console.log(fails.length ? "FAIL  the keys" : "ok    the keys: each list by enter, one deeper, h, backspace, 0");
+for (const f of fails) console.log(`        ${f}`);
+failed += fails.length;
+await browser.close();
+console.log(failed ? `${failed} failure(s).` : "Nothing threw, and the keys reach.");
 Deno.exit(failed ? 1 : 0);
