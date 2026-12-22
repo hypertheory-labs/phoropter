@@ -108,8 +108,9 @@ pace with the work, not coverage.
   `bin/phoropter`. An older `go install` copy under mise's Go comes first on PATH here, so
   run checks as `./bin/phoropter` (buckram: the PATH copy found 3 entries of 79). A binary built in this repository finds `indexers/` by walking up
   from itself; anywhere else, indexers come from `PATH`.
-- **Lenses** (percale): a reader's own subsets of plans in `drafts/lenses/<name>.md`, one
-  reference per line in `where:` syntax. Phoropter no longer serves or checks them
+- **Lenses** (percale): a reader's own subsets of plans in `drafts/lenses/<name>.md`: each
+  reference a bullet, `` - `<where: reference>` ``, with any note indented under it; a plain line
+  is prose, not an item. Phoropter no longer serves or checks them
   (barathea). Use them here anyway: when Jeff names a lens, read the file; when a request
   runs into earlier Declines, gather them in a lens instead of arguing, then do what he
   decides. A lens builds a context where none exists. Nothing tracks its state.
