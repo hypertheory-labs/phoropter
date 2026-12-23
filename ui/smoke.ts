@@ -53,6 +53,8 @@ async function addresses(): Promise<[string, string][]> {
     ["questions", `/s/?face=gathering&${p("@questions")}`],
     ["lenses", `/s/?face=gathering&${p("@lenses")}`],
     ["code", `/s/?face=gathering&${p("files/")}`],
+    ["remotes", `/s/?face=gathering&${p("@remotes")}`],
+    ["a search", `/s/?face=gathering&${p("@search?q=plan")}`],
     ["an old face address", "/s/?face=views"],
     ["the guide", "/s/guide/"],
   ];
@@ -79,6 +81,8 @@ async function watched(browser: Browser): Promise<{ page: Page; errors: string[]
 }
 
 const settle = (page: Page) => page.waitForTimeout(700);
+/** Lists the walk found empty, said as skipped rather than passed. */
+const emptyLists: string[] = [];
 const stack = (page: Page): string[] => {
   const raw = new URL(page.url()).searchParams.get("p");
   return raw ? JSON.parse(raw) : [];
@@ -101,9 +105,12 @@ async function walk(browser: Browser): Promise<string[]> {
     if (first.length !== 1) fails.push(`${categories[i]}: enter on its row didn't open it (trail ${JSON.stringify(first)})`);
     else {
       await page.waitForTimeout(800);
+      // An empty list (a repository with no lenses yet) has nothing to go deeper into.
+      const rows = await page.$$("[data-panel='1'] [data-entry-block]");
       await page.keyboard.press("Enter");
       await settle(page);
-      if (stack(page).length !== 2) fails.push(`${categories[i]}: the keys can't go deeper from its list (no stop, or nothing to follow)`);
+      if (!rows.length) emptyLists.push(categories[i]);
+      else if (stack(page).length !== 2) fails.push(`${categories[i]}: the keys can't go deeper from its list (no stop, or nothing to follow)`);
     }
     if (errors.length) fails.push(`${categories[i]}: threw: ${errors.join(" | ")}`);
     await page.close();
@@ -134,6 +141,70 @@ async function walk(browser: Browser): Promise<string[]> {
   return fails;
 }
 
+const visible = (page: Page, within: string) =>
+  page.$$eval(`${within} [data-entry-block]`, (bs) => bs.filter((b) => !b.closest("[hidden]")).length);
+
+/** Finding and glancing (tobine): the preview follows the cursor and l steps in; / filters a
+ * list and esc clears it; / elsewhere opens a search whose results preview. Then home's doors
+ * (deferred since solid-ground), when home is the doors: no focus and no draft. */
+async function find(browser: Browser): Promise<{ fails: string[]; skipped: string[]; walked: string[] }> {
+  const fails: string[] = [];
+  const skipped: string[] = [];
+  const walked: string[] = [];
+  const { page, errors } = await watched(browser);
+  await page.goto(`${base}/s/?face=gathering`);
+  await page.waitForSelector("[data-panel='0'] [data-entry-block]");
+  await settle(page);
+  await page.keyboard.press("j");
+  await settle(page);
+  if (!(await page.$("[data-panel-preview]"))) fails.push("preview: moving the cursor in the last column previewed nothing");
+  await page.keyboard.press("l");
+  await settle(page);
+  if (stack(page).length !== 1) fails.push(`preview: l didn't step into it (trail ${JSON.stringify(stack(page))})`);
+
+  await page.goto(`${base}/s/?face=gathering&${p("@questions")}`);
+  await page.waitForSelector("[data-panel='1'] [data-entry-block]").catch(() => {});
+  await settle(page);
+  const all = await visible(page, "[data-panel='1']");
+  const word = ((await page.$eval("[data-panel='1'] [data-entry-block]", (b) => b.textContent ?? "").catch(() => "")).match(/[a-z]{5,}/i) ?? [""])[0];
+  await page.keyboard.press("/");
+  await page.keyboard.type(word);
+  await settle(page);
+  const some = await visible(page, "[data-panel='1']");
+  if (!(some > 0 && some <= all)) fails.push(`/ in a list: "${word}" showed ${some} of ${all}`);
+  await page.keyboard.press("Escape");
+  await settle(page);
+  if ((await visible(page, "[data-panel='1']")) !== all) fails.push("/ in a list: esc didn't clear the filter");
+
+  await page.goto(`${base}/s/?face=gathering`);
+  await page.waitForSelector("[data-panel='0'] [data-entry-block]");
+  await settle(page);
+  await page.keyboard.press("/");
+  await settle(page);
+  if (stack(page).at(-1) !== "@search") fails.push(`/ away from a list: no search column at the trail's end (trail ${JSON.stringify(stack(page))})`);
+  await page.keyboard.type("plan");
+  await page.waitForTimeout(4000);
+  await page.keyboard.press("Enter");
+  await settle(page);
+  if (!(await page.$("[data-panel-preview]"))) fails.push("the search column: enter to the results previewed nothing");
+  if (errors.length) fails.push(`finding: threw: ${errors.join(" | ")}`);
+  await page.close();
+
+  const doors = await watched(browser);
+  await doors.page.goto(`${base}/s/`);
+  await doors.page.waitForLoadState("networkidle").catch(() => {});
+  await settle(doors.page);
+  if (await doors.page.$("[data-door]")) {
+    await doors.page.keyboard.press("3");
+    await settle(doors.page);
+    if (!doors.page.url().includes("face=gathering")) fails.push(`the doors: 3 didn't go gathering (${doors.page.url()})`);
+    else walked.push("the doors: 3 goes gathering");
+  } else skipped.push("the doors: home isn't the doors here (a focus or a draft is up)");
+  if (doors.errors.length) fails.push(`the doors: threw: ${doors.errors.join(" | ")}`);
+  await doors.page.close();
+  return { fails, skipped, walked };
+}
+
 const chrome = await findChrome();
 if (!chrome) {
   console.error("No headless Chrome here: set PHOROPTER_CHROME, or install Playwright's (npx playwright install chromium-headless-shell).");
@@ -160,7 +231,14 @@ for (const [name, path] of await addresses()) {
 const fails = await walk(browser);
 console.log(fails.length ? "FAIL  the keys" : "ok    the keys: each list by enter, one deeper, h, backspace, 0");
 for (const f of fails) console.log(`        ${f}`);
+for (const l of emptyLists) console.log(`skip  ${l}: the list is empty here, so nothing to go deeper into`);
 failed += fails.length;
+const found = await find(browser);
+console.log(found.fails.length ? "FAIL  finding" : "ok    finding: the preview, l into it, / in a list and esc, / to search");
+for (const f of found.fails) console.log(`        ${f}`);
+for (const w of found.walked) console.log(`ok    ${w}`);
+for (const s of found.skipped) console.log(`skip  ${s}`);
+failed += found.fails.length;
 await browser.close();
 console.log(failed ? `${failed} failure(s).` : "Nothing threw, and the keys reach.");
 Deno.exit(failed ? 1 : 0);

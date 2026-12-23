@@ -24,7 +24,7 @@ export type Bring = { plan: string; entry?: { kind: string; title: string } } | 
 
 /** What bringing a page (and the entry its `#hash` names) into a lens would append. */
 export function bringFor(data: Awaited<ReturnType<NonNullable<ReturnType<typeof pageQuery>["queryFn"]>>> | undefined, hash?: string): Bring | undefined {
-  const main = data?.page.main;
+  const main = data?.page?.main;
   if (!main) return undefined;
   const kind = data.page.kind;
   const entry = hash ? items(main, "entry").find((e) => e.element.id === decodeURIComponent(hash)) : undefined;
@@ -43,8 +43,10 @@ export function useBring(site: string, path: string, focus?: string) {
   const [where, hash] = path.split("#");
   const page = where.split("?")[0];
   const bringable = (p: string) => !!focus && !p.startsWith("@") && !lensFileAt(p);
-  const q = useQuery({ ...pageQuery(site, page), enabled: bringable(page) });
-  const main = q.data?.page.main;
+  // Nothing it can't bring is looked up, not even in the cache: a list's own data is kept under
+  // keys a page's would use (`@lenses`), and read as a page it crashed (coutil's round).
+  const q = useQuery({ ...pageQuery(site, bringable(page) ? page : "@nothing-to-bring"), enabled: bringable(page) });
+  const main = bringable(page) ? q.data?.page?.main : undefined;
   const entry = main && hash ? items(main, "entry").find((e) => e.element.id === decodeURIComponent(hash)) : undefined;
   const bring = bringable(page) ? bringFor(q.data, hash) : undefined;
   useEffect(() => setSaid(undefined), [path]);
