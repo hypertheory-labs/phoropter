@@ -26,6 +26,12 @@ Deno.test("a step whose reference fails is written by its label", async () => {
   assertEquals(text.split("\n")[1], "1. Guess `Guess: Gone`");
 });
 
+Deno.test("the root names its file when it has one (grisaille)", async () => {
+  const text = await trailText("Session: Loose ends", [step("place", "File: a.go", "a.go")], "", "drafts/lenses/loose-ends.md");
+  assertEquals(text.split("\n")[0], "A trail through the record, from Session: Loose ends (`drafts/lenses/loose-ends.md`):");
+  assertEquals((await trailText("Gathering", [], "")).split("\n")[0], "A trail through the record, from Gathering:");
+});
+
 Deno.test("a backtick takes a double-backtick span", () => {
   assertEquals(code("a.go"), "`a.go`");
   assertEquals(code("x › has `rel`"), "`` x › has `rel` ``");

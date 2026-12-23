@@ -396,6 +396,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
     });
     return () => keys.setPanels(undefined);
   });
+  const rootFile = face === "draft" && draft ? "drafts/plan.draft.md" : face === "session" && focus ? focus : undefined;
   const first = face === "draft" && draft ? `Draft: ${text(draft, "title")}` : face !== "session" ? faceTitle[face] : focus ? `Session: ${lensTitle}` : "No session";
   // The status line says where you are on the trail, with the copy, the record and, past the
   // second column, the way back (wincey). The panels' titles say only what each is.
@@ -403,7 +404,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   useEffect(() => {
     const record = current > 0 ? cols[current - 1]?.record : undefined;
     setWhere(whereNow
-      ? { text: `${current + 1} of ${columns} · ${whereNow}`, copy: () => trailText(first, steps.slice(0, current)), record, home: columns > 2 ? backToStart : undefined }
+      ? { text: `${current + 1} of ${columns} · ${whereNow}`, copy: () => trailText(first, steps.slice(0, current), undefined, rootFile), record, home: columns > 2 ? backToStart : undefined }
       : undefined);
     return () => setWhere(undefined);
   }, [whereNow, current, columns, stack.join("|")]);

@@ -70,8 +70,9 @@ function join(before: Step["side"], now: Step["side"]): string {
 
 /** The trail in words, root first: a numbered reference per column, what joins each to the one
  * before, and the address that reopens it. */
-export async function trailText(root: string, steps: Step[], address = globalThis.location?.href ?? ""): Promise<string> {
-  const lines = [`A trail through the record, from ${root}:`];
+export async function trailText(root: string, steps: Step[], address = globalThis.location?.href ?? "", rootFile?: string): Promise<string> {
+  // The root's file, when it has one: a session's lens, the draft (grisaille).
+  const lines = [`A trail through the record, from ${root}${rootFile ? ` (${code(rootFile)})` : ""}:`];
   for (let i = 0; i < steps.length; i++) {
     const s = steps[i];
     let ref: string;
