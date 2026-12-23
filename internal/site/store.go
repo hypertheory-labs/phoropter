@@ -119,6 +119,7 @@ type Indexer func(repo *Repo, sha, scheme string, packages []string) (Found, err
 
 // DefaultIndexer runs the scheme's indexer on the commit, checked out on its own.
 func DefaultIndexer(repo *Repo, sha, scheme string, packages []string) (Found, error) {
+	defer timed("index: running an indexer on a checkout")()
 	info := IndexerFor(scheme)
 	if info == nil {
 		return Found{}, fmt.Errorf("no indexer for %s here (phoropter-index-%s isn't on PATH)", scheme, scheme)
@@ -162,6 +163,19 @@ type Store struct {
 	// knows what to write. Keys in order of asking.
 	Asked     map[string]map[string]bool
 	AskedSHAs []string
+	// describe is what an indexer says of itself, its name and version, for a
+	// scheme ("" when there's none); trees is each commit's code, by codeTree
+	// (zanella).
+	describe func(scheme string) (indexer, version string)
+	trees    map[string]string
+}
+
+// describeIndexer is the installed indexer's own name and version (`--describe`).
+func describeIndexer(scheme string) (string, string) {
+	if info := IndexerFor(scheme); info != nil {
+		return info.Indexer, info.Version
+	}
+	return "", ""
 }
 
 func NewStore(repo *Repo, cache string, indexer Indexer) *Store {
@@ -173,7 +187,49 @@ func NewStore(repo *Repo, cache string, indexer Indexer) *Store {
 	}
 	// One cache per repository, keyed by its path.
 	sum := sha256.Sum256([]byte(repo.Dir))
-	return &Store{Repo: repo, cache: filepath.Join(cache, "index", hex.EncodeToString(sum[:])[:16]), indexer: indexer, memory: map[string]memo{}, Asked: map[string]map[string]bool{}}
+	return &Store{Repo: repo, cache: filepath.Join(cache, "index", hex.EncodeToString(sum[:])[:16]), indexer: indexer, memory: map[string]memo{}, Asked: map[string]map[string]bool{},
+		describe: describeIndexer, trees: map[string]string{}}
+}
+
+// recordDirs hold no code, by the premise that the record grounds the product
+// and isn't it (bombazine), so no index depends on them.
+var recordDirs = map[string]bool{"plans": true, SnapshotDir: true, ".phoropter": true, DraftsDir: true}
+
+// codeTree names a commit's code: git's hash of each top-level entry, less the
+// record's. Any change to the product changes it; a commit that only adds plans
+// or retakes a view doesn't. "" when git can't say.
+func (s *Store) codeTree(sha string) string {
+	if t, ok := s.trees[sha]; ok {
+		return t
+	}
+	out, err := s.Repo.git("ls-tree", sha)
+	t := ""
+	if err == nil {
+		var kept []string
+		for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+			if i := strings.IndexByte(line, '\t'); i >= 0 && !recordDirs[line[i+1:]] {
+				kept = append(kept, line)
+			}
+		}
+		sum := sha256.Sum256([]byte(strings.Join(kept, "\n")))
+		t = hex.EncodeToString(sum[:])
+	}
+	s.trees[sha] = t
+	return t
+}
+
+// codePath is where an index is kept by what made it: the indexer and its
+// version, the package, and the commit's code (zanella). "" when the commit's
+// code can't be named, or the scheme has no indexer to name.
+func (s *Store) codePath(sha, key string) string {
+	scheme, pkg := splitKey(key)
+	indexer, version := s.describe(scheme)
+	tree := s.codeTree(sha)
+	if tree == "" || indexer == "" {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(strings.Join([]string{scheme, pkg, indexer, version, tree}, "\x00")))
+	return filepath.Join(s.cache, "by-code", hex.EncodeToString(sum[:])[:32]+".json")
 }
 
 func (s *Store) CommittedPath(sha, key string) string {
@@ -243,7 +299,11 @@ func (s *Store) Lookup(sha string, keys map[string]bool) *Lookup {
 				m.err = fmt.Sprintf("%s found no package %s", found.Indexer, pkg)
 			default:
 				m.defs = defs
-				s.write(s.cachedPath(sha, key), Serialize(found, pkg, defs))
+				text := Serialize(found, pkg, defs)
+				s.write(s.cachedPath(sha, key), text)
+				if code := s.codePath(sha, key); code != "" {
+					s.write(code, text)
+				}
 			}
 			s.memory[sha+" "+key] = m
 			if m.err != "" {
@@ -272,13 +332,47 @@ func (s *Store) readAt(path, key string) (map[string]Definition, bool) {
 }
 
 func (s *Store) read(sha, key string) (map[string]Definition, bool) {
-	for _, p := range []string{s.CommittedPath(sha, key), s.cachedPath(sha, key)} {
-		if defs, ok := s.readAt(p, key); ok {
-			s.memory[sha+" "+key] = memo{defs: defs}
-			return defs, true
+	defer timed("read: an index from the store")()
+	remember := func(defs map[string]Definition) (map[string]Definition, bool) {
+		s.memory[sha+" "+key] = memo{defs: defs}
+		return defs, true
+	}
+	if defs, ok := s.readAt(s.CommittedPath(sha, key), key); ok {
+		return remember(defs)
+	}
+	if defs, ok := s.readCurrent(s.cachedPath(sha, key), key); ok {
+		return remember(defs)
+	}
+	// The same code, indexed at another commit: kept under this one too, so
+	// `phoropter index` and the reminder of what isn't committed find it.
+	if code := s.codePath(sha, key); code != "" {
+		if defs, ok := s.readCurrent(code, key); ok {
+			if b, err := os.ReadFile(code); err == nil {
+				s.write(s.cachedPath(sha, key), string(b))
+			}
+			return remember(defs)
 		}
 	}
 	return nil, false
+}
+
+// readCurrent is readAt for the machine's cache: an index another version of
+// its indexer made isn't used (zanella). A scheme with no indexer here keeps
+// what it has, since nothing could make it again.
+func (s *Store) readCurrent(path, key string) (map[string]Definition, bool) {
+	defs, ok := s.readAt(path, key)
+	if !ok {
+		return nil, false
+	}
+	scheme, _ := splitKey(key)
+	if indexer, version := s.describe(scheme); indexer != "" {
+		b, _ := os.ReadFile(path)
+		var st stored
+		if json.Unmarshal(b, &st) != nil || st.Indexer != indexer || !strings.HasPrefix(st.Version, version) {
+			return nil, false
+		}
+	}
+	return defs, true
 }
 
 // Failure is an index a build needed that couldn't be built here, and why.
