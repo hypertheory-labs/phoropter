@@ -4,6 +4,8 @@
 // origin. One wrapper, installed before anything fetches, instead of a header
 // in each of the app's calls.
 
+import { markStale } from "./status.ts";
+
 const token = document.querySelector<HTMLMetaElement>('meta[name="phoropter-workshop"]')?.content ?? "";
 
 const original = globalThis.fetch.bind(globalThis);
@@ -13,7 +15,13 @@ globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
   if (url.startsWith("/api/") || url.startsWith(`${location.origin}/api/`)) {
     const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
     headers.set("X-Phoropter-Workshop", token);
-    return original(input, { ...init, headers });
+    return original(input, { ...init, headers }).then((res) => {
+      // A token the server doesn't know is from before it restarted (rateen): say so, once.
+      if (res.status === 403) {
+        res.clone().json().then((body) => body?.stale === true && markStale(), () => {});
+      }
+      return res;
+    });
   }
   return original(input, init);
 };

@@ -41,3 +41,20 @@ export function onWhere(l: WhereListener): () => void {
   l(whereNow);
   return () => void whereListeners.delete(l);
 }
+
+// A page from before the server restarted (rateen): the server refuses its token as stale. Once
+// seen it stays, since every call will be refused until the page is reloaded.
+let staleNow = false;
+const staleListeners = new Set<(stale: boolean) => void>();
+
+export function markStale() {
+  if (staleNow) return;
+  staleNow = true;
+  for (const l of staleListeners) l(true);
+}
+
+export function onStale(l: (stale: boolean) => void): () => void {
+  staleListeners.add(l);
+  if (staleNow) l(true);
+  return () => void staleListeners.delete(l);
+}

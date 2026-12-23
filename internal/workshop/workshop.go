@@ -45,6 +45,12 @@ func (w *Workshop) Allowed(r *http.Request) bool {
 	return got != "" && subtle.ConstantTimeCompare([]byte(got), []byte(w.Token)) == 1
 }
 
+// Stale: the request carries a token, but not this server's: a workshop page
+// loaded before the server restarted (rateen).
+func (w *Workshop) Stale(r *http.Request) bool {
+	return r.Header.Get(TokenHeader) != "" && !w.Allowed(r)
+}
+
 // Handler serves /api/…: every path needs the token, reads included, since
 // they read any file at any commit.
 func (w *Workshop) Handler() http.Handler {
@@ -60,6 +66,10 @@ func (w *Workshop) Handler() http.Handler {
 	mux.HandleFunc("POST /api/reference", w.handleReference)
 	return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
 		rw.Header().Set("Cache-Control", "no-store")
+		if w.Stale(r) {
+			reply(rw, http.StatusForbidden, map[string]any{"error": "The server restarted since this page loaded: reload it.", "stale": true})
+			return
+		}
 		if !w.Allowed(r) {
 			reply(rw, http.StatusForbidden, map[string]string{"error": "Only from the workshop's own page."})
 			return

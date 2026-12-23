@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { pageQuery, sitesQuery } from "./api.ts";
-import { onSay, onWhere, say, type Where } from "./status.ts";
+import { onSay, onStale, onWhere, say, type Where } from "./status.ts";
 import { ThemeToggle } from "./theme.tsx";
 import { Icon } from "./Icon.tsx";
 import { resolvePath } from "../lens/resolve.ts";
@@ -191,6 +191,7 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
   const { work, words } = useWork(focus);
   const message = useMessage();
   const where = useWhere();
+  const stale = useStale();
   const sites = useQuery(sitesQuery);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const repo = sites.data?.sites.find((x) => x.local)?.title ?? "phoropter";
@@ -226,11 +227,28 @@ export function StatusLine({ libraryOpen, focus }: { libraryOpen: boolean; focus
         </button>
         <span aria-hidden>·</span>
         <Faces work={work} words={words} focus={focus} />
-        <span className="min-w-0 flex-1 truncate text-center font-medium text-ground-ink" role="status">{message ?? (where && <WhereNow where={where} />)}</span>
+        <span className="min-w-0 flex-1 truncate text-center font-medium text-ground-ink" role="status">{stale ? <Stale /> : message ?? (where && <WhereNow where={where} />)}</span>
         <ThemeToggle />
         <Gear />
       </div>
     </div>
+  );
+}
+
+/** Whether the server has refused this page's token as from before it restarted (rateen). */
+function useStale(): boolean {
+  const [stale, setStale] = useState(false);
+  useEffect(() => onStale(setStale), []);
+  return stale;
+}
+
+/** Until the page reloads, every call is refused: it says why, with the way out. */
+function Stale() {
+  return (
+    <span>
+      The server restarted since this page loaded ·{" "}
+      <button type="button" className="underline hover:text-ink" onClick={() => location.reload()}>reload</button>
+    </span>
   );
 }
 
