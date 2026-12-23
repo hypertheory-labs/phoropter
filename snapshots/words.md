@@ -4,7 +4,7 @@ at: cd01707
 
 # Words: what each of phoropter's words means here, and where it got that meaning
 
-**View (Claude, the first take, at Jeff's ask after a day of explaining the same words twice; not yet read by Jeff):**
+**View (Claude, the first take, at Jeff's ask after a day of explaining the same words twice; read by Jeff the same day):**
 phoropter's words each mean one thing, and most got that meaning in a plan, which is where to
 look when one seems to have drifted. A word that only lives in conversation gets explained again
 every session; this view is so it doesn't. Each word below says what it means now and where it
@@ -63,7 +63,11 @@ magnets, 2026-12-23. When either lands, its plan says so here.
 something new (check the word isn't taken: "magnet" nearly was, twice, on 2026-12-23).
 
 **How sure we are:** each meaning is quoted from its source; which words earn a place is Claude's
-pick from one day's re-explanations, and Jeff hasn't read it.
+pick from one day's re-explanations. Jeff read it and found nothing he disagreed with, and said
+what it's for better than this did: "I don't have to *agree* with it 100% ... it is a good bit of
+friction if I am deeply reading and thing on an entry 'that doesn't sound quite right...' - either
+I've got the wrong idea about a thing, or we aren't in agreement on it yet ... And I love how that
+will certainly drift over time, which means OF COURSE this should be in a view."
 
 **Not settled:** whether a view is the right home for this, or it's the first explanation file.
 A glossary is nothing but long content, and a view's bullets are its evidence, so the words
