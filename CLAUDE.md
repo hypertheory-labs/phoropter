@@ -50,7 +50,11 @@ pace with the work, not coverage.
 - **Housekeeping** (Jeff, 2026-12-22): "we should do some housekeeping" means a clean-up round
   done as plans, and then retaking `snapshots/housekeeping.md`: its take is that round's tour,
   in reading order, and it carries every deferral still standing with the round it's from. How
-  far behind it is counts the plans since the last round.
+  far behind it is counts the plans since the last round. It also watches (Jeff, 2026-12-23: "a
+  snapshot of the guesses and maybe declines that we want to watch"): a guess says how it's
+  checked, a period ("after a week") or a command, and a round runs the commands, asks Jeff
+  the use ones in one batch, and answers them in one plan. At a session's start, with the
+  redecorating check, say in one line if the view is over a week old or guesses have come due.
 - **The shelf:** `shelf/` holds seeds for later (many from the TUI's old brief); restate
   a seed into a draft when it's picked up, and delete it then.
 - **Norn is gone** (madapolam): it was inspiration, and phoropter does what it did for us
