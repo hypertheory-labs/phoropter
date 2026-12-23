@@ -1,34 +1,39 @@
 ---
-at: a2abe19
+at: d9f5672
 ---
 
 # Serving: one repository per server, the record and the workshop at one address
 
-**View (Claude, retaken at Jeff's ask after serge brought the workshop in, from the 17 entries since the last take and a day of running four servers at once; the last take was Jeff and Claude's; not yet read by Jeff):**
+**View (Claude, retaken after buckskin, grenfell and bunting, from the 7 entries since the last take and the day's servers; the last take was Claude's at Jeff's ask, after serge; not yet read by Jeff):**
 `phoropter` in a repository serves that one repository, on port 4173 or the next free one,
-and `phoropter url` says where. It serves two things at that address now: the record at `/`,
-which follows HEAD (a new commit rebuilds it, and when HEAD can't be built every page says so
-and keeps showing the last commit that built), and the workshop at `/s/`, from the client
-built into the binary. The terminal says where both are, `phoropter ui` prints the workshop's
-again, and `--no-workshop` serves the record alone. Every page it serves says it's local, so
-it can't be mistaken for the published site, and every record page carries a policy that
-nothing on it runs, posts or frames. Serving never touches the network. Whoever needs the
-pages first starts it, and in practice that's the agent, in the background, when `url` finds
-none. What changed underneath is how much one server is: before, a person ran phoropter and
-phoropter-ui, two servers per repository; now it's one. What didn't change is one server per
-repository, and that's where the friction has moved: on 2026-12-21 four were running
-(phoropter, software-center, help-desk, and a parked org draft on 4173, 4174, 4176 and 4177),
-Jeff reads them over ssh, forwarding each port, and had twelve forwarded before closing them
-all and asking which was which. Two servers were also found running binaries older than the
-features being checked, and the `phoropter` first on PATH was an older install; a served page
-says which binary built it only on the guide's page.
+and `phoropter url` says where. It serves two things at that address: the record at `/`, which
+follows HEAD, and the workshop at `/s/`, from the client built into the binary. Following HEAD
+no longer means waiting for it: since buckskin, the request that notices a new commit starts a
+build in the background and is answered from the last site, which is swapped out whole when the
+new one is ready, so a refresh shows the old commit, then the new one, never half of each. A
+build of phoropter's own site takes about ten seconds since grenfell (53 before; it was asking
+git the same question about renames 390 times), so the gap is short, and nothing yet tells the
+workshop when it ends: the commit is in every page's title. When HEAD can't be built every page
+says so and keeps showing the last commit that built. The terminal says where both are,
+`phoropter ui` prints the workshop's again, and `--no-workshop` serves the record alone. Every
+page it serves says it's local, so it can't be mistaken for the published site, and every
+record page carries a policy that nothing on it runs, posts or frames. Serving never touches the
+network; since bunting the workshop reads other repositories' published sites, but the
+browser does that, not the server, and only for sites that allow it, which rules out another
+local server (any page you visit could read your drafts through it if it allowed reads). One
+server per repository still holds, and the friction is still ports: on 2026-12-23 the same four
+ran (help-desk, software-center, the parked org draft and phoropter, on 4173, 4174, 4176 and
+4177), and two binaries were again behind: a server keeps the client and the code it started
+with, so each rebuild of phoropter meant restarting the servers by hand, and the org draft's
+server is still on an old one.
 
 **Read this when** someone asks how to run phoropter, where the pages or the workshop are,
 why a page looks out of date, or why there are so many ports.
 
 **How sure we are:** in daily use since batik and poplin (2026-10-31 and 11-01), on Linux
-and macOS, and on Windows for one trial (chiffon); the workshop at `/s/` since serge, one
-afternoon. The four servers and twelve forwarded ports are one day, but it was a day of
+and macOS, and on Windows for one trial (chiffon); the workshop at `/s/` since serge, three
+days; the background build since buckskin, one day, checked on 4177 by refreshing through a
+commit. The four servers and twelve forwarded ports are one day, but it was a day of
 ordinary work across three repositories, which is what the fixtures are for now.
 
 **Not settled:** one server per machine, every repository under its own path
@@ -48,11 +53,17 @@ serving: whether every page should say which binary built it.
 
 **What it's for:** knowing what we have before the one-server revisit is drafted. When it's
 drafted, this view is what the draft says it changes, and the workshop's base path is part
-of it.
+of it. Telling the workshop that a build has finished waits for a second reason to push to the
+browser (the magnet on immutable plan pages has three candidates now).
 
 - `plans/2026-10-31-batik.md › The port is 4173, or the next free one`
 - `` plans/2026-10-31-batik.md › `phoropter url` says where the server is, for the agent and the UI ``
 - `plans/2026-11-01-poplin.md › The dev server follows HEAD`
+- `plans/2026-12-22-buckskin.md › The request that notices HEAD moved starts the build and is served the last site`
+    Following HEAD without waiting for it.
+- `plans/2026-12-22-buckskin.as-built.md › A swap checks HEAD again on the next request`
+- `plans/2026-12-23-grenfell.md › Renames come from one log of the whole history, read once a build`
+    Why the gap after a commit is ten seconds, not fifty.
 - `plans/2026-11-01-poplin.md › A key menu when the server runs in a terminal, as Vite has`
 - `plans/2026-11-01-poplin.md › The agent block says who runs the server, and the guide doesn't need one`
     The agent starts it in the background when `url` finds none, and in the background nothing reads stdin.
@@ -66,6 +77,8 @@ of it.
     Against: the client is fixed when the binary is built, so a running server shows its old client until it's restarted.
 - `` plans/2026-12-21-serge.md › `access-control-allow-origin` on phoropter's own dev server, so `/s/` can read another local site ``
     Why one server per repository can't simply read another's: on loopback, that header would let any page you visit read a private record.
+- `plans/2026-12-23-bunting.md › Reading another local phoropter's site`
+    Still declined when the workshop learned to read published sites.
 - `internal/workshop/app.go`
     quote: `func Front(record, workshop http.Handler) http.Handler {`
     Where the record and the workshop meet: the workshop's paths to the workshop, everything else to the record, with its policy.
