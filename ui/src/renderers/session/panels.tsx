@@ -249,15 +249,22 @@ export function Panel({ index, title, current, onFocus, onClose, children, tools
   }, [filter]);
   return (
     <section
-      className={`flex h-full w-[calc(50%-0.5rem)] flex-none flex-col overflow-hidden rounded-lg bg-white shadow-lg ring-1 ${current ? "ring-ground-edge" : "ring-ground-line"} ${preview ? "opacity-90" : ""}`}
+      className="h-full w-[calc(50%-0.5rem)] flex-none"
       data-panel={preview ? undefined : index}
       data-panel-preview={preview ? "" : undefined}
       data-panel-current={current ? "" : undefined}
       onMouseDown={onFocus}
     >
+      {/* The preview sits back, and grows into its place when it's stepped into. It's this box that
+          shrinks, not the section, so scrolling to the section measures its full size. */}
+      <div
+        className={`flex h-full flex-col overflow-hidden rounded-lg ring-1 transition duration-200 ease-out motion-reduce:transition-none ${
+          preview ? "scale-[0.96] bg-preview ring-ground-line" : `bg-white shadow-lg ${current ? "ring-ground-edge" : "ring-ground-line"}`
+        }`}
+      >
       <div
         className={`flex items-baseline gap-2 border-b px-4 py-1 text-label ${
-          preview ? "border-dashed border-ground-line bg-white text-ink-faint"
+          preview ? "border-dashed border-ground-line text-ink-faint"
           : current ? "border-ground-line bg-ground-strong text-ground-ink" : "border-ground-line bg-ground-soft text-ground-ink-soft"
         }`}
       >
@@ -291,6 +298,7 @@ export function Panel({ index, title, current, onFocus, onClose, children, tools
         />
       )}
       <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto p-4" data-panel-scroll>{children}</div>
+      </div>
     </section>
   );
 }
@@ -317,7 +325,10 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   };
   // The preview (tobine): in the trail's last column, what the stop under the cursor opens, shown
   // in the next one, as Finder's column view does; Enter or l steps in. Not in the address.
-  const [preview, setPreview] = useState<string | undefined>();
+  // It belongs to the trail it was read on, so the moment it's stepped into it's a column, not both.
+  const trail = stack.join("|");
+  const [previewed, setPreviewed] = useState<{ trail: string; path?: string }>();
+  const preview = previewed?.trail === trail ? previewed.path : undefined;
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const follow = () => {
@@ -325,7 +336,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
       timer = setTimeout(() => {
         const stop = cursorNow();
         const panel = stop?.closest("[data-panel]")?.getAttribute("data-panel");
-        setPreview(stop && panel === String(columns - 1) ? opensOf(stop) : undefined);
+        setPreviewed({ trail, path: stop && panel === String(columns - 1) ? opensOf(stop) : undefined });
       }, 80);
     };
     follow();
@@ -334,7 +345,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
       clearTimeout(timer);
       removeEventListener(cursorMoved, follow);
     };
-  }, [columns, stack.join("|")]);
+  }, [columns, trail]);
   useEffect(() => {
     if (preview) row.current?.querySelector("[data-panel-preview]")?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
   }, [preview]);
@@ -439,30 +450,30 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
           </div>
         </PanelContext.Provider>
       </Panel>
-      {stack.map((path, i) => (
-        <Panel
-          // A search column keeps its identity as its query changes, so typing isn't interrupted.
-          key={`${i}:${isSearch(path) ? "@search" : path}`}
-          index={i + 1}
-          title={steps[i]?.label ?? titles[i]}
-          current={!up && current === i + 1}
-          onFocus={() => setCurrent(i + 1)}
-          onClose={() => setStack(stack.slice(0, i))}
-          filter={filters[filterKey(i)]}
-          onFilter={(f) => setFilters({ ...filters, [filterKey(i)]: f })}
-        >
-          <PanelContext.Provider value={{ open: openFrom(i + 1), next: stack[i + 1] }}>
-            <PanelPage site={ctx.site} path={path} />
-          </PanelContext.Provider>
-        </Panel>
-      ))}
-      {preview ? (
-        <Panel key={`preview:${preview}`} index={columns} title={previewTitle ?? preview} current={false} onFocus={() => openFrom(columns - 1)(preview)} preview>
-          <PanelContext.Provider value={{ open: (p) => setStack([...stack, preview, p]) }}>
-            <PanelPage site={ctx.site} path={preview} />
-          </PanelContext.Provider>
-        </Panel>
-      ) : !stack.length && (
+      {/* The preview is drawn as the column it would become, under the same key, so stepping in
+          keeps the panel, and it can be seen to grow. */}
+      {(preview ? [...stack, preview] : stack).map((path, i) => {
+        const ahead = i === stack.length;
+        return (
+          <Panel
+            // A search column keeps its identity as its query changes, so typing isn't interrupted.
+            key={`${i}:${isSearch(path) ? "@search" : path}`}
+            index={i + 1}
+            title={ahead ? previewTitle ?? path : steps[i]?.label ?? titles[i]}
+            current={!up && !ahead && current === i + 1}
+            onFocus={() => ahead ? openFrom(i)(path) : setCurrent(i + 1)}
+            onClose={ahead ? undefined : () => setStack(stack.slice(0, i))}
+            preview={ahead}
+            filter={ahead ? undefined : filters[filterKey(i)]}
+            onFilter={(f) => setFilters({ ...filters, [filterKey(i)]: f })}
+          >
+            <PanelContext.Provider value={ahead ? { open: (p) => setStack([...stack, path, p]) } : { open: openFrom(i + 1), next: stack[i + 1] }}>
+              <PanelPage site={ctx.site} path={path} />
+            </PanelContext.Provider>
+          </Panel>
+        );
+      })}
+      {!preview && !stack.length && (
         <div className="flex w-[calc(50%-0.5rem)] flex-none items-center justify-center rounded-lg border border-dashed border-stone-400 text-detail text-ink-soft">
           enter on a line opens it here
         </div>

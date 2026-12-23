@@ -66,6 +66,12 @@
   ::placeholder { color: var(--ink-faint); opacity: 1; }
 }
 
+/* The preview column: what the cursor's on, before you step into it. Its surface sinks part of the
+   way to the gutter behind the panels; its words keep their full colour, since you're reading
+   them to decide. */
+:root { --preview: color-mix(in oklab, var(--color-white) 65%, var(--color-stone-300)); }
+@theme inline { --color-preview: var(--preview); }
+
 /* The two faces: Plex Sans for reading and the interface, Plex Mono for code, paths and hashes. */
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
