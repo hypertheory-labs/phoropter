@@ -98,6 +98,7 @@ func (r *Repo) object(name string) (sha, kind string, content []byte, ok, used b
 }
 
 func (r *Repo) git(args ...string) (string, error) {
+	defer timed("git " + subcommand(args))()
 	cmd := exec.Command("git", append([]string{"-C", r.Dir}, args...)...)
 	var out bytes.Buffer
 	cmd.Stdout = &out
@@ -179,6 +180,7 @@ func (r *Repo) Files(sha, dir string) []string {
 
 // Added is the commit that first added path, as seen from sha, and its time.
 func (r *Repo) Added(sha, path string) (string, int64, bool) {
+	defer timed("Added: the commit that added a plan")()
 	out, _ := r.git("log", "--diff-filter=A", "--format=%H %ct", "--reverse", sha, "--", path)
 	first := strings.SplitN(out, "\n", 2)[0]
 	if first == "" {
@@ -210,6 +212,7 @@ func (r *Repo) Log(sha, path string) [][2]string {
 
 // Show is a file's text at a commit, and whether it exists there.
 func (r *Repo) Show(sha, path string) (string, bool) {
+	defer timed("Show: a file at a commit")()
 	if _, kind, content, ok, used := r.object(sha + ":" + path); used {
 		if !ok {
 			return "", false
@@ -303,3 +306,15 @@ func untar(r io.Reader, dir string) error {
 }
 
 func RemoveDir(dir string) { os.RemoveAll(dir) }
+
+// subcommand is git's own command in args, past any -c settings, for timings.
+func subcommand(args []string) string {
+	for i := 0; i < len(args); i++ {
+		if args[i] == "-c" {
+			i++
+			continue
+		}
+		return args[i]
+	}
+	return ""
+}

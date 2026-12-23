@@ -87,6 +87,7 @@ func views(place *Place, ref PlaceRef) (gen, last *View) {
 // removedBy is the newest commit after since, up to at, that changed how
 // often quote occurs in file: git's pickaxe. Empty when it finds none.
 func removedBy(r *Repo, quote, since, at, file string) (sha, subject, plan string) {
+	defer timed("removedBy: the commit that removed a quote")()
 	out, err := r.git("log", "-S"+quote, "--format=%h%x1f%s%x1f%(trailers:key=Plan,valueonly,separator=%x2C )%x1e", since+".."+at, "--", file)
 	if err != nil {
 		return "", "", ""

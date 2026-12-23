@@ -254,6 +254,7 @@ func itemDoc(cx *Context, file string, refs []string, quotes []Anchor) *Plan {
 
 // ReadSnapshots reads every snapshot at the site's commit and resolves it.
 func ReadSnapshots(s *Site) []*Snapshot {
+	defer timed("ReadSnapshots: the views and their evidence")()
 	cx := s.Context
 	var out []*Snapshot
 	for _, f := range cx.Repo.Files(cx.Generated.SHA, SnapshotDir) {

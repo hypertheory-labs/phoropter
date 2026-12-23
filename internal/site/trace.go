@@ -105,6 +105,7 @@ type Trace struct {
 // TraceQuote follows quote, found in file at from, to the commit to. Nil
 // when the quote isn't found at from either: there's nothing to carry.
 func TraceQuote(repo *Repo, file, quote string, from, to Commit) *Trace {
+	defer timed("TraceQuote: where a gone quote's lines went")()
 	old, ok := repo.Show(from.SHA, file)
 	if !ok {
 		return nil
@@ -208,6 +209,7 @@ func spanHunk(lines []string, lo, hi int, marked []int) *Hunk {
 // longest line, and checks each candidate whole. Only files of the same kind
 // as the one it left, and never a plan or a snapshot, which quote code.
 func foundElsewhere(repo *Repo, from, needle string, c Commit) *Trace {
+	defer timed("foundElsewhere: the quote in another file")()
 	key := ""
 	for _, l := range strings.Split(needle, "\n") {
 		if l = strings.TrimSpace(l); len(l) > len(key) {
@@ -306,6 +308,7 @@ func linesText(from, to int) string {
 // from (calamanco): the whole file, or the anchor's section in it. False
 // when git saw no rename, or the file or section isn't there now.
 func followRename(repo *Repo, t Target, from Commit, gen *View) bool {
+	defer timed("followRename: a gone file to its new name")()
 	now := renamedAlong(repo, from.SHA, gen.SHA, t.File)
 	if now == t.File {
 		return false
@@ -330,6 +333,7 @@ func followRename(repo *Repo, t Target, from Commit, gen *View) bool {
 // and to, one commit at a time, so a file renamed twice ends at its last
 // name. from "" means all of to's history.
 func renamedAlong(repo *Repo, from, to, file string) string {
+	defer timed("renamedAlong: a file through its renames")()
 	history := repo.renamesIn(to)
 	var in map[string]bool
 	if from != "" && from != to {

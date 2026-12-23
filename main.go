@@ -3,7 +3,7 @@
 //	phoropter [path] [--at <commit>] [--port <n>]        serve the repository you're in
 //	phoropter init [path]                                write the first plan, how we work here, as a draft
 //	phoropter doctor [path]                              say what this machine lacks for the repository, and how to fix it
-//	phoropter build [path] [--at <commit>] [--out site]  write the static site
+//	phoropter build [path] [--at <commit>] [--out site] [--timings]  write the static site
 //	phoropter index [path] [--at <commit>]               commit the indexes plans need
 //	phoropter index --check <program or indexer dir>     check an indexer against indexers/README.md
 //	phoropter symbols <file> [--scheme <scheme>]         list a file's symbols, for a plan's where:
@@ -69,7 +69,7 @@ const usage = `usage:
             [--no-workshop]                            serve the record alone
   phoropter init [path]                                write this repository's first plan, how you work here, as a draft
   phoropter doctor [path]                              say what this machine lacks for this repository, and the command for each
-  phoropter build [path] [--at <commit>] [--out site]  write the static site
+  phoropter build [path] [--at <commit>] [--out site] [--timings]  write the static site
   phoropter index [path] [--at <commit>]               commit the indexes plans need into .phoropter/index/
   phoropter index --check <program or indexer dir>     check an indexer against indexers/README.md
   phoropter symbols <file> [--scheme <scheme>]         list a file's symbols, ready for a plan's where:
@@ -123,6 +123,7 @@ func main() {
 	scheme := fs.String("scheme", "", "scheme for symbols")
 	since := fs.String("since", "", "the ref a change started from, for affected")
 	noWorkshop := fs.Bool("no-workshop", false, "serve the record alone, without the workshop at /s/")
+	timingsFlag := fs.Bool("timings", false, "for build: print where the time went, to stderr")
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, usage) }
 	positionals := parseInterleaved(fs, args)
 	portSet := false
@@ -314,12 +315,19 @@ func main() {
 			dir = "site"
 		}
 		began := time.Now()
+		var t *site.Timings
+		if *timingsFlag {
+			t = site.TimeBuilds()
+		}
 		s, pages, err := site.Build(repo, *at, dir, store, guide)
 		if err != nil {
 			fail(err.Error())
 		}
 		fmt.Printf("%s at %s: %d pages in %s/ (%d ms)\n", s.RepoName, s.Generated.Short, pages, short(abs(dir)), time.Since(began).Milliseconds())
 		remind(s, store)
+		if t != nil {
+			t.Print(os.Stderr)
+		}
 	default:
 		// serve: the site goes in the cache, never into the repository.
 		dir := *out

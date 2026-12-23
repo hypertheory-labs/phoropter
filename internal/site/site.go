@@ -110,6 +110,7 @@ type Context struct {
 }
 
 func (cx *Context) IndexFor(c Commit, packages map[string]bool) *Lookup {
+	defer timed("IndexFor: a commit's symbol index")()
 	if len(packages) == 0 {
 		return nil
 	}
@@ -125,6 +126,7 @@ var datePrefixRE = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}-`)
 var dateRE = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2})-`)
 
 func BuildSite(repo *Repo, ref string, store *Store) (*Site, error) {
+	defer timed("BuildSite: the whole build, before rendering")()
 	sha := repo.Resolve(ref)
 	if sha == "" {
 		return nil, fmt.Errorf("not a commit in %s: %s", repo.Dir, ref)
@@ -412,6 +414,7 @@ func PackagesOf(cx *Context, docs []*Doc) map[string]bool {
 // it anchors to. A draft isn't, so it only reads them, and links a place only
 // if the site already has its page.
 func ResolveEntries(cx *Context, p *Plan, d *Doc, commits []Commit, packages map[string]bool, register bool) {
+	defer timed("ResolveEntries: an entry's anchors, at their commits")()
 	repo, generated := cx.Repo, cx.Generated
 	for _, re := range d.Entries {
 		re.Resolved = nil
@@ -515,6 +518,7 @@ func ResolveEntries(cx *Context, p *Plan, d *Doc, commits []Commit, packages map
 }
 
 func commitOf(repo *Repo, text string, has bool, role string) (*Commit, string) {
+	defer timed("commitOf: a plan's base or head")()
 	if !has || text == "" {
 		return nil, text
 	}
@@ -629,6 +633,7 @@ func placeFor(places map[string]*Place, t Target, generatedIndex map[string]Defi
 // generated commit, from the last of the anchor's own commits where it was
 // (jersey): the as-built head, else the base.
 func traceGone(repo *Repo, t Target, anchor Anchor, views []*View) {
+	defer timed("traceGone: following a quote gone at HEAD")()
 	// A file anchor naming no quote, or a section, follows its file through
 	// renames whole; a quote alone is traced below, renames included.
 	if t.Kind == TFile && (!anchor.HasQuote || len(t.Path) > 0) && len(views) > 0 {

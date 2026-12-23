@@ -28,6 +28,7 @@ type Guide struct {
 }
 
 func RenderSite(s *Site, guide Guide) []Page {
+	defer timed("RenderSite: every page's HTML")()
 	pages := []Page{home(s), profile(s), guidePage(s, guide), plansPage(s), guessesPage(s),
 		placesPage(s, "files/", "file", "Files", "Every file a plan points at, each with a page listing the entries anchored there.", "No plan points at a file."),
 		placesPage(s, "symbols/", "symbol", "Symbols", "Every symbol a plan points at, each with a page listing the entries anchored there.", "No plan points at a symbol.")}
