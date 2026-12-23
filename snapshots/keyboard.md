@@ -1,10 +1,10 @@
 ---
-at: aaca3bd
+at: 24ed246
 ---
 
 # Three modes, always named; the work decides which acts there are, never what a key means
 
-**View (Claude, retaken with tobine, after the look went into the trail; before that with genappe and tammy, and first from phoropter-ui's last take of the keyboard; not yet read by Jeff):**
+**View (Claude, retaken with perse, for where the cursor starts in a column; before that with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard; not yet read by Jeff):**
 the workshop's keyboard is vim's and Niri's, Jeff's hands first, and where you are is two
 things at once, both named on the mode line: the **mode**, what the hands are doing
 (Normal, Insert, Weighing), and the **work**, what they're doing it for (a
@@ -23,7 +23,11 @@ the trail where you are, and `0`, vim's start of the line, goes back to the star
 button for it. Glancing needs no key since tobine: in the trail's last column, the next column
 previews what the cursor is on, and enter or `l` steps into it, so what was the look (holding
 shift) and its pin (weighing a page in a raised sheet) went, the way the faces did, into the
-trail. `/` finds: in a list it filters the list, and anywhere else it opens a search column at
+trail. In a column you've been in, the cursor is where you left it; in a new one it starts where you came
+in, on the entry you followed or, on a page opened whole, the first stop already on the screen,
+and the column doesn't move. With no stop on the screen there's no cursor until `j`, and the keys
+are the page's own. The cursor is a ring; what you followed out of a column is filled in the
+ground's colour, so the way you went and where you are never look alike. `/` finds: in a list it filters the list, and anywhere else it opens a search column at
 the trail's end; `a` brings from either into the session's lens. Shift is free now, but the table
 still takes no capitals, which is the keyboard's next question (Jeff wanted `$` for the last
 column); the leader, `space`, is the next hidden thing Jeff would like to see go.
@@ -42,13 +46,16 @@ needs shift, and a developer rebinds them in the settings file's `"keys"`, held 
 rules, `/` among them. The library's and a text box's keys aren't in it yet.
 
 Evidence wanted: a key whose meaning moves with the work, which would break the rule; a first
-look at the workshop with a screen reader; Jeff holding shift expecting the look (tobine's guess).
+look at the workshop with a screen reader; Jeff holding shift expecting the look (tobine's guess); a key pressed on
+arriving that does nothing, for want of a cursor (perse's).
 
 What it's for: keeping the keyboard honest as the workshop grows here.
 
 - `ui/src/app/modes.tsx`
     quote: `export type Mode = "Normal" | "Insert" | "Weighing";`
 - `plans/2026-12-23-tobine.md › The column after the cursor previews what the cursor is on`
+- `plans/2026-12-23-perse.md › The cursor starts on what you followed, when the address names it`
+- `` plans/2026-12-23-perse.md › With no stop on the screen, there's no cursor until the first `j` ``
 - `plans/2026-12-23-tobine.md › The look goes: held shift shows nothing, and Shift+A and Shift+P go with it`
 - `ui/src/app/modes.tsx`
     quote: `export type Work = "drafting" | "session" | "exploring";`

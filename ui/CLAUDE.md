@@ -30,7 +30,8 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
 - **Stops and keys.** Anything `j`/`k` should land on spreads `asStop` from `src/app/stops.ts`,
   and the button a key presses spreads `act("open")` (or zoom, note, drop, copy, lens, cancel).
   Keys come from the table in `src/app/keymap.ts`; a new key is a command there, and its test
-  says whether it collides.
+  says whether it collides. Anything that opens a column spreads `went(...)` when it's the one
+  that opened the next (perse), and the smoke check walks where the cursor lands.
 - **Colours and sizes come from `src/tokens.css`,** named for their job: the ground's (`ground-*`),
   the text's (`ink`, `ink-soft`, `ink-faint`), five sizes (`text-title` to `text-label`), reading
   text (`reading`), the labels' (`mark-*`, through `kindLook` in `src/renderers/marks.tsx`), and code's
