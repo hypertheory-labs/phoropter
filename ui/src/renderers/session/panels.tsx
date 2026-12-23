@@ -255,11 +255,12 @@ export function Panel({ index, title, current, onFocus, onClose, children, tools
       data-panel-current={current ? "" : undefined}
       onMouseDown={onFocus}
     >
-      {/* The preview sits back, and grows into its place when it's stepped into. It's this box that
+      {/* The preview sits back, turned away on its near edge, and swings into place when it's
+          stepped into (how far is in tokens.css). It's this box that
           shrinks, not the section, so scrolling to the section measures its full size. */}
       <div
-        className={`flex h-full flex-col overflow-hidden rounded-lg ring-1 transition duration-200 ease-out motion-reduce:transition-none ${
-          preview ? "scale-[0.96] bg-preview ring-ground-line" : `bg-white shadow-lg ${current ? "ring-ground-edge" : "ring-ground-line"}`
+        className={`flex h-full flex-col overflow-hidden rounded-lg ring-1 transition duration-(--preview-swing) ease-out motion-reduce:transition-none ${
+          preview ? "origin-left scale-(--preview-scale) [transform:perspective(1400px)_rotateY(var(--preview-turn))] bg-preview ring-ground-line" : `bg-white shadow-lg ${current ? "ring-ground-edge" : "ring-ground-line"}`
         }`}
       >
       <div
@@ -297,7 +298,8 @@ export function Panel({ index, title, current, onFocus, onClose, children, tools
           data-filter
         />
       )}
-      <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto p-4" data-panel-scroll>{children}</div>
+      {/* The preview's scroll bar is unseen, not gone: its space is kept, so stepping in rewraps nothing. */}
+      <div ref={scroll} className={`min-h-0 flex-1 overflow-y-auto p-4 ${preview ? "[scrollbar-color:transparent_transparent]" : ""}`} data-panel-scroll>{children}</div>
       </div>
     </section>
   );

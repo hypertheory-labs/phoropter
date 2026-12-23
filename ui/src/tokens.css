@@ -69,7 +69,12 @@
 /* The preview column: what the cursor's on, before you step into it. Its surface sinks part of the
    way to the gutter behind the panels; its words keep their full colour, since you're reading
    them to decide. */
-:root { --preview: color-mix(in oklab, var(--color-white) 65%, var(--color-stone-300)); }
+:root {
+  --preview: color-mix(in oklab, var(--color-white) 65%, var(--color-stone-300));
+  --preview-turn: 5deg;   /* how far it turns away, on the edge nearest the list; 0deg is flat */
+  --preview-scale: 0.96;  /* its size; 1 is a column's */
+  --preview-swing: 200ms; /* how long it takes to swing into place */
+}
 @theme inline { --color-preview: var(--preview); }
 
 /* The two faces: Plex Sans for reading and the interface, Plex Mono for code, paths and hashes. */
