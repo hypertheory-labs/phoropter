@@ -8,10 +8,10 @@ Deno.test("the defaults have no problems", () => {
   assertEquals(problems(defaults), []);
 });
 
-Deno.test("a capital is refused, since shift is the look", () => {
+Deno.test("a capital is still refused, though shift is no longer the look (tobine declined capitals here)", () => {
   const { keys, dropped } = merge({ "trail.start": "H" });
   assertEquals(keys["trail.start"], "0");
-  assertEquals(dropped, ['trail.start: "H" needs shift, and holding shift is the look']);
+  assertEquals(dropped, ['trail.start: "H" needs shift, and the table takes no capitals yet']);
 });
 
 Deno.test("a key another command in the scope has is refused", () => {

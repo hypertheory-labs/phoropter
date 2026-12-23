@@ -3,7 +3,7 @@
 // itself (matelasse); phoropter's lens pages aren't read.
 
 import { useLeaveSession } from "./session.tsx";
-import { asStop, act } from "../app/stops.ts";
+import { asStop, act, opens } from "../app/stops.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
@@ -680,6 +680,7 @@ export function OutlineRow({ to, chip, children, hint: h, indent, also }: {
         type="button"
         onClick={() => panel?.open(to)}
         {...act("open")}
+        {...opens(to)}
         className={`group flex w-full items-baseline gap-2 rounded px-2 py-0.5 text-left hover:bg-stone-200/60 ${indent ? "pl-6" : ""} ${
           open ? "bg-sky-100 ring-1 ring-sky-300" : ""
         }`}
@@ -710,6 +711,7 @@ function ParagraphRow({ to, block }: { to: string; block: string }) {
       <button
         type="button"
         {...act("open")}
+        {...opens(to)}
         onClick={(e) => (e.stopPropagation(), panel?.open(to))}
         className="absolute right-1 top-0.5 rounded px-1 text-label text-ink-faint opacity-0 group-hover:opacity-100 [.key-cursor>&]:opacity-100"
         title="Open it to the right, to answer it"

@@ -14,6 +14,7 @@ export const commands = {
   "go": { scope: "normal", key: "Enter", label: "go deeper: open it to the right; with nothing to follow, its code in enhance" },
   "zoom": { scope: "normal", key: "z", label: "enhance: the stop's code in its file" },
   "bring": { scope: "normal", key: "a", label: "bring the stop into the session (or the open lens)" },
+  "find": { scope: "normal", key: "/", label: "find: filter this list, or search everything in a column at the trail's end" },
   "close": { scope: "normal", key: "Backspace", label: "close this column; further back, close everything right of it" },
   "leader": { scope: "normal", key: " ", label: "the leader" },
   "leader.library": { scope: "leader", key: "e", label: "the library" },
@@ -35,7 +36,8 @@ const named = new Set(["Enter", "Backspace", "Delete", "Home", "End", "PageUp", 
 
 /** Keys no command may take, by scope: they keep their jobs everywhere. */
 const reserved: Record<Scope, Set<string>> = {
-  // Escape backs out, Tab walks a stop's buttons, Shift is the look; 1-3 are home's doors.
+  // Escape backs out, Tab walks a stop's buttons; 1-3 are home's doors. Shift stays out until
+  // the table decides about capitals (tobine declined it).
   normal: new Set(["Escape", "Tab", "Shift", "1", "2", "3"]),
   // which-key numbers a stop's buttons 1-9 after the leader.
   leader: new Set(["Escape", "Tab", "Shift", "1", "2", "3", "4", "5", "6", "7", "8", "9"]),
@@ -49,7 +51,7 @@ export function problems(keys: Keymap): string[] {
     const key = keys[c];
     const scope = commands[c].scope;
     if (!(named.has(key) || (key.length === 1 && key !== " "))) out.push(`${c}: "${key}" isn't a key (one character, or a named key like Enter)`);
-    else if (/^[A-Z]$/.test(key)) out.push(`${c}: "${key}" needs shift, and holding shift is the look`);
+    else if (/^[A-Z]$/.test(key)) out.push(`${c}: "${key}" needs shift, and the table takes no capitals yet`);
     else if (reserved[scope].has(key)) out.push(`${c}: "${display(key)}" is kept for its own job`);
     const other = seen.get(`${scope} ${key}`);
     if (other) out.push(`${c}: "${display(key)}" is already ${other}`);

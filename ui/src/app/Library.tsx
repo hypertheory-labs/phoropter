@@ -15,7 +15,7 @@ import { lensPath, post, useLensList } from "../renderers/lenses.tsx";
 import { pageQuery } from "./api.ts";
 import { useKeys } from "./keys.tsx";
 import { withZoom } from "./zoom.tsx";
-import { Backdrop, faceFrom, raisedFrom, stackFrom, stackHref } from "../renderers/session.tsx";
+import { Backdrop, faceFrom, stackFrom, stackHref } from "../renderers/session.tsx";
 import { Icon } from "./Icon.tsx";
 import { say } from "./status.ts";
 import { NewLensButton } from "../renderers/session.tsx";
@@ -94,20 +94,10 @@ async function referenceFor(row: Row): Promise<string> {
 /** A path on the site, from an href on the page at `base`. */
 const resolve = (base: string, href: string) => new URL(href, `http://x/${base}`).pathname.slice(1) + new URL(href, `http://x/${base}`).hash;
 
-export function Library({ site, onClose, start }: { site: string; onClose: () => void; start?: LibraryStart }) {
-  const keys = useKeys();
-  const router = useRouter();
-  const client = useQueryClient();
-  const [filter, setFilter] = useState(start?.prefix ?? "");
-  const [mode, setMode] = useState<"filter" | "list">("list");
-  const [at, setAt] = useState(0);
-  const [open, setOpen] = useState<Set<string>>(new Set());
-  const input = useRef<HTMLInputElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  // While a row you opened is being weighed, the palette waits behind it, query and all;
-  // `esc` from the sheet comes back here.
-  const behind = raisedFrom(useLocation({ select: (l) => l.search })).length > 0;
-
+/** Everything the library lists, as rows (tobine: the search column lists the same): the
+ * lenses, the views with their evidence, the plans with their entries, the open guesses and the
+ * files plans point at. */
+export function useEverything(site: string) {
   const plansList = useQuery(pageQuery(site, "plans/"));
   const home = useQuery(pageQuery(site, ""));
   const local = site === "local";
@@ -129,20 +119,6 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
     enabled: local && takes.some(Boolean),
   });
   const files = useQuery(pageQuery(site, "files/"));
-  // `#`: the working tree's files by path, for the repository here only (sendal).
-  const isCode = filter.trimStart().startsWith("#");
-  const isViews = filter.trimStart().startsWith("@");
-  const isQuestions = filter.trimStart().startsWith("?");
-  const codeTerms = filter.trim().slice(1).trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const tracked = useQuery({
-    queryKey: ["tracked-files"],
-    queryFn: async (): Promise<{ files: string[] }> => {
-      const res = await fetch("/api/files", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
-      if (!res.ok) throw new Error((await res.json()).error);
-      return res.json();
-    },
-    enabled: isCode && local,
-  });
   const planPaths = (plansList.data?.page.main ? items(plansList.data.page.main, "plan") : [])
     .map((p) => resolve("plans/", text(p, "url") ?? ""))
     .reverse(); // newest first
@@ -193,14 +169,6 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
       path: lensPath(l.file),
       fixed: l.file,
     }));
-  // The home's faces, as rows (wadmal): the work's switch from the keyboard, now that
-  // space v and space q are gone; enter turns the face.
-  const faceRows: Row[] = local
-    ? [
-      { kind: "face", label: "Views to tend", sub: "a face of the home · since, behind, ahead", path: "?face=views" },
-      { kind: "face", label: "Open questions", sub: "a face of the home · the open guesses, by plan", path: "?face=questions" },
-    ]
-    : [];
   const dateOf = (sha: string) => taken.data?.commits.find((c) => sha && c.sha.startsWith(sha))?.date ?? "";
   const viewRows: Row[] = viewPaths
     .map((path, i) => ({ path, main: viewPages[i]?.data?.page.main }))
@@ -223,6 +191,45 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
     fixed: text(f, "file") ?? text(f, "name"),
   }));
 
+  return { plans, guesses, lensRows, viewRows, fileRows, focus, local, home, lensList, taken, planPages, plansList };
+}
+
+export function Library({ site, onClose, start }: { site: string; onClose: () => void; start?: LibraryStart }) {
+  const keys = useKeys();
+  const router = useRouter();
+  const client = useQueryClient();
+  const [filter, setFilter] = useState(start?.prefix ?? "");
+  const [mode, setMode] = useState<"filter" | "list">("list");
+  const [at, setAt] = useState(0);
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const input = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  // Nothing waits behind the palette now that opening never raises a sheet (tobine).
+  const behind = false;
+
+  const { plans, guesses, lensRows, viewRows, fileRows, focus, local, home, lensList, taken, planPages, plansList } = useEverything(site);
+  // `#`: the working tree's files by path, for the repository here only (sendal).
+  const isCode = filter.trimStart().startsWith("#");
+  const isViews = filter.trimStart().startsWith("@");
+  const isQuestions = filter.trimStart().startsWith("?");
+  const codeTerms = filter.trim().slice(1).trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const tracked = useQuery({
+    queryKey: ["tracked-files"],
+    queryFn: async (): Promise<{ files: string[] }> => {
+      const res = await fetch("/api/files", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      if (!res.ok) throw new Error((await res.json()).error);
+      return res.json();
+    },
+    enabled: isCode && local,
+  });
+  // The home's faces, as rows (wadmal): the work's switch from the keyboard, now that
+  // space v and space q are gone; enter turns the face.
+  const faceRows: Row[] = local
+    ? [
+      { kind: "face", label: "Views to tend", sub: "a face of the home · since, behind, ahead", path: "?face=views" },
+      { kind: "face", label: "Open questions", sub: "a face of the home · the open guesses, by plan", path: "?face=questions" },
+    ]
+    : [];
   const stories = new Map(fileRows.map((f) => [f.fixed ?? "", f.sub]));
   const codeRows: Row[] = isCode && local
     ? (tracked.data?.files ?? [])
@@ -322,16 +329,12 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
           router.navigate({ href: `${loc.pathname}${withZoom(loc.searchStr, { file: row.path, commit })}` });
           return;
         }
-        // In a session, what you open from the library is weighed: raised, over the lens,
-        // with the palette waiting behind it.
+        // What you open goes on the end of the trail you're on, in a session or not (tobine):
+        // it used to be raised over the lens, and from a page it replaced the trail.
         const loc = router.state.location;
         const onHome = loc.pathname === "/s/";
         const face = onHome ? faceFrom(loc.search) : "session";
-        if (!inSession) onClose();
-        if (inSession) {
-          router.navigate({ href: stackHref("/s/", onHome ? stackFrom(loc.search) : [], face, [row.path]) });
-          return;
-        }
+        onClose();
         if (local && (focus || face !== "session")) {
           const here = onHome ? stackFrom(loc.search) : [];
           router.navigate({ href: stackHref("/s/", [...here, row.path], face) });

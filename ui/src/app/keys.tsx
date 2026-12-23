@@ -57,6 +57,8 @@ export interface Panels {
   close(): boolean;
   /** Back to the start of the trail: the root and the column it opened first (wincey). */
   home?(): void;
+  /** `/` (tobine): filter the current column when it's a list, else search at the trail's end. */
+  find?(): void;
 }
 
 /** The keys with no leader, by mode and place, are `modeKeys` in modes.tsx (sarcenet). */
@@ -75,10 +77,14 @@ const typing = (el: Element | null) =>
 
 /** Where `j`/`k` move: the current panel's entries, when the session's panels are up, else the page's. */
 const scope = (): ParentNode => document.querySelector("[data-panel-current]") ?? document;
-const blocks = () => Array.from(scope().querySelectorAll<HTMLElement>(stopSelector));
+const blocks = () => Array.from(scope().querySelectorAll<HTMLElement>(stopSelector)).filter((b) => !b.closest("[hidden]"));
 
 /** The entry `j`/`k` chose (shantung), kept until a new page. */
 let cursor: HTMLElement | undefined;
+
+/** The event the cursor sends when it moves, and where it is now (tobine: the preview follows it). */
+export const cursorMoved = "phoropter:cursor";
+export const cursorNow = () => (cursor?.isConnected ? cursor : undefined);
 /** Where the cursor was in each panel, so coming back with `h`/`l` lands there again. */
 const lastIn = new WeakMap<Element, HTMLElement>();
 
@@ -90,6 +96,8 @@ const lastIn = new WeakMap<Element, HTMLElement>();
 function setCursor(el: HTMLElement | undefined, take = true) {
   cursor?.classList.remove("key-cursor");
   cursor = el;
+  // The trail's preview follows the cursor (tobine).
+  dispatchEvent(new CustomEvent(cursorMoved));
   if (!el) return;
   el.classList.add("key-cursor");
   const panel = el.closest("[data-panel]");
@@ -305,7 +313,6 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         return;
       }
       // A pinned look takes its own keys (zibeline).
-      if (!pending && document.querySelector("[data-pinned]")) return;
       if (pending) {
         e.preventDefault();
         if (!pending.insert && /^[1-9]$/.test(e.key)) {
@@ -322,13 +329,12 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         return;
       }
       // The library has its own keys, unless it's waiting behind a sheet.
-      if (libraryOpen && !document.querySelector("[data-sheet]")) return;
+      if (libraryOpen) return;
       const bare = !inBox && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
       // ctrl+d / ctrl+u: half a screen down or up, in the current panel or the sheet (vim's).
       if (!inBox && e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "d" || e.key === "u") && !document.querySelector("[data-zoom]")) {
         e.preventDefault();
-        const pane = document.querySelector<HTMLElement>("[data-sheet] [data-panel-scroll]") ??
-          document.querySelector<HTMLElement>("[data-panel-current] [data-panel-scroll], [data-panel-current][data-panel-scroll]");
+        const pane = document.querySelector<HTMLElement>("[data-panel-current] [data-panel-scroll], [data-panel-current][data-panel-scroll]");
         const by = (pane ? pane.clientHeight : innerHeight) / 2 * (e.key === "d" ? 1 : -1);
         (pane ?? window).scrollBy({ top: by, behavior: "smooth" });
         return;
@@ -340,7 +346,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
       }
       // The session's panels (matelasse, Niri's keys; a trail since wincey): h/l along it, enter
       // goes deeper, backspace breaks it where you are, 0 goes back to the start.
-      // 0 snaps back to the start of the trail (wincey; vim's start of the line, since shift looks).
+      // 0 snaps back to the start of the trail (wincey; vim's start of the line).
       if (bare && panels.current?.home && is(e.key, "trail.start")) {
         e.preventDefault();
         setCursor(undefined);
@@ -373,7 +379,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         } else say("Nothing to open here.");
         return;
       }
-      // z enhances the stop's code, bare (wadmal): enter goes, shift looks, z enhances.
+      // z enhances the stop's code, bare (wadmal): enter goes, z enhances.
       if (bare && is(e.key, "zoom") && !document.querySelector("[data-zoom]")) {
         if (press("zoom")) e.preventDefault();
         else say("Nothing to enhance here.");
@@ -381,8 +387,14 @@ export function KeysProvider({ children }: { children: ReactNode }) {
       }
       // a on a page (no panels): into a lens, by the stop's "+ lens", which asks which (wadmal).
       // The panels and the sheet bring into the session themselves.
-      if (bare && is(e.key, "bring") && !panels.current && !document.querySelector("[data-sheet], [data-zoom]")) {
+      if (bare && is(e.key, "bring") && !panels.current && !document.querySelector("[data-zoom]")) {
         if (press("lens")) e.preventDefault();
+        return;
+      }
+      if (bare && panels.current?.find && is(e.key, "find")) {
+        e.preventDefault();
+        setCursor(undefined);
+        panels.current.find();
         return;
       }
       if (bare && panels.current && is(e.key, "close")) {

@@ -1,13 +1,13 @@
 // Part of the session (bolting): the trail of panels, its columns and their kinds.
 
-import { act } from "../../app/stops.ts";
+import { act, stopSelector } from "../../app/stops.ts";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { isRemote, pageQuery, remoteRoot } from "../../app/api.ts";
 import { PageContext, PanelContext, usePageContext } from "../../app/links.tsx";
 import { contextFor, PageBody } from "../../app/PageView.tsx";
-import { landSoon, useKeys } from "../../app/keys.tsx";
+import { cursorMoved, cursorNow, landSoon, useKeys } from "../../app/keys.tsx";
 import { has, type Item, items, text } from "../../microdata/microdata.ts";
 import { lensFileAt, LensItemPanel, LensOutline, LensView, parseItemPanel, parseParagraphPanel, ParagraphPanel, parseWholePanel, WholePanel, parseTouchesPanel, TouchesPanel, useLensText } from "../lenses.tsx";
 import { setWhere } from "../../app/status.ts";
@@ -16,7 +16,8 @@ import { Icon } from "../../app/Icon.tsx";
 import { button, gap } from "./shared.tsx";
 import { Session, LensIndex } from "./home.tsx";
 import { draftWholePath, parseDraftEntry, DraftOutline, DraftWholePanel, DraftEntryPanel, DraftSheet } from "./draft.tsx";
-import { useRaised, RaisedSheet, BringKey, useHeldLook, StopLook, Look } from "./weighing.tsx";
+import { BringKey, opensOf } from "./bring.tsx";
+import { isSearch, SearchColumn, searchQuery } from "./search.tsx";
 import { Face, faceFrom, faceTitle, viewsListPath, questionsListPath, lensesListPath, GatherRoot, remotesListPath, RemotesFace, ViewsFace, parseGuess, QuestionsFace, GuessPanel } from "./gathering.tsx";
 
 // panels
@@ -31,11 +32,11 @@ export function stackFrom(search: unknown): string[] {
 }
 
 /** The session's address with these panels open. */
-export function stackHref(pathname: string, stack: string[], face: Face = "session", raised: string[] = []): string {
+export function stackHref(pathname: string, stack: string[], face: Face = "session"): string {
+  // An old address's raised sheets (`r`) are dropped: weighing went with the look (tobine).
   const q = [
     ...(face !== "session" ? [`face=${face}`] : []),
     ...(stack.length ? [`p=${encodeURIComponent(JSON.stringify(stack))}`] : []),
-    ...(raised.length ? [`r=${encodeURIComponent(JSON.stringify(raised))}`] : []),
   ];
   return q.length ? `${pathname}?${q.join("&")}` : pathname;
 }
@@ -64,7 +65,12 @@ export interface Kind {
   step?: (read: Read, title: string) => Step;
   /** The record's own page for it, when the record has one. */
   record?: string;
+  /** A list, which `/` filters in place (tobine). */
+  list?: boolean;
 }
+
+/** The record's lists, which `/` filters in place rather than searching everything (tobine). */
+const listPages = new Set(["plans/", "files/", "symbols/", "snapshots/", "guesses/", "published/", "adopted/"]);
 
 /** Everything about a column, from its path. A new kind of column is one entry here. */
 export function kindOf(path: string): Kind {
@@ -73,10 +79,15 @@ export function kindOf(path: string): Kind {
   const draftTitle = (r: Read) => r.draft ? text(r.draft, "title") : undefined;
   if (path === "@draft") return { render: (site) => <DraftSheet site={site} />, needsDraft: true, title: (r) => draftTitle(r) ? `Draft: ${draftTitle(r)}` : "The draft", record: "/draft/" };
   if (path === draftWholePath) return { render: (site) => <DraftWholePanel site={site} />, title: () => "The draft as a whole", record: "/draft/" };
-  if (path === viewsListPath) return { render: () => <ViewsFace />, title: () => "Views" };
-  if (path === questionsListPath) return { render: () => <QuestionsFace />, title: () => "Open questions" };
-  if (path === lensesListPath) return { render: () => <LensIndex compact />, title: () => "Lenses" };
-  if (path === remotesListPath) return { render: () => <RemotesFace />, title: () => "Remotes" };
+  if (path === viewsListPath) return { render: () => <ViewsFace />, title: () => "Views", list: true };
+  if (path === questionsListPath) return { render: () => <QuestionsFace />, title: () => "Open questions", list: true };
+  if (path === lensesListPath) return { render: () => <LensIndex compact />, title: () => "Lenses", list: true };
+  if (path === remotesListPath) return { render: () => <RemotesFace />, title: () => "Remotes", list: true };
+  if (isSearch(path)) {
+    const q = searchQuery(path);
+    const title = q ? `Search: ${q}` : "Search";
+    return { render: () => <SearchColumn path={path} />, title: () => title, step: () => ({ side: "other", label: title, reference: () => Promise.resolve(`a search for "${q}"`) }) };
+  }
   if (isRemote(page)) {
     // Another repository's published site (bunting): read by the browser, its own address the
     // reference and the record.
@@ -115,6 +126,7 @@ export function kindOf(path: string): Kind {
   if (lensFile) return { render: () => <LensView file={lensFile} compact />, title: () => `The lens, whole: ${page.replace(/^lenses\//, "").replace(/\/$/, "")}` };
   return {
     page: true,
+    list: listPages.has(page),
     // A page's title, or a file page's file: never the address, with its query.
     title: (r) => (r.page && (text(r.page, "title") || text(r.page, "file"))) || page.replace(/\/$/, ""),
     step: (r, title) => stepOf(path, { title, page: r.page }),
@@ -202,7 +214,7 @@ export function useColumns(site: string, stack: string[]): Column[] {
   });
 }
 
-export function Panel({ index, title, current, onFocus, onClose, children, tools }: {
+export function Panel({ index, title, current, onFocus, onClose, children, tools, preview, filter, onFilter }: {
   index: number;
   title: string;
   /** The panel keys act in. */
@@ -211,26 +223,74 @@ export function Panel({ index, title, current, onFocus, onClose, children, tools
   onClose?: () => void;
   children: ReactNode;
   tools?: ReactNode;
+  /** The preview column (tobine): what the cursor's on, not a step taken; drawn lighter. */
+  preview?: boolean;
+  /** `/` on a list (tobine): the text its stops are filtered by; undefined, no filter. */
+  filter?: string;
+  onFilter?: (f: string | undefined) => void;
 }) {
+  const scroll = useRef<HTMLDivElement>(null);
+  // A filter hides the stops without its text, and keeps hiding them as the list redraws.
+  useEffect(() => {
+    const pane = scroll.current;
+    if (!pane) return;
+    const words = (filter ?? "").trim().toLowerCase();
+    const apply = () => {
+      for (const el of pane.querySelectorAll<HTMLElement>(stopSelector)) {
+        const hide = !!words && !(el.textContent ?? "").toLowerCase().includes(words);
+        if (el.hidden !== hide) el.hidden = hide;
+      }
+    };
+    apply();
+    if (!words) return;
+    const watch = new MutationObserver(apply);
+    watch.observe(pane, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, [filter]);
   return (
     <section
-      className={`flex h-full w-[calc(50%-0.5rem)] flex-none flex-col overflow-hidden rounded-lg bg-white shadow-lg ring-1 ${current ? "ring-ground-edge" : "ring-ground-line"}`}
-      data-panel={index}
+      className={`flex h-full w-[calc(50%-0.5rem)] flex-none flex-col overflow-hidden rounded-lg bg-white shadow-lg ring-1 ${current ? "ring-ground-edge" : "ring-ground-line"} ${preview ? "opacity-90" : ""}`}
+      data-panel={preview ? undefined : index}
+      data-panel-preview={preview ? "" : undefined}
       data-panel-current={current ? "" : undefined}
       onMouseDown={onFocus}
     >
       <div
         className={`flex items-baseline gap-2 border-b px-4 py-1 text-label ${
-          current ? "border-ground-line bg-ground-strong text-ground-ink" : "border-ground-line bg-ground-soft text-ground-ink-soft"
+          preview ? "border-dashed border-ground-line bg-white text-ink-faint"
+          : current ? "border-ground-line bg-ground-strong text-ground-ink" : "border-ground-line bg-ground-soft text-ground-ink-soft"
         }`}
       >
+        {preview && <span className="shrink-0 uppercase tracking-wide">preview</span>}
         <span className="truncate">{title}</span>
         <span className="ml-auto flex shrink-0 gap-2">
           {tools}
           {onClose && <button type="button" className="hover:text-ink" onClick={onClose} title="Close this panel"><Icon name="close" /></button>}
         </span>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-4" data-panel-scroll>{children}</div>
+      {filter !== undefined && (
+        <input
+          autoFocus
+          value={filter}
+          onChange={(e) => onFilter?.(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              onFilter?.(undefined);
+              landSoon();
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              (e.target as HTMLInputElement).blur();
+              landSoon();
+            }
+          }}
+          placeholder="filter this list · esc clears"
+          className="border-b border-ground-line px-4 py-1 text-detail outline-none"
+          data-filter
+        />
+      )}
+      <div ref={scroll} className="min-h-0 flex-1 overflow-y-auto p-4" data-panel-scroll>{children}</div>
     </section>
   );
 }
@@ -244,7 +304,6 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   const lens = useLensText(focus ?? undefined).data?.lens;
   const lensTitle = lens?.title ?? focus ?? "";
   const keys = useKeys();
-  const [raised, setRaised] = useRaised();
   // The trail (wincey): column 0 is the root (the draft, the lens, a face), and each later column
   // is what the one before it opened, half the width each, the row scrolling to the current one.
   // Opening from a column drops whatever was right of it; h/l walk the trail.
@@ -256,6 +315,34 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
     setStack([...stack.slice(0, column), path]);
     setCurrent(column + 1);
   };
+  // The preview (tobine): in the trail's last column, what the stop under the cursor opens, shown
+  // in the next one, as Finder's column view does; Enter or l steps in. Not in the address.
+  const [preview, setPreview] = useState<string | undefined>();
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const follow = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const stop = cursorNow();
+        const panel = stop?.closest("[data-panel]")?.getAttribute("data-panel");
+        setPreview(stop && panel === String(columns - 1) ? opensOf(stop) : undefined);
+      }, 80);
+    };
+    follow();
+    addEventListener(cursorMoved, follow);
+    return () => {
+      clearTimeout(timer);
+      removeEventListener(cursorMoved, follow);
+    };
+  }, [columns, stack.join("|")]);
+  useEffect(() => {
+    if (preview) row.current?.querySelector("[data-panel-preview]")?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+  }, [preview]);
+  // The preview's title, read as a column's is, so it says the page, not its path.
+  const previewTitle = useColumns(ctx.site, preview ? [preview] : [])[0]?.title;
+  // `/` on a list filters it in place; the filter is the column's own, gone when it closes.
+  const [filters, setFilters] = useState<Record<string, string | undefined>>({});
+  const filterKey = (i: number) => `${i}:${stack[i] ?? ""}`;
   const open = openFrom(0);
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -263,7 +350,6 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   }, [current, columns]);
   // 0, or the status line's button: back to the root and the column it opened first.
   const backToStart = () => {
-    if (raised.length) setRaised([]);
     setStack(stack.slice(0, 1));
     setCurrent(stack.length ? 1 : 0);
   };
@@ -272,11 +358,30 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   useEffect(() => {
     keys.setPanels({
       move: (d) => {
-        if (raised.length) return;
+        // l from the last column steps into the preview, as Enter does.
+        if (d > 0 && current === columns - 1 && preview) return openFrom(columns - 1)(preview);
         setCurrent(Math.max(0, Math.min(columns - 1, current + d)));
       },
+      find: () => {
+        const at = current - 1;
+        const here = at >= 0 ? stack[at] : undefined;
+        if (here && isSearch(here)) {
+          row.current?.querySelector<HTMLInputElement>(`[data-panel="${current}"] [data-search]`)?.focus();
+          return;
+        }
+        if (here && kindOf(here).list) {
+          setFilters({ ...filters, [filterKey(at)]: filters[filterKey(at)] ?? "" });
+          return;
+        }
+        // Anywhere else, a search column at the trail's end, the trail kept.
+        const last = stack[stack.length - 1];
+        if (last && isSearch(last)) setCurrent(columns - 1);
+        else {
+          setStack([...stack, "@search"]);
+          setCurrent(columns);
+        }
+      },
       close: () => {
-        if (raised.length) return (setRaised(raised.slice(0, -1)), true);
         if (current === 0) return false;
         // At the trail's end, close this column; further back, the trail breaks here: close
         // everything right of it, and stay.
@@ -303,8 +408,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
     return () => setWhere(undefined);
   }, [whereNow, current, columns, stack.join("|")]);
 
-  const [looking, setLooking] = useHeldLook(ctx.site, (path) => setRaised([...raised, path]));
-  const up = raised.length > 0 || keys.libraryOpen;
+  const up = keys.libraryOpen;
   return (
     <div className="-mx-6 flex h-[calc(100vh-2.6rem)] flex-col">
     <div
@@ -336,31 +440,36 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
       </Panel>
       {stack.map((path, i) => (
         <Panel
-          key={`${i}:${path}`}
+          // A search column keeps its identity as its query changes, so typing isn't interrupted.
+          key={`${i}:${isSearch(path) ? "@search" : path}`}
           index={i + 1}
           title={steps[i]?.label ?? titles[i]}
           current={!up && current === i + 1}
           onFocus={() => setCurrent(i + 1)}
           onClose={() => setStack(stack.slice(0, i))}
+          filter={filters[filterKey(i)]}
+          onFilter={(f) => setFilters({ ...filters, [filterKey(i)]: f })}
         >
           <PanelContext.Provider value={{ open: openFrom(i + 1), next: stack[i + 1] }}>
             <PanelPage site={ctx.site} path={path} />
           </PanelContext.Provider>
         </Panel>
       ))}
-      {!stack.length && (
+      {preview ? (
+        <Panel key={`preview:${preview}`} index={columns} title={previewTitle ?? preview} current={false} onFocus={() => openFrom(columns - 1)(preview)} preview>
+          <PanelContext.Provider value={{ open: (p) => setStack([...stack, preview, p]) }}>
+            <PanelPage site={ctx.site} path={preview} />
+          </PanelContext.Provider>
+        </Panel>
+      ) : !stack.length && (
         <div className="flex w-[calc(50%-0.5rem)] flex-none items-center justify-center rounded-lg border border-dashed border-stone-400 text-detail text-ink-soft">
           enter on a line opens it here
         </div>
       )}
     </div>
-    {focus && current > 0 && second && !raised.length && (
+    {focus && current > 0 && second && (
       <BringKey key={second} site={ctx.site} path={second} focus={focus} />
     )}
-    {raised.length > 0 && <RaisedSheet site={ctx.site} trail={raised} setTrail={setRaised} focus={focus} />}
-    {looking && ("path" in looking
-      ? <Look site={ctx.site} path={looking.path} focus={focus} />
-      : <StopLook stop={looking.stop} pinned={looking.pinned} onClose={() => setLooking(undefined)} />)}
     </div>
   );
 }

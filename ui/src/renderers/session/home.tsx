@@ -29,7 +29,7 @@ export function Start({ embedded }: { embedded?: boolean } = {}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "i" || e.ctrlKey || e.metaKey || e.altKey || typingNow() || keys.libraryOpen) return;
-      if (document.querySelector("[data-sheet], [data-zoom]")) return;
+      if (document.querySelector("[data-zoom]")) return;
       e.preventDefault();
       box.current?.focus();
     };
@@ -143,7 +143,7 @@ export function Doors() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || typingNow() || keys.libraryOpen) return;
-      if (document.querySelector("[data-sheet], [data-zoom]")) return;
+      if (document.querySelector("[data-zoom]")) return;
       if (e.key === "1") {
         e.preventDefault();
         document.querySelector<HTMLTextAreaElement>("[data-door='1'] textarea")?.focus();

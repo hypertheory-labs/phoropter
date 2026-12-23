@@ -17,3 +17,6 @@ export const act = (action: KeyAction) => ({ "data-key-action": action });
 /** The selectors keys.tsx reads them by. */
 export const stopSelector = "[data-entry-block]";
 export const actSelector = (action: KeyAction) => `[data-key-action="${action}"]`;
+
+/** What a row opens, for the preview column and for `a` (tobine): Enter's target, said on the row. */
+export const opens = (path: string) => ({ "data-opens": path });

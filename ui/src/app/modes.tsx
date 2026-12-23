@@ -1,5 +1,5 @@
-// The modes and the work (sarcenet): what the hands are doing (Normal, Insert, Weighing,
-// Looking) and what for (a session, drafting, exploring; tammy folded tending and sorting into
+// The modes and the work (sarcenet): what the hands are doing (Normal, Insert, Weighing;
+// Looking went with the look, tobine) and what for (a session, drafting, exploring; tammy folded tending and sorting into
 // gathering), named on the mode line. It changes no key: it lists what each does now, by place, and marks the
 // keys that share an act with another, or mean something else by the work.
 
@@ -14,8 +14,8 @@ import { Icon } from "./Icon.tsx";
 import { resolvePath } from "../lens/resolve.ts";
 import { useLeaveSession } from "../renderers/session.tsx";
 
-export type Mode = "Normal" | "Insert" | "Weighing" | "Looking";
-export type Place = "panels" | "a page" | "a pinned look" | "the sheet" | "the library" | "enhance" | "a text box" | "the library's filter" | "a look";
+export type Mode = "Normal" | "Insert" | "Weighing";
+export type Place = "panels" | "a page" | "the library" | "enhance" | "a text box" | "the library's filter";
 
 export interface ModeKey {
   key: string;
@@ -38,7 +38,8 @@ export function modeKeys(): Record<Place, ModeKey[]> {
     row("close"),
     row("trail.start"),
     { key: "tab", label: "on through the stop's buttons; enter presses one" },
-    { key: "hold shift", label: "look at what a link names, or with none, the stop itself, wide" },
+    { key: "", label: "in the last column, the next one previews what the cursor is on" },
+    row("find"),
     row("zoom"),
     row("bring"),
     { key: "esc", label: "nothing: already Normal" },
@@ -53,18 +54,9 @@ export function modeKeys(): Record<Place, ModeKey[]> {
     { key: "esc", label: "nothing: already Normal" },
     row("leader"),
   ],
-  "the sheet": [
-    move,
-    { key: "esc", label: "back one step" },
-    { key: "backspace", label: "back one step: it closes the top thing, as in panels" },
-    { key: "a", label: "bring it in (in a session)" },
-    { key: "h / l", label: "nothing while weighing" },
-    { key: "hold shift", label: "look at what a link names" },
-    { key: "z", label: "enhance: the stop's code in its file" },
-  ],
   "the library": [
     { key: "j / k", label: "next / previous row" },
-    { key: "enter", label: "open it: weighed, in a session; to the right or as a page, exploring" },
+    { key: "enter", label: "open it: on the end of the trail, or as a page" },
     { key: "enter", label: "a lens: make it the focus (on the focus: back to the session)" },
     { key: "enter", label: "a face (views to tend, open questions): turn to it" },
     { key: "l", label: "unfold a view's evidence, or a plan's entries" },
@@ -88,16 +80,6 @@ export function modeKeys(): Record<Place, ModeKey[]> {
     { key: "↓ · tab · esc", label: "to the list" },
     { key: "enter", label: "as in the list" },
   ],
-  "a pinned look": [
-    { key: "j / k · ctrl+d / u", label: "scroll · half a screen" },
-    { key: "esc", label: "put it away" },
-  ],
-  "a look": [
-    { key: "let go of shift", label: "put it away" },
-    { key: "P", label: "pin it: a page is raised in the sheet, a stop stays, weighed" },
-    { key: "", label: "a stop with no link shows itself, wide" },
-    { key: "shift+a", label: "bring it in" },
-  ],
   };
 }
 
@@ -107,14 +89,10 @@ const typing = (el: Element | null) =>
 
 /** The mode, read off the screen: what's raised, held or typed in. */
 export function readMode(libraryOpen: boolean): { mode: Mode; place: Place } {
-  const sheet = !!document.querySelector("[data-sheet]");
   if (typing(document.activeElement)) {
-    return { mode: "Insert", place: libraryOpen && !sheet ? "the library's filter" : "a text box" };
+    return { mode: "Insert", place: libraryOpen ? "the library's filter" : "a text box" };
   }
-  if (document.querySelector("[data-pinned]")) return { mode: "Weighing", place: "a pinned look" };
-  if (document.querySelector("[data-look]")) return { mode: "Looking", place: "a look" };
   if (document.querySelector("[data-zoom]")) return { mode: "Weighing", place: "enhance" };
-  if (sheet) return { mode: "Weighing", place: "the sheet" };
   if (libraryOpen) return { mode: "Weighing", place: "the library" };
   return { mode: "Normal", place: document.querySelector("[data-panel]") ? "panels" : "a page" };
 }
