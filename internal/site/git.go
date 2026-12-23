@@ -34,6 +34,16 @@ type Repo struct {
 	// (grenfell): one git log a build, not one per gone quote.
 	renamesMu sync.Mutex
 	renames   map[string][]commitRenames
+
+	// When each file was added, and the commits in a range, each read once (coutil).
+	addedMu sync.Mutex
+	added   map[string]map[string]addedAt
+	ranges  map[string]map[string]bool
+}
+
+type addedAt struct {
+	sha  string
+	time int64
 }
 
 type commitRenames struct {
@@ -181,14 +191,66 @@ func (r *Repo) Files(sha, dir string) []string {
 // Added is the commit that first added path, as seen from sha, and its time.
 func (r *Repo) Added(sha, path string) (string, int64, bool) {
 	defer timed("Added: the commit that added a plan")()
-	out, _ := r.git("log", "--diff-filter=A", "--format=%H %ct", "--reverse", sha, "--", path)
-	first := strings.SplitN(out, "\n", 2)[0]
-	if first == "" {
-		return "", 0, false
+	a, ok := r.addedIn(sha)[path]
+	return a.sha, a.time, ok
+}
+
+// addedIn is the commit that added each file in sha's history, oldest first,
+// from one log (coutil). `--no-renames`, since asked about one path git sees a
+// renamed file as added, and this has to answer as that did.
+func (r *Repo) addedIn(sha string) map[string]addedAt {
+	r.addedMu.Lock()
+	defer r.addedMu.Unlock()
+	if m, ok := r.added[sha]; ok {
+		return m
 	}
-	parts := strings.SplitN(first, " ", 2)
-	t, _ := strconv.ParseInt(parts[1], 10, 64)
-	return parts[0], t, true
+	out, _ := r.git("-c", "core.quotepath=off", "log", "--no-renames", "--diff-filter=A", "--name-only", "--format=@%H %ct", "--reverse", sha)
+	m := map[string]addedAt{}
+	var at addedAt
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case strings.HasPrefix(line, "@"):
+			parts := strings.SplitN(line[1:], " ", 2)
+			if len(parts) == 2 {
+				t, _ := strconv.ParseInt(parts[1], 10, 64)
+				at = addedAt{sha: parts[0], time: t}
+			}
+		case line != "" && at.sha != "":
+			if _, seen := m[line]; !seen {
+				m[line] = at
+			}
+		}
+	}
+	if r.added == nil {
+		r.added = map[string]map[string]addedAt{}
+	}
+	r.added[sha] = m
+	return m
+}
+
+// commitsIn is the set of commits in from..to, asked of git once a range (coutil).
+func (r *Repo) commitsIn(from, to string) (map[string]bool, bool) {
+	key := from + ".." + to
+	r.addedMu.Lock()
+	in, ok := r.ranges[key]
+	r.addedMu.Unlock()
+	if ok {
+		return in, in != nil
+	}
+	out, err := r.git("rev-list", key)
+	if err == nil {
+		in = map[string]bool{}
+		for _, sha := range strings.Fields(out) {
+			in[sha] = true
+		}
+	}
+	r.addedMu.Lock()
+	if r.ranges == nil {
+		r.ranges = map[string]map[string]bool{}
+	}
+	r.ranges[key] = in
+	r.addedMu.Unlock()
+	return in, in != nil
 }
 
 // IsAncestor says whether a is b or an ancestor of it.

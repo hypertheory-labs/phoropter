@@ -337,14 +337,11 @@ func renamedAlong(repo *Repo, from, to, file string) string {
 	history := repo.renamesIn(to)
 	var in map[string]bool
 	if from != "" && from != to {
-		out, err := repo.git("rev-list", from+".."+to)
-		if err != nil {
+		got, ok := repo.commitsIn(from, to)
+		if !ok {
 			return file
 		}
-		in = map[string]bool{}
-		for _, sha := range strings.Fields(out) {
-			in[sha] = true
-		}
+		in = got
 	}
 	cur := file
 	for _, c := range history {
