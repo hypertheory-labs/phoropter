@@ -29,6 +29,16 @@ type Repo struct {
 	// Repo's life, behind mu.
 	mu    sync.Mutex
 	batch *catFile
+
+	// Every commit's renames, by the commit whose history they're read from
+	// (grenfell): one git log a build, not one per gone quote.
+	renamesMu sync.Mutex
+	renames   map[string][]commitRenames
+}
+
+type commitRenames struct {
+	sha     string
+	renamed [][2]string // from, to, in the order git listed them
 }
 
 type catFile struct {

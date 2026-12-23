@@ -330,20 +330,59 @@ func followRename(repo *Repo, t Target, from Commit, gen *View) bool {
 // and to, one commit at a time, so a file renamed twice ends at its last
 // name. from "" means all of to's history.
 func renamedAlong(repo *Repo, from, to, file string) string {
-	rng := to
+	history := repo.renamesIn(to)
+	var in map[string]bool
 	if from != "" && from != to {
-		rng = from + ".." + to
-	}
-	out, err := repo.git("-c", "core.quotepath=off", "log", "--reverse", "-M", "--diff-filter=R", "--name-status", "--format=", rng)
-	if err != nil {
-		return file
+		out, err := repo.git("rev-list", from+".."+to)
+		if err != nil {
+			return file
+		}
+		in = map[string]bool{}
+		for _, sha := range strings.Fields(out) {
+			in[sha] = true
+		}
 	}
 	cur := file
-	for _, line := range strings.Split(out, "\n") {
-		f := strings.Split(line, "\t")
-		if len(f) == 3 && strings.HasPrefix(f[0], "R") && f[1] == cur {
-			cur = f[2]
+	for _, c := range history {
+		if in != nil && !in[c.sha] {
+			continue
+		}
+		for _, r := range c.renamed {
+			if r[0] == cur {
+				cur = r[1]
+			}
 		}
 	}
 	return cur
+}
+
+// renamesIn is every commit in to's history that renamed a file, oldest
+// first, with what it renamed: the renames git detects in a commit don't
+// depend on the range a log is asked over, so one log answers every range
+// (grenfell). Nil when git can't say.
+func (r *Repo) renamesIn(to string) []commitRenames {
+	r.renamesMu.Lock()
+	defer r.renamesMu.Unlock()
+	if h, ok := r.renames[to]; ok {
+		return h
+	}
+	out, err := r.git("-c", "core.quotepath=off", "log", "--reverse", "-M", "--diff-filter=R", "--name-status", "--format=%H", to)
+	var history []commitRenames
+	if err == nil {
+		for _, line := range strings.Split(out, "\n") {
+			f := strings.Split(line, "\t")
+			switch {
+			case len(f) == 1 && len(line) >= 40 && !strings.ContainsAny(line, " \t"):
+				history = append(history, commitRenames{sha: line})
+			case len(f) == 3 && strings.HasPrefix(f[0], "R") && len(history) > 0:
+				c := &history[len(history)-1]
+				c.renamed = append(c.renamed, [2]string{f[1], f[2]})
+			}
+		}
+	}
+	if r.renames == nil {
+		r.renames = map[string][]commitRenames{}
+	}
+	r.renames[to] = history
+	return history
 }
