@@ -19,6 +19,8 @@ export interface PageContextValue {
   repository?: string;
   /** The page's own query, when it isn't the address bar's: a panel's (matelasse). */
   search?: string;
+  /** On another repository's site, its root: links under it open columns, at full addresses (bunting). */
+  root?: string;
 }
 
 /**
@@ -35,9 +37,14 @@ export function usePageContext() {
 
 const virtualOrigin = "http://site.invalid";
 
+/** What a page's hrefs resolve against: a remote page's own address, or the local site's path. */
+const baseOf = (ctx: PageContextValue) => /^https?:\/\//.test(ctx.path) ? ctx.path : `${virtualOrigin}/${ctx.path}`;
+
 /** A page's href, resolved: a path in the app when it's on the same site, else the web. */
 export function resolveHref(ctx: PageContextValue, href: string): { internal: boolean; href: string } {
-  const url = new URL(href, `${virtualOrigin}/${ctx.path}`);
+  const url = new URL(href, baseOf(ctx));
+  // On a remote site, a link to the same site is a column, at its full address.
+  if (ctx.root && url.href.startsWith(ctx.root)) return { internal: true, href: `/s/${url.href}` };
   if (url.origin === virtualOrigin) {
     // The query rides along: `?from=` says which entry a file's page was reached from (lampas).
     return { internal: true, href: `/s${url.pathname}${url.search}${url.hash}` };
@@ -47,7 +54,7 @@ export function resolveHref(ctx: PageContextValue, href: string): { internal: bo
 
 /** A page's address on its site, from an href on the page being drawn: `plans/chiffon/#an-entry`. */
 export function sitePath(ctx: PageContextValue, href: string): string {
-  const url = new URL(href, `${virtualOrigin}/${ctx.path}`);
+  const url = new URL(href, baseOf(ctx));
   return url.origin === virtualOrigin ? `${url.pathname.slice(1)}${url.hash}` : url.href;
 }
 
@@ -66,9 +73,10 @@ export function HyperLink(
   const router = useRouter();
   const target = resolveHref(ctx, href);
   const onSite = "/s/";
-  if (!target.internal) {
+  // A remote page's link is a column only inside the trail; anywhere else it's the web.
+  if (!target.internal || (!panel && ctx.root)) {
     return (
-      <a href={target.href} rel={`${rel ?? ""} noreferrer`.trim()} target="_blank" className={className}>
+      <a href={target.internal ? target.href.slice(onSite.length) : target.href} rel={`${rel ?? ""} noreferrer`.trim()} target="_blank" className={className}>
         {children}
       </a>
     );

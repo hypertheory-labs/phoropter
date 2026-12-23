@@ -4,7 +4,7 @@ import { act } from "../../app/stops.ts";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { pageQuery } from "../../app/api.ts";
+import { isRemote, pageQuery, remoteRoot } from "../../app/api.ts";
 import { PageContext, PanelContext, usePageContext } from "../../app/links.tsx";
 import { contextFor, PageBody } from "../../app/PageView.tsx";
 import { landSoon, useKeys } from "../../app/keys.tsx";
@@ -17,7 +17,7 @@ import { button, gap } from "./shared.tsx";
 import { Session, LensIndex } from "./home.tsx";
 import { draftWholePath, parseDraftEntry, DraftOutline, DraftWholePanel, DraftEntryPanel, DraftSheet } from "./draft.tsx";
 import { useRaised, RaisedSheet, BringKey, useHeldLook, StopLook, Look } from "./weighing.tsx";
-import { Face, faceFrom, faceTitle, viewsListPath, questionsListPath, lensesListPath, GatherRoot, ViewsFace, parseGuess, QuestionsFace, GuessPanel } from "./gathering.tsx";
+import { Face, faceFrom, faceTitle, viewsListPath, questionsListPath, lensesListPath, GatherRoot, remotesListPath, RemotesFace, ViewsFace, parseGuess, QuestionsFace, GuessPanel } from "./gathering.tsx";
 
 // panels
 
@@ -76,6 +76,18 @@ export function kindOf(path: string): Kind {
   if (path === viewsListPath) return { render: () => <ViewsFace />, title: () => "Views" };
   if (path === questionsListPath) return { render: () => <QuestionsFace />, title: () => "Open questions" };
   if (path === lensesListPath) return { render: () => <LensIndex compact />, title: () => "Lenses" };
+  if (path === remotesListPath) return { render: () => <RemotesFace />, title: () => "Remotes" };
+  if (isRemote(page)) {
+    // Another repository's published site (bunting): read by the browser, its own address the
+    // reference and the record.
+    const title = (r: Read) => (r.page && (text(r.page, "title") || text(r.page, "file"))) || page.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    return {
+      page: true,
+      title,
+      step: (r) => ({ side: "other", label: `Remote: ${title(r)}`, reference: () => Promise.resolve(path) }),
+      record: path,
+    };
+  }
   const guess = parseGuess(path);
   if (guess) return { render: (site) => <GuessPanel site={site} path={guess} />, title: () => `Guess: ${hash?.replace(/-/g, " ") ?? ""}`, record: `/${guess}` };
   const draftId = parseDraftEntry(path);
@@ -127,12 +139,44 @@ export function PanelPage({ site, path }: { site: string; path: string }) {
   if (!kind.page) return <>{kind.render?.(site)}</>;
   if (q.isPending) return <p className="text-detail text-ink-faint">Reading {page}…</p>;
   if (q.isError) return <p className="text-detail text-rose-700">Couldn't read {page}: {q.error.message}</p>;
+  if (isRemote(page)) {
+    // Not this repository's: no notes, lenses or copies from it; its links stay on its site.
+    const ctx = { ...contextFor(site, page, q.data.page, false), root: remoteRoot(q.data) };
+    const published = q.data.page.main?.element.getAttribute("itemprop")?.split(/\s+/).includes("publishedPage");
+    return (
+      <PageContext.Provider value={ctx}>
+        <div ref={ref} className="space-y-4">
+          {published && <AdoptCommand url={page} />}
+          <PageBody page={q.data.page} plain={q.data.page.kind === "home"} />
+        </div>
+      </PageContext.Provider>
+    );
+  }
   return (
     <PageContext.Provider value={contextFor(site, page, q.data.page, true, search ? `?${search}` : "")}>
       <div ref={ref} className="space-y-4">
         <PageBody page={q.data.page} />
       </div>
     </PageContext.Provider>
+  );
+}
+
+/** Adopting is the command's, not the workshop's (bunting): here's the command to run. */
+function AdoptCommand({ url }: { url: string }) {
+  const command = `phoropter adopt ${url}`;
+  const [copied, setCopied] = useState(false);
+  return (
+    <p className="flex items-baseline gap-2 rounded bg-ground-soft px-3 py-2 text-detail text-ink-soft">
+      <span>To adopt it, in your repository:</span>
+      <code className="font-mono text-ink">{command}</code>
+      <button
+        type="button"
+        className="ml-auto text-ink-faint hover:text-ink"
+        onClick={() => navigator.clipboard.writeText(command).then(() => setCopied(true))}
+      >
+        {copied ? "copied" : "copy"}
+      </button>
+    </p>
   );
 }
 

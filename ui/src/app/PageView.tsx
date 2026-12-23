@@ -110,7 +110,9 @@ export function contextFor(site: string, path: string, page: Page, local: boolea
 }
 
 /** A page's own item, drawn by its renderer, or its prose when it has none. */
-export function PageBody({ page }: { page: Page }) {
+export function PageBody({ page, plain }: { page: Page; plain?: boolean }) {
+  // Plain: the prose, not the renderer, as for another site's home, which here is the session.
+  if (plain) return <DocumentBody doc={page.doc} />;
   return (
     <>
       {page.main ? <ItemView name={`page:${page.kind}`} item={page.main} /> : <DocumentBody doc={page.doc} />}

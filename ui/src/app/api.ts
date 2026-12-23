@@ -28,6 +28,7 @@ export interface Fetched {
  * bookmarked site, which the browser reads itself, since phoropter's server never
  * fetches. A host that doesn't allow that can't be read here. */
 async function pageURL(site: string, path: string): Promise<string> {
+  if (isRemote(path)) return path;
   if (site === "local") return `/${path}`;
   sites ??= await (await fetch("/api/sites")).json();
   const found = sites?.sites.find((s) => s.id === site);
@@ -35,9 +36,21 @@ async function pageURL(site: string, path: string): Promise<string> {
   return new URL(path, found.url).href;
 }
 
+/** A page of another repository's published site, at its full address (bunting). */
+export const isRemote = (path: string) => /^https?:\/\//.test(path);
+
+/** A remote site's root, from a page's `profile` link, which every phoropter page has. */
+export function remoteRoot(fetched: Fetched): string | undefined {
+  const profile = fetched.page.doc.querySelector('link[rel~="profile"]')?.getAttribute("href");
+  if (!profile) return undefined;
+  const url = new URL(profile, fetched.upstream).href;
+  return url.endsWith("/profile/") ? url.slice(0, -"profile/".length) : undefined;
+}
+
 export const pageQuery = (site: string, path: string) =>
   queryOptions({
-    queryKey: ["page", site, path],
+    // A remote page isn't the local site's: the local site's writes don't refetch it.
+    queryKey: ["page", isRemote(path) ? "remote" : site, path],
     queryFn: async (): Promise<Fetched> => {
       const url = await pageURL(site, path);
       let res: Response;

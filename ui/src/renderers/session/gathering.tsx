@@ -1,12 +1,12 @@
 // Part of the session (bolting): gathering: its categories, the views' and questions' lists, and a guess.
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { pageQuery } from "../../app/api.ts";
+import { pageQuery, remoteRoot, sitesQuery } from "../../app/api.ts";
 import { HyperLink, PageContext, usePageContext } from "../../app/links.tsx";
 import { contextFor } from "../../app/PageView.tsx";
-import { type Item, items, text } from "../../microdata/microdata.ts";
+import { type Item, items, readItem, text } from "../../microdata/microdata.ts";
 import { resolvePath } from "../../lens/resolve.ts";
 import { useViews } from "../../lens/views.ts";
 import { OutlineRow, smallChip, post } from "../lenses.tsx";
@@ -34,6 +34,7 @@ export const faceTitle: Record<Face, string> = { session: "Session", views: "Vie
 export const viewsListPath = "@views";
 export const questionsListPath = "@questions";
 export const lensesListPath = "@lenses";
+export const remotesListPath = "@remotes";
 
 export function GatherRoot() {
   const rows: [string, string, string][] = [
@@ -42,6 +43,7 @@ export function GatherRoot() {
     [questionsListPath, "Questions", "the open guesses, by plan"],
     [lensesListPath, "Lenses", "every lens, to read or make the focus"],
     ["files/", "Code", "each file plans point at"],
+    [remotesListPath, "Remotes", "other repositories' published sites: adopted from, or bookmarked"],
   ];
   return (
     <div className="space-y-3">
@@ -204,6 +206,74 @@ export function GuessPanel({ site, path }: { site: string; path: string }) {
         <button type="submit" className={primary} disabled={start.isPending}>Start the session</button>
         <span className="ml-2 text-label text-ink-faint">a lens holding this guess, made the focus</span>
       </form>
+    </div>
+  );
+}
+
+// remotes (bunting): the sites this record names, read by the browser
+
+interface RemoteSite {
+  root: string;
+  title?: string;
+  adopted: number;
+  bookmarked: boolean;
+}
+
+/** A site's root, with its trailing slash, so pages under it resolve as on it. */
+const asRoot = (url: string) => url.endsWith("/") ? url : `${url}/`;
+
+/** Every site this record names, one row a site: what copies were adopted from (from the local
+ * site's `adopted/`, each copy's page telling its site's root), and the settings' bookmarks. */
+export function RemotesFace() {
+  const sites = useQuery(sitesQuery);
+  const adopted = useQuery({ ...pageQuery("local", "adopted/"), retry: false });
+  const froms = adopted.data
+    ? Array.from(adopted.data.page.doc.querySelectorAll('[itemprop~="adopted"][itemscope]')).map((el) => text(readItem(el), "from")).filter((f): f is string => !!f)
+    : [];
+  const distinct = [...new Set(froms)];
+  const pages = useQueries({ queries: distinct.map((f) => ({ ...pageQuery("remote", f), retry: false })) });
+
+  const byRoot = new Map<string, RemoteSite>();
+  const unread: string[] = [];
+  const add = (root: string) => byRoot.get(root) ?? byRoot.set(root, { root, adopted: 0, bookmarked: false }).get(root)!;
+  froms.forEach((f) => {
+    const q = pages[distinct.indexOf(f)];
+    const root = q?.data && remoteRoot(q.data);
+    if (root) add(root).adopted++;
+    else if (q?.isError && !unread.includes(f)) unread.push(f);
+  });
+  for (const site of sites.data?.sites ?? []) {
+    if (site.local) continue;
+    const r = add(asRoot(site.url));
+    r.bookmarked = true;
+    r.title = site.title;
+  }
+  const reading = sites.isPending || adopted.isPending || pages.some((q) => q.isPending);
+  const rows = [...byRoot.values()];
+  return (
+    <div className="space-y-3">
+      <h1 className="text-heading font-semibold">Remotes</h1>
+      <p className="text-detail text-ink-soft">
+        Other repositories' published sites, read by your browser: each page opens to the right, and its links stay on its site.
+      </p>
+      {rows.length > 0 && (
+        <ul className="text-detail">
+          {rows.map((r) => (
+            <OutlineRow key={r.root} to={r.root} hint={[r.adopted ? `adopted ${r.adopted}` : "", r.bookmarked ? "bookmarked" : ""].filter(Boolean).join(" · ")}>
+              <span className="font-medium">{r.title ?? r.root.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+            </OutlineRow>
+          ))}
+        </ul>
+      )}
+      {reading && <p className="text-detail text-ink-faint">Reading…</p>}
+      {!reading && rows.length === 0 && (
+        <p className="text-detail text-ink-faint">
+          No remotes: nothing here is adopted, and the settings have no bookmarks. A bookmark is one line in the settings file's <code>bookmarks</code>.
+        </p>
+      )}
+      {unread.map((f) => (
+        <p key={f} className="text-detail text-rose-700">Couldn't read {f}, which a copy here was adopted from. A site is read by the browser, so its host has to allow it.</p>
+      ))}
     </div>
   );
 }
