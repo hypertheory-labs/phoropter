@@ -1,10 +1,10 @@
 ---
-at: d9f5672
+at: aaca3bd
 ---
 
 # The workshop is where the record gets made, beside it at `/s/`
 
-**View (Claude, retaken after bunting brought other repositories' sites into gathering, and the solid-ground round under it; before that with tammy, and first from serge and phoropter-ui's last take of what it was for; not yet read by Jeff):**
+**View (Claude, retaken with tobine, after finding and glancing moved into the trail; before that after bunting, with tammy, and first from serge and phoropter-ui's last take of what it was for; not yet read by Jeff):**
 phoropter is the record, and the workshop at `/s/` is where the record gets made, by the
 same binary, in the same repository, at the same address. The line between them is the
 point, and it was always the line, not the repository: the record never links into `/s/`,
@@ -18,7 +18,12 @@ Remotes: the sites copies here were adopted from, and the bookmarked ones. From
 any root the panels are a trail: each column is what the one before it opened, so how you got
 somewhere stays on the screen, and the trail is what gets handed to an agent. A remote page is
 one more column, at its full address, so another team's plans sit in the same trail as ours,
-and Backspace and `0` bring you back the same way. With nothing
+and Backspace and `0` bring you back the same way. In the last column, the next one previews
+what the cursor is on, so glancing is moving the cursor and stepping is enter; `/` filters a list
+or opens a search column at the trail's end, the trail kept; in a session the lens is the cart,
+and `a` brings into it. Each is the trail taking over something that floated above it: the faces,
+then the look and its weighing, and the palette next, which stays only for putting a reference
+into a note being written. With nothing
 chosen, home is three doors, a new focus, a lens, or gathering, and each leads to a session in
 the end. In a session the lens is the ground, what you're shaping; when a draft is up, it takes
 the ground. You leave a session from the status line, where "leave" sits beside its name, or
@@ -42,6 +47,11 @@ anything was lost in the move is what the next week of use says. The trail is tw
 and in daily use; the doors were used the day they landed, and their keys changed twice that day
 (`F` and `H` were shift's look), which is how leaving moved to the status line. Remotes is an
 hour old, used on help-desk's server, where software-center shows as adopted and bookmarked.
+The preview and the search column are an hour old, walked headless, not yet by Jeff; the
+direction they set out, away from the palette, has his two palette reaches as its evidence, and a
+guess that gathering for a lens won't reach for it again by 2026-12-30. Jeff, the same day: "I've
+noticed I've rarely opened this repo in nvim, or yazi, or even ls today - for some reason that
+feels like progress is being made", the first use that speaks to the dream below.
 
 Evidence wanted: a session begun and ended in `/s/` on a repository that isn't phoropter
 (help-desk or software-center), saying which of the three ways it ended. A category in gathering Jeff stops
@@ -69,6 +79,8 @@ record gets made; if that holds, this view is where it's said.
 - `plans/2026-12-22-tammy.md › With no draft and no focus, home is three doors`
 - `plans/2026-12-22-wincey.md › The panels are a trail of columns, the root first`
 - `plans/2026-12-22-barege.md › The status line offers "leave" beside the session's name`
+- `plans/2026-12-23-tobine.md › The column after the cursor previews what the cursor is on`
+- `` plans/2026-12-23-tobine.md › Anywhere else, `/` opens a search column at the trail's end ``
 - `plans/2026-12-23-bunting.md › Remotes is a gathering category, after Code`
 - `plans/2026-12-23-bunting.md › A remote page is a column in the trail, at its full address`
     Another repository's record, read as any client reads ours.
