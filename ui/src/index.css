@@ -39,6 +39,15 @@
 .key-cursor { outline: 2px solid var(--color-sky-400); outline-offset: 4px; border-radius: 0.5rem; }
 [data-entry-block]:focus { outline: none; }
 .key-cursor:focus { outline: 2px solid var(--color-sky-400); }
+/* The way you went (perse): what opened the next column, in the ground's colour, with a bar on the
+   edge facing it. The innermost stop holding it, or a link in running text by itself. Not the
+   cursor: that's a ring all the way round, and both can be on one row. */
+[data-entry-block]:has([data-went]):not(:has([data-entry-block] [data-went])),
+[data-went]:not([data-entry-block] *) {
+  background-color: var(--ground-soft);
+  box-shadow: inset -4px 0 0 var(--ground-edge);
+  border-radius: 0.25rem 0 0 0.25rem;
+}
 .key-target { outline: 2px solid var(--color-amber-400); outline-offset: 4px; border-radius: 0.5rem; }
 
 /* A renderer's menu shows on the innermost item under the pointer, not on every item

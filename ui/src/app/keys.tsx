@@ -91,9 +91,10 @@ const lastIn = new WeakMap<Element, HTMLElement>();
 /**
  * The cursor is the browser's focus (roving focus): a stop takes the focus, so Tab goes on
  * from it through its own buttons, and a screen reader is where the cursor is. `take` is
- * false when the focus is already inside the stop (Tab got there first).
+ * false when the focus is already inside the stop (Tab got there first); `still` leaves the
+ * panel scrolled where it is (perse).
  */
-function setCursor(el: HTMLElement | undefined, take = true) {
+function setCursor(el: HTMLElement | undefined, take = true, still = false) {
   cursor?.classList.remove("key-cursor");
   cursor = el;
   // The trail's preview follows the cursor (tobine).
@@ -105,6 +106,7 @@ function setCursor(el: HTMLElement | undefined, take = true) {
   if (!take) return;
   if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
   el.focus({ preventScroll: true });
+  if (still) return;
   // In a panel, only the panel scrolls: the row of panels stays where it is.
   const pane = el.closest<HTMLElement>("[data-panel-scroll]");
   if (pane) {
@@ -115,16 +117,33 @@ function setCursor(el: HTMLElement | undefined, take = true) {
   scrollTo({ top: el.getBoundingClientRect().top + scrollY - 56, behavior: "smooth" });
 }
 
-/** What a key acts on: the cursor, or with none, the entry at the top of the screen. */
+/** What a key acts on: the cursor, or with none, the entry at the top of the screen. In a panel,
+ * only the cursor: with none there, the keys are the page's own (perse). */
 function currentBlock(): HTMLElement | undefined {
   if (cursor?.isConnected && scope().contains(cursor)) return cursor;
-  const pane = document.querySelector("[data-panel-current] [data-panel-scroll]");
-  const edge = pane ? pane.getBoundingClientRect().top : 72;
-  return blocks().find((b) => b.getBoundingClientRect().bottom > edge);
+  if (document.querySelector("[data-panel-current]")) return undefined;
+  return blocks().find((b) => b.getBoundingClientRect().bottom > 72);
 }
 
 /**
- * After entering a panel: the cursor lands on the stop it last had there, else the first.
+ * The stop the cursor starts on in a panel it hasn't been in (perse): the one that opened the
+ * next column (a trail reloaded, then `h`), else the entry the panel's address names, else the first stop on the screen, where the panel already is. None on the
+ * screen, no cursor, until `j`.
+ */
+function arrival(panel: Element): { el?: HTMLElement; still?: boolean } {
+  const left = panel.querySelector("[data-went]")?.closest<HTMLElement>(stopSelector);
+  if (left) return { el: left };
+  const hash = panel.getAttribute("data-panel-path")?.split("#")[1];
+  const named = hash && panel.querySelector(`[id="${CSS.escape(decodeURIComponent(hash))}"]`)?.closest<HTMLElement>(stopSelector);
+  if (named) return { el: named };
+  const pane = panel.querySelector("[data-panel-scroll]")?.getBoundingClientRect();
+  if (!pane) return { el: blocks()[0] };
+  const seen = blocks().map((b) => ({ b, r: b.getBoundingClientRect() })).filter(({ r }) => r.bottom > pane.top && r.top < pane.bottom - 48);
+  return { el: (seen.find(({ r }) => r.top >= pane.top) ?? seen[0])?.b, still: true };
+}
+
+/**
+ * After entering a panel: the cursor lands on the stop it last had there, else where you came in.
  * The panel's content may still be loading, so it looks again for a moment.
  */
 export function landSoon() {
@@ -133,8 +152,11 @@ export function landSoon() {
     if (typing(document.activeElement)) return;
     const panel = document.querySelector("[data-panel-current]");
     const back = panel && lastIn.get(panel);
-    const target = back?.isConnected && panel!.contains(back) ? back : blocks()[0];
-    if (target) return setCursor(target);
+    if (back?.isConnected && panel!.contains(back)) return setCursor(back);
+    if (blocks().length) {
+      const { el, still } = panel ? arrival(panel) : { el: blocks()[0] };
+      return setCursor(el, true, still);
+    }
     if (++tries < 30) setTimeout(tick, 50);
   };
   setTimeout(tick, 50);
@@ -158,7 +180,13 @@ function step(d: 1 | -1) {
   const all = blocks();
   if (!all.length) return;
   const from = cursor?.isConnected ? all.indexOf(cursor) : -1;
-  if (from < 0 && document.querySelector("[data-panel-current]")) return setCursor(all[d > 0 ? 0 : all.length - 1]);
+  const pane = document.querySelector("[data-panel-current] [data-panel-scroll]")?.getBoundingClientRect();
+  if (from < 0 && pane) {
+    // No cursor here yet (perse): the nearest stop from the top of what's showing, down or up.
+    const below = all.findIndex((b) => b.getBoundingClientRect().top >= pane.top);
+    const at = below < 0 ? all.length : below;
+    return setCursor(all[Math.max(0, Math.min(all.length - 1, d > 0 ? at : at - 1))]);
+  }
   const top = all.indexOf(currentBlock()!);
   const next = from < 0 ? Math.max(0, d > 0 ? top : top - 1) : from + d;
   setCursor(all[Math.max(0, Math.min(all.length - 1, next))]);
@@ -197,14 +225,15 @@ function stopButtons(block: HTMLElement | undefined): { el: HTMLElement; label: 
  * cursor. A stop without the action does nothing: the key never reaches past it to the page's
  * button, which did something else, silently (sacking). */
 function press(action: KeyAction): boolean {
+  const panel = document.querySelector("[data-panel-current]");
+  // A stop the cursor is on keeps the key; with no cursor placed, the page's own action answers.
+  const onStop = !!cursor?.isConnected && scope().contains(cursor);
   const block = currentBlock();
   const ownAction = block &&
     (own<HTMLElement>(block, actSelector(action)) ??
       // An entry's code is drawn as stops inside it: z on the entry enhances the first (wadmal).
       (action === "zoom" ? block.querySelector<HTMLElement>(actSelector("zoom")) ?? zoomAfter(block) : undefined));
-  // A stop the cursor is on keeps the key; with no cursor placed, the page's own action answers.
-  const onStop = !!cursor?.isConnected && scope().contains(cursor);
-  const button = ownAction ?? (onStop ? undefined : document.querySelector<HTMLElement>(`[data-page-actions] ${actSelector(action)}`));
+  const button = ownAction ?? (onStop ? undefined : (panel ?? document).querySelector<HTMLElement>(`[data-page-actions] ${actSelector(action)}`));
   button?.click();
   return !!button;
 }
@@ -377,6 +406,11 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         } else if (press("zoom")) {
           e.preventDefault();
         } else say("Nothing to open here.");
+        return;
+      }
+      if (bare && panels.current && is(e.key, "go") && !cursor?.isConnected && !controlFocused()) {
+        e.preventDefault();
+        say("No cursor here yet: j puts it on the first stop below.");
         return;
       }
       // z enhances the stop's code, bare (wadmal): enter goes, z enhances.

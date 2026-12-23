@@ -18,5 +18,9 @@ export const act = (action: KeyAction) => ({ "data-key-action": action });
 export const stopSelector = "[data-entry-block]";
 export const actSelector = (action: KeyAction) => `[data-key-action="${action}"]`;
 
+/** On a row or link that opened the next column (perse): the way you went. Its stop is marked by
+ * index.css, or the link itself in running text. */
+export const went = (yes: boolean) => (yes ? { "data-went": "" } : {});
+
 /** What a row opens, for the preview column and for `a` (tobine): Enter's target, said on the row. */
 export const opens = (path: string) => ({ "data-opens": path });

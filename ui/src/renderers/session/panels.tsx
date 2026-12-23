@@ -214,8 +214,10 @@ export function useColumns(site: string, stack: string[]): Column[] {
   });
 }
 
-export function Panel({ index, title, current, onFocus, onClose, children, tools, preview, filter, onFilter }: {
+export function Panel({ index, path, title, current, onFocus, onClose, children, tools, preview, filter, onFilter }: {
   index: number;
+  /** What's in it, its `#hash` the entry followed here: where the cursor starts (perse). */
+  path?: string;
   title: string;
   /** The panel keys act in. */
   current: boolean;
@@ -251,6 +253,7 @@ export function Panel({ index, title, current, onFocus, onClose, children, tools
     <section
       className="h-full w-[calc(50%-0.5rem)] flex-none"
       data-panel={preview ? undefined : index}
+      data-panel-path={path}
       data-panel-preview={preview ? "" : undefined}
       data-panel-current={current ? "" : undefined}
       onMouseDown={onFocus}
@@ -320,7 +323,11 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   const columns = stack.length + 1;
   const second = stack.length ? stack[stack.length - 1] : undefined;
   const [current, setCurrent] = useState(columns - 1);
-  useEffect(() => setCurrent(columns - 1), [columns, second]);
+  // Arriving in a column, by a key or a click, the cursor starts where you came in (perse).
+  useEffect(() => {
+    setCurrent(columns - 1);
+    landSoon();
+  }, [columns, second]);
   const openFrom = (column: number) => (path: string) => {
     setStack([...stack.slice(0, column), path]);
     setCurrent(column + 1);
@@ -366,8 +373,6 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
     setStack(stack.slice(0, 1));
     setCurrent(stack.length ? 1 : 0);
   };
-  // Arriving at the panels, the cursor lands in the current one, on its first stop.
-  useEffect(() => landSoon(), []);
   useEffect(() => {
     keys.setPanels({
       move: (d) => {
@@ -438,7 +443,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
         onFocus={() => setCurrent(0)}
 
       >
-        <PanelContext.Provider value={{ open, next: second }}>
+        <PanelContext.Provider value={{ open, next: stack[0] }}>
           <div className="space-y-4">
             {face === "gathering"
               ? <GatherRoot />
@@ -461,6 +466,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
             // A search column keeps its identity as its query changes, so typing isn't interrupted.
             key={`${i}:${isSearch(path) ? "@search" : path}`}
             index={i + 1}
+            path={path}
             title={ahead ? previewTitle ?? path : steps[i]?.label ?? titles[i]}
             current={!up && !ahead && current === i + 1}
             onFocus={() => ahead ? openFrom(i)(path) : setCurrent(i + 1)}

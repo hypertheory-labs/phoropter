@@ -205,6 +205,66 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
   return { fails, skipped, walked };
 }
 
+/** The way you came (perse): enter on a view's evidence that names a plan's entry puts the cursor
+ * on that entry, and back a column, what was followed is marked. A page opened whole stays where
+ * it was. */
+async function arrive(browser: Browser): Promise<{ fails: string[]; skipped: string[] }> {
+  const fails: string[] = [];
+  const skipped: string[] = [];
+  const { page, errors } = await watched(browser);
+  const cursorIn = (panel: number) =>
+    page.$eval(`[data-panel='${panel}']`, (el) => {
+      const hash = decodeURIComponent(el.getAttribute("data-panel-path")?.split("#")[1] ?? "");
+      const named = Array.from(el.querySelectorAll("[id]")).find((x) => x.id === hash)?.closest("[data-entry-block]");
+      return { hash, on: !!named && named === el.querySelector(".key-cursor"), top: el.querySelector("[data-panel-scroll]")?.scrollTop ?? -1 };
+    });
+  await page.goto(`${base}/s/?face=gathering&${p("@views")}`);
+  await page.waitForSelector("[data-panel='1'] [data-entry-block]").catch(() => {});
+  await settle(page);
+  if (!(await page.$("[data-panel='1'] [data-entry-block]"))) {
+    await page.close();
+    return { fails, skipped: ["arriving: no views here to arrive from"] };
+  }
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1500);
+  const { top } = await cursorIn(2);
+  if (top !== 0) fails.push(`arriving at a whole page: it scrolled to ${top} by itself`);
+  // The last piece of evidence that names an entry, the furthest from a plan's first stop we can ask for.
+  const link = (await page.$$("[data-panel='2'] [data-entry-block] a[href^='/s/plans/'][href*='#']")).at(-1);
+  if (!link) skipped.push("arriving at an entry: the first view here names none");
+  else {
+    const at = await link.evaluate((a) => {
+      const stops = Array.from(document.querySelectorAll("[data-panel='2'] [data-entry-block]"));
+      return stops.indexOf(a.closest("[data-entry-block]")!);
+    });
+    // To the top first, so the count is from the first stop whatever the cursor landed on.
+    for (let i = 0; i <= at; i++) await page.keyboard.press("k");
+    const none = await page.$eval("[data-panel='2']", (el) => !el.querySelector(".key-cursor"));
+    for (let i = 0; i < at + (none ? 1 : 0); i++) await page.keyboard.press("j");
+    await settle(page);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(2000);
+    const arrived = await cursorIn(3).catch(() => undefined);
+    if (!arrived?.hash) fails.push(`arriving at an entry: enter didn't open one (trail ${JSON.stringify(stack(page))})`);
+    else if (!arrived.on) fails.push(`arriving at an entry: the cursor isn't on ${arrived.hash}`);
+    await page.keyboard.press("h");
+    await settle(page);
+    for (const n of [0, 1, 2]) {
+      const marks = await page.$$eval(`[data-panel='${n}'] [data-went]`, (m) => m.length);
+      if (marks < 1) fails.push(`the way you came: column ${n + 1} doesn't mark what was followed`);
+    }
+    // A trail reloaded, then h: the cursor is on what was followed out of that column.
+    await page.reload();
+    await page.waitForTimeout(2500);
+    await page.keyboard.press("h");
+    await settle(page);
+    if (!(await page.$("[data-panel='2'] .key-cursor [data-went], [data-panel='2'] .key-cursor[data-went]"))) fails.push("a trail reloaded, then h: the cursor isn't on what was followed");
+  }
+  if (errors.length) fails.push(`arriving: threw: ${errors.join(" | ")}`);
+  await page.close();
+  return { fails, skipped };
+}
+
 const chrome = await findChrome();
 if (!chrome) {
   console.error("No headless Chrome here: set PHOROPTER_CHROME, or install Playwright's (npx playwright install chromium-headless-shell).");
@@ -239,6 +299,11 @@ for (const f of found.fails) console.log(`        ${f}`);
 for (const w of found.walked) console.log(`ok    ${w}`);
 for (const s of found.skipped) console.log(`skip  ${s}`);
 failed += found.fails.length;
+const came = await arrive(browser);
+console.log(came.fails.length ? "FAIL  arriving" : "ok    arriving: a whole page stays put, an entry takes the cursor, and what was followed is marked");
+for (const f of came.fails) console.log(`        ${f}`);
+for (const s of came.skipped) console.log(`skip  ${s}`);
+failed += came.fails.length;
 await browser.close();
 console.log(failed ? `${failed} failure(s).` : "Nothing threw, and the keys reach.");
 Deno.exit(failed ? 1 : 0);

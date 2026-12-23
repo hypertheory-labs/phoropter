@@ -3,7 +3,7 @@
 // itself (matelasse); phoropter's lens pages aren't read.
 
 import { useLeaveSession } from "./session.tsx";
-import { asStop, act, opens } from "../app/stops.ts";
+import { asStop, act, opens, went } from "../app/stops.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
@@ -673,7 +673,6 @@ export function OutlineRow({ to, chip, children, hint: h, indent, also }: {
   also?: ReactNode;
 }) {
   const panel = useContext(PanelContext);
-  const open = panel?.next === to;
   return (
     <li {...asStop}>
       <button
@@ -681,9 +680,8 @@ export function OutlineRow({ to, chip, children, hint: h, indent, also }: {
         onClick={() => panel?.open(to)}
         {...act("open")}
         {...opens(to)}
-        className={`group flex w-full items-baseline gap-2 rounded px-2 py-0.5 text-left hover:bg-stone-200/60 ${indent ? "pl-6" : ""} ${
-          open ? "bg-sky-100 ring-1 ring-sky-300" : ""
-        }`}
+        {...went(panel?.next === to)}
+        className={`group flex w-full items-baseline gap-2 rounded px-2 py-0.5 text-left hover:bg-stone-200/60 ${indent ? "pl-6" : ""}`}
       >
         {chip}
         <span className="min-w-0 flex-1">
@@ -700,10 +698,9 @@ export function OutlineRow({ to, chip, children, hint: h, indent, also }: {
  * where it's answered (osnaburg). */
 function ParagraphRow({ to, block }: { to: string; block: string }) {
   const panel = useContext(PanelContext);
-  const open = panel?.next === to;
   return (
     <div
-      className={`group relative -mx-1.5 cursor-pointer rounded px-1.5 py-0.5 hover:bg-stone-200/60 ${open ? "bg-sky-100 ring-1 ring-sky-300" : ""}`}
+      className="group relative -mx-1.5 cursor-pointer rounded px-1.5 py-0.5 hover:bg-stone-200/60"
       onClick={(e) => !(e.target as HTMLElement).closest("a") && panel?.open(to)}
       {...asStop}
     >
@@ -712,6 +709,7 @@ function ParagraphRow({ to, block }: { to: string; block: string }) {
         type="button"
         {...act("open")}
         {...opens(to)}
+        {...went(panel?.next === to)}
         onClick={(e) => (e.stopPropagation(), panel?.open(to))}
         className="absolute right-1 top-0.5 rounded px-1 text-label text-ink-faint opacity-0 group-hover:opacity-100 [.key-cursor>&]:opacity-100"
         title="Open it to the right, to answer it"
