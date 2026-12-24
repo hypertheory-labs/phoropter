@@ -216,10 +216,35 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
   await doors.page.waitForLoadState("networkidle").catch(() => {});
   await settle(doors.page);
   if (await doors.page.$("[data-door]")) {
-    await doors.page.keyboard.press("3");
-    await settle(doors.page);
-    if (!doors.page.url().includes("face=gathering")) fails.push(`the doors: 3 didn't go gathering (${doors.page.url()})`);
-    else walked.push("the doors: 3 goes gathering");
+    const d = doors.page;
+    const chosen = () => d.$eval("[data-door][aria-selected='true']", (t) => t.getAttribute("data-door"));
+    const cursorIn = (n: number) => d.$eval(`#behind-${n}`, (b) => !!b.querySelector(".key-cursor"));
+    // Across to the first and stop there, then along to the last, each shown below.
+    for (const [key, want] of [["h", ""], ["h", "1"], ["h", "1"], ["l", "2"], ["l", "3"], ["l", "3"]]) {
+      await d.keyboard.press(key);
+      if (want && (await chosen()) !== want) fails.push(`the doors: ${key} went to ${await chosen()}, not ${want}`);
+    }
+    // Down into the places to start, back up to the row, and in again by number.
+    await d.keyboard.press("j");
+    await settle(d);
+    if (!(await cursorIn(3))) fails.push("the doors: j didn't go down into the places to start");
+    await d.keyboard.press("k");
+    if ((await cursorIn(3)) || (await d.evaluate(() => document.activeElement?.getAttribute("data-door"))) !== "3") fails.push("the doors: k from the top didn't come back to the row");
+    // What's typed is kept while looking at another choice, and no key is taken from the box.
+    await d.keyboard.press("1");
+    await settle(d);
+    await d.keyboard.type("jkhl 123");
+    await d.keyboard.press("Escape");
+    await d.keyboard.press("l");
+    await d.keyboard.press("h");
+    const kept = await d.$eval("#behind-1 textarea", (t) => (t as HTMLTextAreaElement).value);
+    if (kept !== "jkhl 123") fails.push(`the doors: the box kept "${kept}"`);
+    await d.keyboard.press("3");
+    await settle(d);
+    await d.keyboard.press("Enter");
+    await settle(d);
+    if (!d.url().includes("face=gathering") || stack(d).length !== 1) fails.push(`the doors: enter on a place didn't open the trail there (${d.url()})`);
+    else walked.push("the doors: h and l across, j in, k back, what's typed kept, and a place opens the trail");
   } else skipped.push("the doors: home isn't the doors here (a focus or a draft is up)");
   if (doors.errors.length) fails.push(`the doors: threw: ${doors.errors.join(" | ")}`);
   await doors.page.close();

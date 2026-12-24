@@ -48,6 +48,8 @@ interface Keys {
   setOpenLens(file: string | undefined): void;
   /** The session's panels, while they're on the screen (matelasse): `h`/`l` and `backspace`. */
   setPanels(panels: Panels | undefined): void;
+  /** A page's own bare keys, asked first (kantha: home's row of choices); true when it took it. */
+  setOwnKeys(own: ((e: KeyboardEvent) => boolean) | undefined): void;
   /** The library, opened a particular way: on the lenses, or by `/`, ready to type (gazar). */
   openLibrary(start: LibraryStart): void;
 }
@@ -179,8 +181,11 @@ const controlFocused = () => {
   return !!a && a !== cursor && !!a.closest(stopSelector) && a.matches("button, a[href], summary, [role=button]");
 };
 
+/** Takes the cursor away: the focus has gone somewhere that isn't a stop. */
+export const dropCursor = () => setCursor(undefined);
+
 /** `j`/`k`: the next or the previous entry. */
-function step(d: 1 | -1) {
+export function step(d: 1 | -1) {
   const all = blocks();
   if (!all.length) return;
   const from = cursor?.isConnected ? all.indexOf(cursor) : -1;
@@ -270,6 +275,10 @@ export function KeysProvider({ children }: { children: ReactNode }) {
   const [editor, setEditor] = useState<Editor | undefined>();
   const [openLens, setOpenLens] = useState<string | undefined>();
   const panels = useRef<Panels | undefined>(undefined);
+  const pageKeys = useRef<((e: KeyboardEvent) => boolean) | undefined>(undefined);
+  const setOwnKeys = useCallback((own: ((e: KeyboardEvent) => boolean) | undefined) => {
+    pageKeys.current = own;
+  }, []);
   const setPanels = useCallback((p: Panels | undefined) => {
     panels.current = p;
   }, []);
@@ -364,6 +373,10 @@ export function KeysProvider({ children }: { children: ReactNode }) {
       // The library has its own keys, unless it's waiting behind a sheet.
       if (libraryOpen) return;
       const bare = !inBox && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey;
+      if (bare && !document.querySelector("[data-zoom]") && pageKeys.current?.(e)) {
+        e.preventDefault();
+        return;
+      }
       // ctrl+d / ctrl+u: half a screen down or up, in the current panel or the sheet (vim's).
       if (!inBox && e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "d" || e.key === "u") && !document.querySelector("[data-zoom]")) {
         e.preventDefault();
@@ -473,7 +486,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
   const offered = bindings.filter((b) => (!pending?.insert || b.insert) && (!b.when || b.when()));
 
   return (
-    <KeysContext.Provider value={{ libraryOpen, setLibraryOpen, editor, setEditor, openLens, setOpenLens, setPanels, openLibrary }}>
+    <KeysContext.Provider value={{ libraryOpen, setLibraryOpen, editor, setEditor, openLens, setOpenLens, setPanels, setOwnKeys, openLibrary }}>
       {children}
       {pending && showWhichKey && (
         <div className="fixed bottom-4 right-4 z-50 w-96 rounded-lg border border-stone-300 bg-white p-3 shadow-xl">
