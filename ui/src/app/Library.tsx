@@ -18,7 +18,6 @@ import { withZoom } from "./zoom.tsx";
 import { Backdrop, faceFrom, stackFrom, stackHref } from "../renderers/session.tsx";
 import { Icon } from "./Icon.tsx";
 import { say } from "./status.ts";
-import { NewLensButton } from "../renderers/session.tsx";
 
 // Each row's kind as an icon, beside its words (lockram).
 const rowIcon = (r: { kind: string; path: string }) =>
@@ -463,10 +462,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
       <p className="border-b border-ground-line bg-ground-strong px-4 py-1.5 text-label font-semibold text-ground-ink">
         {start?.lenses ? "changing the focus" : "the library"}
       </p>
-      {/* Starting a lens is something you look for, so it's here (tarpaulin). */}
-      {!start?.lenses && site === "local" && (
-        <div className="border-b border-stone-200 px-2 py-1.5"><NewLensButton onMade={onClose} /></div>
-      )}
+      {/* No new-lens button: a new lens is home's first door (leno, revisiting tarpaulin). */}
       <div className="border-b border-stone-200 p-2">
         {start?.lenses && <p className="mb-1 text-label font-semibold text-ink-soft">Change the focus? It ends the session you're in.</p>}
         <input
