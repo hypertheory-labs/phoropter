@@ -373,9 +373,11 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
       clearTimeout(timer);
       timer = setTimeout(() => {
         const stop = cursorNow();
-        const panel = stop?.closest("[data-panel]")?.getAttribute("data-panel");
-        const here = !!stop && panel === String(columns - 1);
-        setPreviewed({ trail, path: here ? opensOf(stop!) : undefined, here, code: !!stop?.querySelector(actSelector("zoom")) });
+        // Taken away (by `/`, or h before it lands), the cursor leaves the preview as it was (mungo).
+        if (!stop) return;
+        const panel = stop.closest("[data-panel]")?.getAttribute("data-panel");
+        const here = panel === String(columns - 1);
+        setPreviewed({ trail, path: here ? opensOf(stop) : undefined, here, code: !!stop.querySelector(actSelector("zoom")) });
       }, 80);
     };
     follow();

@@ -4,6 +4,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/rea
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { pageQuery, remoteRoot, sitesQuery } from "../../app/api.ts";
+import { asStop } from "../../app/stops.ts";
 import { describe, useSort } from "../../app/sorts.ts";
 import { HyperLink, PageContext, usePageContext } from "../../app/links.tsx";
 import { contextFor } from "../../app/PageView.tsx";
@@ -143,7 +144,10 @@ export function QuestionsFace() {
       <div className="space-y-3 text-detail">
         {order.map((plan) => (
           <div key={plan}>
-            <p className="mb-0.5 text-label font-semibold uppercase tracking-wide text-ink-faint">{plan}</p>
+            {/* The plan's name is a stop: it opens the plan, and the preview shows it (mungo). */}
+            <div {...asStop} className="mb-0.5">
+              <HyperLink href={`/plans/${plan}/`} className="text-label font-semibold uppercase tracking-wide text-ink-faint hover:text-ink hover:underline">{plan}</HyperLink>
+            </div>
             <ul>
               {byPlan.get(plan)!.map((g, i) => (
                 <OutlineRow key={i} to={guessPath(resolvePath("", text(g, "url") ?? ""))} chip={smallChip("Guess", kindLook("Guess"))}>

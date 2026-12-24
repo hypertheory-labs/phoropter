@@ -3,6 +3,8 @@
 
 import { asStop, stopIf } from "../app/stops.ts";
 import { useContext, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { pageQuery } from "../app/api.ts";
 import { EnhanceButton, targetOf, ZoomFrom } from "../app/zoom.tsx";
 import { all, type Item, items, text, type Value } from "../microdata/microdata.ts";
 import { HyperLink, usePageContext, withFrom } from "../app/links.tsx";
@@ -408,6 +410,10 @@ function PlaceRow({ item }: RendererProps) {
   const url = first(item, "url");
   const name = text(item, "name") ?? "";
   const kind = text(item, "kind");
+  // A file's row enhances it at the site's commit, so `z` works on it (mungo).
+  const ctx = usePageContext();
+  const home = useQuery({ ...pageQuery(ctx.site, ""), enabled: kind === "file" && !!ctx.local });
+  const commit = home.data?.page.header ? text(home.data.page.header, "commit") : undefined;
   const count = text(item, "entryCount");
   // A path reads by its last part: the directory quiet, the name plain.
   const cut = kind === "file" ? name.lastIndexOf("/") + 1 : 0;
@@ -418,12 +424,17 @@ function PlaceRow({ item }: RendererProps) {
     </code>
   );
   return (
-    <div {...asStop} className="flex flex-wrap items-baseline gap-x-3 border-b border-stone-100 py-1">
+    <div {...asStop} className="group flex flex-wrap items-baseline gap-x-3 border-b border-stone-100 py-1">
       {url && url.kind === "value" ? <HyperLink href={url.value} className="hover:underline">{label}</HyperLink> : label}
       <span className="text-label text-ink-faint">
         {kind && kind !== "file" && <>{kind} · </>}
         {count && <>{count} {count === "1" ? "entry" : "entries"}</>}
       </span>
+      {kind === "file" && commit && (
+        <span className="opacity-0 group-hover:opacity-100 [.key-cursor_&]:opacity-100">
+          <EnhanceButton target={{ file: name, commit }} />
+        </span>
+      )}
     </div>
   );
 }

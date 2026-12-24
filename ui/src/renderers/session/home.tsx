@@ -232,6 +232,7 @@ export function LensIndex({ compact }: { compact?: boolean } = {}) {
             <div className="flex flex-wrap items-baseline gap-2">
               <HyperLink href={`/${lensPath(l.file)}`} className="font-medium text-sky-800 hover:underline">{l.title}</HyperLink>
               <span className="text-label text-ink-faint">{l.count} items</span>
+              <code className="font-mono text-label text-ink-faint">{l.file.replace(/^drafts\/lenses\//, "")}</code>
               {l.dropAskedBy
                 ? (
                   <span className="rounded bg-rose-100 px-1.5 text-label text-rose-800">
