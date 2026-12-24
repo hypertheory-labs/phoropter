@@ -17,7 +17,6 @@ import { button, gap } from "./shared.tsx";
 import { Session, LensIndex } from "./home.tsx";
 import { draftWholePath, parseDraftEntry, DraftOutline, DraftWholePanel, DraftEntryPanel, DraftSheet } from "./draft.tsx";
 import { BringKey, opensOf } from "./bring.tsx";
-import { isSearch, SearchColumn, searchQuery } from "./search.tsx";
 import { Face, faceFrom, faceTitle, viewsListPath, questionsListPath, lensesListPath, GatherRoot, remotesListPath, RemotesFace, ViewsFace, parseGuess, QuestionsFace, GuessPanel } from "./gathering.tsx";
 
 // panels
@@ -28,7 +27,9 @@ import { Face, faceFrom, faceTitle, viewsListPath, questionsListPath, lensesList
  */
 export function stackFrom(search: unknown): string[] {
   const p = (search as { p?: unknown } | undefined)?.p;
-  return Array.isArray(p) ? p.filter((x): x is string => typeof x === "string") : typeof p === "string" ? [p] : [];
+  const all = Array.isArray(p) ? p.filter((x): x is string => typeof x === "string") : typeof p === "string" ? [p] : [];
+  // A search column from before gazar moved searching to the palette: the trail opens without it.
+  return all.filter((x) => x !== "@search" && !x.startsWith("@search?"));
 }
 
 /** The session's address with these panels open. */
@@ -83,11 +84,6 @@ export function kindOf(path: string): Kind {
   if (path === questionsListPath) return { render: () => <QuestionsFace />, title: () => "Open questions", list: true };
   if (path === lensesListPath) return { render: () => <LensIndex compact />, title: () => "Lenses", list: true };
   if (path === remotesListPath) return { render: () => <RemotesFace />, title: () => "Remotes", list: true };
-  if (isSearch(path)) {
-    const q = searchQuery(path);
-    const title = q ? `Search: ${q}` : "Search";
-    return { render: () => <SearchColumn path={path} />, title: () => title, step: () => ({ side: "other", label: title, reference: () => Promise.resolve(`a search for "${q}"`) }) };
-  }
   if (isRemote(page)) {
     // Another repository's published site (bunting): read by the browser, its own address the
     // reference and the record.
@@ -383,21 +379,12 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
       find: () => {
         const at = current - 1;
         const here = at >= 0 ? stack[at] : undefined;
-        if (here && isSearch(here)) {
-          row.current?.querySelector<HTMLInputElement>(`[data-panel="${current}"] [data-search]`)?.focus();
-          return;
-        }
         if (here && kindOf(here).list) {
           setFilters({ ...filters, [filterKey(at)]: filters[filterKey(at)] ?? "" });
           return;
         }
-        // Anywhere else, a search column at the trail's end, the trail kept.
-        const last = stack[stack.length - 1];
-        if (last && isSearch(last)) setCurrent(columns - 1);
-        else {
-          setStack([...stack, "@search"]);
-          setCurrent(columns);
-        }
+        // Anywhere else, the palette, ready to type; what it opens goes on the trail's end (gazar).
+        keys.openLibrary({ typing: true });
       },
       close: () => {
         if (current === 0) return false;
@@ -463,8 +450,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
         const ahead = i === stack.length;
         return (
           <Panel
-            // A search column keeps its identity as its query changes, so typing isn't interrupted.
-            key={`${i}:${isSearch(path) ? "@search" : path}`}
+            key={`${i}:${path}`}
             index={i + 1}
             path={path}
             title={ahead ? previewTitle ?? path : steps[i]?.label ?? titles[i]}

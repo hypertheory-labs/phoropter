@@ -45,6 +45,8 @@ interface Row {
 export interface LibraryStart {
   prefix?: string;
   lenses?: boolean;
+  /** Opened by `/` (gazar): in its filter, ready to type. */
+  typing?: boolean;
 }
 
 /** A view's evidence, as rows: its entries, whole plans and code, each to bring in alone. */
@@ -199,7 +201,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
   const router = useRouter();
   const client = useQueryClient();
   const [filter, setFilter] = useState(start?.prefix ?? "");
-  const [mode, setMode] = useState<"filter" | "list">("list");
+  const [mode, setMode] = useState<"filter" | "list">(start?.typing ? "filter" : "list");
   const [at, setAt] = useState(0);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const input = useRef<HTMLInputElement>(null);
@@ -284,6 +286,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
   const settingDown = canFocus && row?.fixed === focus;
 
   useEffect(() => {
+    if (start?.typing) return void input.current?.focus();
     if (!behind) panel.current?.focus();
   }, [behind]);
   useEffect(() => {
@@ -454,6 +457,7 @@ export function Library({ site, onClose, start }: { site: string; onClose: () =>
       ref={panel}
       tabIndex={-1}
       onKeyDown={onKey}
+      data-library
       className="pointer-events-auto flex max-h-[70vh] w-[48rem] max-w-full flex-col self-start overflow-hidden rounded-lg border border-ground-edge bg-white shadow-2xl outline-none"
     >
       <p className="border-b border-ground-line bg-ground-strong px-4 py-1.5 text-label font-semibold text-ground-ink">

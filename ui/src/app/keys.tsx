@@ -48,6 +48,8 @@ interface Keys {
   setOpenLens(file: string | undefined): void;
   /** The session's panels, while they're on the screen (matelasse): `h`/`l` and `backspace`. */
   setPanels(panels: Panels | undefined): void;
+  /** The library, opened a particular way: on the lenses, or by `/`, ready to type (gazar). */
+  openLibrary(start: LibraryStart): void;
 }
 
 /** What the session's panels do for keys, Niri's way: a row of columns, one current. */
@@ -57,7 +59,7 @@ export interface Panels {
   close(): boolean;
   /** Back to the start of the trail: the root and the column it opened first (wincey). */
   home?(): void;
-  /** `/` (tobine): filter the current column when it's a list, else search at the trail's end. */
+  /** `/` (tobine): filter the current column when it's a list; else the palette, ready to type (gazar). */
   find?(): void;
 }
 
@@ -464,7 +466,7 @@ export function KeysProvider({ children }: { children: ReactNode }) {
   const offered = bindings.filter((b) => (!pending?.insert || b.insert) && (!b.when || b.when()));
 
   return (
-    <KeysContext.Provider value={{ libraryOpen, setLibraryOpen, editor, setEditor, openLens, setOpenLens, setPanels }}>
+    <KeysContext.Provider value={{ libraryOpen, setLibraryOpen, editor, setEditor, openLens, setOpenLens, setPanels, openLibrary }}>
       {children}
       {pending && showWhichKey && (
         <div className="fixed bottom-4 right-4 z-50 w-96 rounded-lg border border-stone-300 bg-white p-3 shadow-xl">

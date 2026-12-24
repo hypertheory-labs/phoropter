@@ -14,7 +14,7 @@ export const commands = {
   "go": { scope: "normal", key: "Enter", label: "go deeper: open it to the right; with nothing to follow, its code in enhance" },
   "zoom": { scope: "normal", key: "z", label: "enhance: the stop's code in its file" },
   "bring": { scope: "normal", key: "a", label: "bring the stop into the session (or the open lens)" },
-  "find": { scope: "normal", key: "/", label: "find: filter this list, or search everything in a column at the trail's end" },
+  "find": { scope: "normal", key: "/", label: "find: filter this list, or open the palette to search everything" },
   "close": { scope: "normal", key: "Backspace", label: "close this column; further back, close everything right of it" },
   "leader": { scope: "normal", key: " ", label: "the leader" },
   "leader.library": { scope: "leader", key: "e", label: "the library" },

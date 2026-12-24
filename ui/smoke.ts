@@ -54,7 +54,7 @@ async function addresses(): Promise<[string, string][]> {
     ["lenses", `/s/?face=gathering&${p("@lenses")}`],
     ["code", `/s/?face=gathering&${p("files/")}`],
     ["remotes", `/s/?face=gathering&${p("@remotes")}`],
-    ["a search", `/s/?face=gathering&${p("@search?q=plan")}`],
+    ["an old search address", `/s/?face=gathering&${p("@search?q=plan", "plans/")}`],
     ["an old face address", "/s/?face=views"],
     ["the guide", "/s/guide/"],
   ];
@@ -179,14 +179,18 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
   await page.goto(`${base}/s/?face=gathering`);
   await page.waitForSelector("[data-panel='0'] [data-entry-block]");
   await settle(page);
+  // `/` away from a list: the palette, in its filter; what it opens goes on the trail's end (gazar).
+  const before = stack(page).length;
   await page.keyboard.press("/");
   await settle(page);
-  if (stack(page).at(-1) !== "@search") fails.push(`/ away from a list: no search column at the trail's end (trail ${JSON.stringify(stack(page))})`);
+  const typing = await page.evaluate(() => !!document.activeElement?.closest("[data-library]") && document.activeElement?.tagName === "INPUT");
+  if (!typing) fails.push("/ away from a list: the palette didn't open ready to type");
   await page.keyboard.type("plan");
-  await page.waitForTimeout(4000);
+  await page.waitForTimeout(3000);
   await page.keyboard.press("Enter");
   await settle(page);
-  if (!(await page.$("[data-panel-preview]"))) fails.push("the search column: enter to the results previewed nothing");
+  if (await page.$("[data-library]")) fails.push("the palette: enter on a result didn't close it");
+  if (stack(page).length !== before + 1) fails.push(`the palette: its pick didn't go on the end of the trail (trail ${JSON.stringify(stack(page))})`);
   if (errors.length) fails.push(`finding: threw: ${errors.join(" | ")}`);
   await page.close();
 
@@ -294,7 +298,7 @@ for (const f of fails) console.log(`        ${f}`);
 for (const l of emptyLists) console.log(`skip  ${l}: the list is empty here, so nothing to go deeper into`);
 failed += fails.length;
 const found = await find(browser);
-console.log(found.fails.length ? "FAIL  finding" : "ok    finding: the preview, l into it, / in a list and esc, / to search");
+console.log(found.fails.length ? "FAIL  finding" : "ok    finding: the preview, l into it, / in a list and esc, / to the palette and its pick onto the trail");
 for (const f of found.fails) console.log(`        ${f}`);
 for (const w of found.walked) console.log(`ok    ${w}`);
 for (const s of found.skipped) console.log(`skip  ${s}`);
