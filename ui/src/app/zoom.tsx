@@ -187,9 +187,40 @@ function Timeline({ t, standing, marked, touching }: {
     return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
   const roleWord: Record<string, string> = { base: "began", "as-built head": "landed", generated: "now" };
+  // ← and → step to the previous and next commit, as a view's takes do (mulmul).
+  const here = ordered.indexOf(t.commit);
+  const stepTo = (d: -1 | 1) => {
+    const sha = ordered[here + d];
+    if (!sha) return;
+    const lines = standing.find((s) => s.key === marked)?.views.find((v) => v.sha === sha)?.start;
+    open({ file: t.file, commit: sha, start: lines, end: undefined, entry: t.entry }, true);
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = document.activeElement;
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      stepTo(e.key === "ArrowLeft" ? -1 : 1);
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  });
+  const arrow = (d: -1 | 1) => (
+    <button
+      type="button"
+      disabled={!ordered[here + d]}
+      onClick={() => stepTo(d)}
+      title={d < 0 ? "The commit before (←)" : "The commit after (→)"}
+      className="shrink-0 self-center rounded px-1.5 py-0.5 text-ink-soft hover:bg-stone-700 disabled:opacity-30"
+    >
+      {d < 0 ? "←" : "→"}
+    </button>
+  );
   return (
     <div className="flex items-stretch gap-1 overflow-x-auto border-b border-stone-800 px-4 py-1.5 text-label">
       <span className="self-center pr-1 text-ink-faint">timeline</span>
+      {arrow(-1)}
       {ordered.map((sha) => {
         const events = at.get(sha) ?? [];
         const c = meta.get(sha);
@@ -228,6 +259,7 @@ function Timeline({ t, standing, marked, touching }: {
           </button>
         );
       })}
+      {arrow(1)}
       {markedStops.size > 0 && (
         <span className="self-center whitespace-nowrap pl-2 text-label text-ink-faint">
           <span className="mr-1 inline-block size-2 rounded-sm ring-2 ring-amber-400" />
@@ -444,11 +476,20 @@ function FileText({ t, standing, active, onActive, scrollTo, sel, setSel }: {
   }, [code.data, t.start, scrollTo]);
   if (code.error) {
     const m = (code.error as Error).message;
+    const short = t.commit.slice(0, 7);
+    // What the timeline knows (mulmul): an anchor made by the work and not seen yet is a file not
+    // made; lines found at another commit mean it was there then, and went since.
+    const made = standing.some((s) => s.here && "made" in s.here);
+    const seenAt = standing.flatMap((s) => s.views).find((v) => v.start && v.sha && v.sha !== t.commit)?.sha;
+    const atNow = standing.some((s) => s.views.some((v) => v.sha === t.commit && v.role === "generated"));
+    const missing = /exists on disk, but not in|does not exist in/.test(m);
     return (
       <p className="p-4 text-detail text-ink-soft">
-        {/exists on disk, but not in|does not exist in/.test(m)
-          ? `${t.file} isn't there at ${t.commit.slice(0, 7)}: the work that made it hadn't landed yet.`
-          : m}
+        {!missing ? m
+          : made ? `${t.file} isn't there at ${short}: the work that makes it hasn't landed yet.`
+          : seenAt && atNow ? `${t.file} isn't there now (${short}). It was at ${seenAt.slice(0, 7)}, earlier on the timeline, so it was removed or renamed since; ← steps back.`
+          : seenAt ? `${t.file} isn't there at ${short}; it is at ${seenAt.slice(0, 7)} on the timeline, which ← and → step to.`
+          : `${t.file} isn't there at ${short}.`}
       </p>
     );
   }
