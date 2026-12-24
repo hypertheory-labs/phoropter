@@ -17,8 +17,11 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
   what they mean, and a new one is added to `src/icons/LICENSE.md`'s list of what changed; the
   record never links into `/s/`, and the client reads the record only through its pages, rels
   and microdata. `phoropter guide` prints the plan format; `phoropter check` checks one. A plan's name
-  must be new here and in the archive: check `plans/` and phoropter-ui's plans at `fe1c849`
-  (`gh api repos/hypertheory-labs/phoropter-ui/contents/plans?ref=fe1c849`); ninon was used twice.
+  must be new here, in the fixtures and in the archive. From the repository's root, `ls plans
+  ../software-center/plans ../help-desk/plans | grep -- -<name>\.` should print nothing, and
+  neither should phoropter-ui's plans at `fe1c849`
+  (`gh api repos/hypertheory-labs/phoropter-ui/contents/plans?ref=fe1c849`). ninon was used twice,
+  and moleskin, already software-center's, became kantha on the way in.
 - **Work on a branch,** and don't commit `dist/`. Build it to try your change (`deno task
   build`, then `go build -o bin/phoropter .` at the root), but leave it out of your commits: it
   changes with every client change and would conflict on every merge. It's rebuilt on main after
