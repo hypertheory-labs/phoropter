@@ -17,6 +17,9 @@ import { button, gap } from "./shared.tsx";
 import { Session, LensIndex } from "./home.tsx";
 import { draftWholePath, parseDraftEntry, DraftOutline, DraftWholePanel, DraftEntryPanel, DraftSheet } from "./draft.tsx";
 import { BringKey, opensOf } from "./bring.tsx";
+import { clickOrder, describe, listKey, listOrders, nextOrder, parseOrder, useSort } from "../../app/sorts.ts";
+import { useSaveSettings, useSettings } from "../../app/api.ts";
+import { say } from "../../app/status.ts";
 import { Face, faceFrom, faceTitle, viewsListPath, questionsListPath, lensesListPath, GatherRoot, remotesListPath, RemotesFace, ViewsFace, parseGuess, QuestionsFace, GuessPanel } from "./gathering.tsx";
 
 // panels
@@ -210,6 +213,29 @@ export function useColumns(site: string, stack: string[]): Column[] {
   });
 }
 
+/** A list column's orders, in its header (chambord): the one kept is marked with its way; a click
+ * picks an order, or flips the one it is. */
+function SortControl({ list }: { list: string }) {
+  const [kept, setKept] = useSort(list);
+  const o = parseOrder(kept);
+  return (
+    <span className="flex gap-1.5 text-label" title={describe(list, kept) ?? "as recorded"}>
+      {listOrders[list].map((order) => (
+        <button
+          key={order.id}
+          type="button"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={() => setKept(clickOrder(order.id, kept))}
+          className={o?.id === order.id ? "font-semibold text-ground-ink" : "hover:text-ink"}
+        >
+          {order.label}{o?.id === order.id ? (o.desc ? " ↓" : " ↑") : ""}
+        </button>
+      ))}
+      {o && <button type="button" onMouseDown={(e) => e.stopPropagation()} onClick={() => setKept(undefined)} className="hover:text-ink" title="as the record has it">×</button>}
+    </span>
+  );
+}
+
 export function Panel({ index, path, title, current, onFocus, onClose, children, tools, preview, filter, onFilter }: {
   index: number;
   /** What's in it, its `#hash` the entry followed here: where the cursor starts (perse). */
@@ -313,6 +339,8 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   const lens = useLensText(focus ?? undefined).data?.lens;
   const lensTitle = lens?.title ?? focus ?? "";
   const keys = useKeys();
+  const settings = useSettings();
+  const saveSettings = useSaveSettings();
   // The trail (wincey): column 0 is the root (the draft, the lens, a face), and each later column
   // is what the one before it opened, half the width each, the row scrolling to the current one.
   // Opening from a column drops whatever was right of it; h/l walk the trail.
@@ -375,6 +403,14 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
         // l from the last column steps into the preview, as Enter does.
         if (d > 0 && current === columns - 1 && preview) return openFrom(columns - 1)(preview);
         setCurrent(Math.max(0, Math.min(columns - 1, current + d)));
+      },
+      sort: () => {
+        const here = current > 0 ? stack[current - 1] : undefined;
+        const list = here ? listKey(here) : undefined;
+        if (!list) return say("Nothing here sorts: s sorts one of the record's lists.");
+        const next = nextOrder(list, settings.data?.sort?.[list]);
+        saveSettings.mutate({ sort: { ...(settings.data?.sort ?? {}), [list]: next ?? "" } });
+        say(`${list[0].toUpperCase()}${list.slice(1)}: ${describe(list, next) ?? "as the record has it"}`);
       },
       find: () => {
         const at = current - 1;
@@ -448,6 +484,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
           keeps the panel, and it can be seen to grow. */}
       {(preview ? [...stack, preview] : stack).map((path, i) => {
         const ahead = i === stack.length;
+        const list = ahead ? undefined : listKey(path);
         return (
           <Panel
             key={`${i}:${path}`}
@@ -458,6 +495,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
             onFocus={() => ahead ? openFrom(i)(path) : setCurrent(i + 1)}
             onClose={ahead ? undefined : () => setStack(stack.slice(0, i))}
             preview={ahead}
+            tools={list ? <SortControl list={list} /> : undefined}
             filter={ahead ? undefined : filters[filterKey(i)]}
             onFilter={(f) => setFilters({ ...filters, [filterKey(i)]: f })}
           >

@@ -61,6 +61,8 @@ export interface Panels {
   home?(): void;
   /** `/` (tobine): filter the current column when it's a list; else the palette, ready to type (gazar). */
   find?(): void;
+  /** `s` (chambord): the current list's next order. */
+  sort?(): void;
 }
 
 /** The keys with no leader, by mode and place, are `modeKeys` in modes.tsx (sarcenet). */
@@ -425,6 +427,11 @@ export function KeysProvider({ children }: { children: ReactNode }) {
       // The panels and the sheet bring into the session themselves.
       if (bare && is(e.key, "bring") && !panels.current && !document.querySelector("[data-zoom]")) {
         if (press("lens")) e.preventDefault();
+        return;
+      }
+      if (bare && panels.current?.sort && is(e.key, "sort")) {
+        e.preventDefault();
+        panels.current.sort();
         return;
       }
       if (bare && panels.current?.find && is(e.key, "find")) {

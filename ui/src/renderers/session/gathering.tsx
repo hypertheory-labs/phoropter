@@ -4,6 +4,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/rea
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { pageQuery, remoteRoot, sitesQuery } from "../../app/api.ts";
+import { describe, useSort } from "../../app/sorts.ts";
 import { HyperLink, PageContext, usePageContext } from "../../app/links.tsx";
 import { contextFor } from "../../app/PageView.tsx";
 import { type Item, items, readItem, text } from "../../microdata/microdata.ts";
@@ -37,9 +38,11 @@ export const lensesListPath = "@lenses";
 export const remotesListPath = "@remotes";
 
 export function GatherRoot() {
+  // Plans opens in the order kept for it, or the record's, oldest first (chambord).
+  const [plansOrder] = useSort("plans");
   const rows: [string, string, string][] = [
     [viewsListPath, "Views", "what we think now, last taken first, and how far behind each is"],
-    ["plans/", "Plans", "every plan, newest first"],
+    ["plans/", "Plans", `every plan, ${describe("plans", plansOrder) ?? "oldest first, as they were added"}`],
     [questionsListPath, "Questions", "the open guesses, by plan"],
     [lensesListPath, "Lenses", "every lens, to read or make the focus"],
     ["files/", "Code", "each file plans point at"],

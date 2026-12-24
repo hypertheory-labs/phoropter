@@ -14,6 +14,7 @@ import { NoteAction } from "./annotating.tsx";
 import { LensAction } from "./lenses.tsx";
 import { CopyAction } from "./copy.tsx";
 import { kindLook, StatusMark } from "./marks.tsx";
+import { listKey, sortRows, useSort } from "../app/sorts.ts";
 
 function first(item: Item, name: string): Value | undefined {
   return item.values.find((v) => v.name === name);
@@ -336,11 +337,16 @@ register("plan", { id: "row", label: "row", component: PlanRow });
 /** A record list page's own item: its rows, each by its own renderer, with no box or gutter
  * around them (ripstop); the column's title says what the list is. */
 function ListPage({ item }: RendererProps) {
-  const rows = item.values.filter((v): v is Extract<Value, { kind: "item" }> => v.kind === "item");
+  // In the order kept for this list, if one is (chambord); else as the record has it.
+  const list = listKey(usePageContext().path);
+  const [kept] = useSort(list);
+  const rows = sortRows(item.values.filter((v): v is Extract<Value, { kind: "item" }> => v.kind === "item"), (v) => v.item, list, kept);
   if (!rows.length) return <p className="text-detail text-ink-faint">Nothing here yet.</p>;
   return (
     <div className="text-detail">
-      {rows.map((v, i) => <ItemView key={i} item={v.item} name={v.name} />)}
+      {/* Keyed by what each row is, so a re-sort moves the rows, the cursor with them, and the preview
+          still shows what the cursor is on. */}
+      {rows.map((v, i) => <ItemView key={text(v.item, "url") ?? text(v.item, "name") ?? i} item={v.item} name={v.name} />)}
     </div>
   );
 }

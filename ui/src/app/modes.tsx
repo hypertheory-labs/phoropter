@@ -40,6 +40,7 @@ export function modeKeys(): Record<Place, ModeKey[]> {
     { key: "tab", label: "on through the stop's buttons; enter presses one" },
     { key: "", label: "in the last column, the next one previews what the cursor is on" },
     row("find"),
+    row("sort"),
     row("zoom"),
     row("bring"),
     { key: "esc", label: "nothing: already Normal" },

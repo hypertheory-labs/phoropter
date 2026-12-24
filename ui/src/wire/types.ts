@@ -105,4 +105,6 @@ export interface Settings {
   theme?: "system" | "light" | "dark";
   /** A person's own key bindings, command to key (genappe): checked by app/keymap.ts. */
   keys?: Record<string, string>;
+  /** The order chosen for each of the record's lists, list to order (chambord). */
+  sort?: Record<string, string>;
 }
