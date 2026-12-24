@@ -19,6 +19,9 @@ Deno.test("each page's kind comes from its main item's properties", () => {
     ["phoropter/plan-pongee.html", "plan"],
     ["phoropter/lenses.html", "list", "lens"],
     ["phoropter/lens-magnets.html", "lens"],
+    // ripstop: published and adopted are lists too.
+    ["phoropter/published.html", "list", "published"],
+    ["phoropter/adopted-help-desk.html", "list", "adopted"],
     ["phoropter-ui/draft.html", "draft"],
   ];
   for (const [path, kind, listOf] of cases) {

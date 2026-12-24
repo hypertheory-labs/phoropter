@@ -16,7 +16,7 @@ export type PageKind =
   | "document";
 
 /** The property each list's items sit under, as the profile names them. */
-export const listProperties = ["plan", "place", "guessStream", "snapshot", "guide", "lens"] as const;
+export const listProperties = ["plan", "place", "guessStream", "snapshot", "guide", "lens", "published", "adopted"] as const;
 
 export interface PageLink {
   rel: string[];

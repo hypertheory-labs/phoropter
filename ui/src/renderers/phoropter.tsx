@@ -308,12 +308,93 @@ function PlanRow({ item }: RendererProps) {
         {text(item, "name")} · {text(item, "date")}
         {text(item, "entryCount") && <> · {text(item, "entryCount")} entries</>}
       </span>
-      <Links item={item} names={["asBuilt", "revisits"]} />
+      <PlanMarks item={item} />
     </div>
   );
 }
 
+/** A plan's as-built and what it revisits, said as words in the row's quiet type (ripstop). */
+function PlanMarks({ item }: { item: Item }) {
+  const asBuilt = first(item, "asBuilt");
+  const revisits = item.values.filter((v): v is Extract<Value, { kind: "value" }> => v.kind === "value" && v.name === "revisits");
+  if (!asBuilt && !revisits.length) return null;
+  return (
+    <span className="flex flex-wrap gap-x-2 text-label text-ink-faint">
+      {asBuilt?.kind === "value" && <HyperLink href={asBuilt.value} className="hover:text-ink hover:underline">as-built</HyperLink>}
+      {revisits.map((v, i) => (
+        <span key={i}>
+          revisits{" "}
+          <HyperLink href={v.value} className="hover:text-ink hover:underline">{(v.element.textContent ?? "").trim()}</HyperLink>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 register("plan", { id: "row", label: "row", component: PlanRow });
+
+/** A record list page's own item: its rows, each by its own renderer, with no box or gutter
+ * around them (ripstop); the column's title says what the list is. */
+function ListPage({ item }: RendererProps) {
+  const rows = item.values.filter((v): v is Extract<Value, { kind: "item" }> => v.kind === "item");
+  if (!rows.length) return <p className="text-detail text-ink-faint">Nothing here yet.</p>;
+  return (
+    <div className="text-detail">
+      {rows.map((v, i) => <ItemView key={i} item={v.item} name={v.name} />)}
+    </div>
+  );
+}
+
+register("page:list", { id: "list", label: "rows", component: ListPage });
+
+/** A guess, one line: its title, its plan, and where it stands, in words (ripstop). */
+function GuessRow({ item }: RendererProps) {
+  const url = first(item, "url");
+  const verdict = text(item, "verdict");
+  const guessed = items(item, "event").find((e) => text(e, "kind") === "guessed");
+  return (
+    <div {...asStop} className="flex flex-wrap items-baseline gap-x-3 border-b border-stone-100 py-1.5">
+      {url?.kind === "value"
+        ? <HyperLink href={url.value} className="font-medium text-sky-800 hover:underline">{text(item, "title")}</HyperLink>
+        : <span className="font-medium">{text(item, "title")}</span>}
+      <span className="text-label text-ink-faint">
+        {text(item, "plan")}{guessed && text(guessed, "date") ? ` · ${text(guessed, "date")}` : ""}
+      </span>
+      <span className={`rounded px-1.5 text-label ${verdict ? "bg-ground-soft text-ink" : "border border-dashed border-ink-faint text-ink-soft"}`}>
+        {verdict ?? "open"}
+      </span>
+    </div>
+  );
+}
+
+register("guessStream", { id: "row", label: "row", component: GuessRow });
+
+/** A published thing, or an adopted copy, one line: its title, its file, and its opening or where
+ * it came from (ripstop). */
+function ProductRow({ item, name }: RendererProps) {
+  const url = first(item, "url");
+  const from = first(item, "from");
+  const commit = text(item, "commit");
+  return (
+    <div {...asStop} className="border-b border-stone-100 py-1.5">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        {url?.kind === "value"
+          ? <HyperLink href={url.value} className="font-medium text-sky-800 hover:underline">{text(item, "title")}</HyperLink>
+          : <span className="font-medium">{text(item, "title")}</span>}
+        <code className="font-mono text-label text-ink-faint">{text(item, "file")}</code>
+      </div>
+      {name === "published" && text(item, "opening") && <p className="line-clamp-2 text-ink-soft">{text(item, "opening")}</p>}
+      {name === "adopted" && (from || commit) && (
+        <p className="text-label text-ink-faint">
+          {from?.kind === "value" && <>from <HyperLink href={from.value} className="hover:underline">{(from.element.textContent ?? "").trim()}</HyperLink></>}
+          {commit && <> at <code className="font-mono">{commit.slice(0, 7)}</code></>}
+        </p>
+      )}
+    </div>
+  );
+}
+
+register(["published", "adopted"], { id: "row", label: "row", component: ProductRow });
 
 // a place, in a list (harrateen): a file, a symbol or a path, one line, a stop
 
