@@ -1,10 +1,10 @@
 ---
-at: aaca3bd
+at: 944c3af
 ---
 
 # The workshop is where the record gets made, beside it at `/s/`
 
-**View (Claude, retaken with tobine, after finding and glancing moved into the trail; before that after bunting, with tammy, and first from serge and phoropter-ui's last take of what it was for; not yet read by Jeff):**
+**View (Claude, retaken with gazar, when searching went back to the palette; before that with tobine, after finding and glancing moved into the trail, after bunting, with tammy, and first from serge and phoropter-ui's last take of what it was for; not yet read by Jeff):**
 phoropter is the record, and the workshop at `/s/` is where the record gets made, by the
 same binary, in the same repository, at the same address. The line between them is the
 point, and it was always the line, not the repository: the record never links into `/s/`,
@@ -19,11 +19,13 @@ any root the panels are a trail: each column is what the one before it opened, s
 somewhere stays on the screen, and the trail is what gets handed to an agent. A remote page is
 one more column, at its full address, so another team's plans sit in the same trail as ours,
 and Backspace and `0` bring you back the same way. In the last column, the next one previews
-what the cursor is on, so glancing is moving the cursor and stepping is enter; `/` filters a list
-or opens a search column at the trail's end, the trail kept; in a session the lens is the cart,
-and `a` brings into it. Each is the trail taking over something that floated above it: the faces,
-then the look and its weighing, and the palette next, which stays only for putting a reference
-into a note being written. With nothing
+what the cursor is on, so glancing is moving the cursor and stepping is enter; `/` filters a list,
+or opens the palette, whose pick goes on the end of the trail; in a session the lens is the cart,
+and `a` brings into it. The trail took over what floated above it, the faces, then the look and
+its weighing; the palette was to go next, but a day with search as a column in the trail said
+otherwise ("I think search is a resurrection of the palette in some way"): the trail is where
+you've been, and the palette is how you find where to go, so it stays above the trail and adds to
+it, and it's the next thing to critique. With nothing
 chosen, home is three doors, a new focus, a lens, or gathering, and each leads to a session in
 the end. In a session the lens is the ground, what you're shaping; when a draft is up, it takes
 the ground. You leave a session from the status line, where "leave" sits beside its name, or
@@ -47,9 +49,11 @@ anything was lost in the move is what the next week of use says. The trail is tw
 and in daily use; the doors were used the day they landed, and their keys changed twice that day
 (`F` and `H` were shift's look), which is how leaving moved to the status line. Remotes is an
 hour old, used on help-desk's server, where software-center shows as adopted and bookmarked.
-The preview and the search column are an hour old, walked headless, not yet by Jeff; the
-direction they set out, away from the palette, has his two palette reaches as its evidence, and a
-guess that gathering for a lens won't reach for it again by 2026-12-30. Jeff, the same day: "I've
+The preview has a day of Jeff's use and is settled ("really loving the preview pane"), with the
+UI agent's swing into place on top; the search column lasted that day, and its replacement, `/`
+opening the palette, is an hour old. Tobine's guess that gathering for a lens won't reach for the
+palette by 2026-12-30 now reads differently: the palette is where finding lives, and the question
+is whether using it loses your place. Jeff, the same day: "I've
 noticed I've rarely opened this repo in nvim, or yazi, or even ls today - for some reason that
 feels like progress is being made", the first use that speaks to the dream below.
 
@@ -80,7 +84,7 @@ record gets made; if that holds, this view is where it's said.
 - `plans/2026-12-22-wincey.md › The panels are a trail of columns, the root first`
 - `plans/2026-12-22-barege.md › The status line offers "leave" beside the session's name`
 - `plans/2026-12-23-tobine.md › The column after the cursor previews what the cursor is on`
-- `` plans/2026-12-23-tobine.md › Anywhere else, `/` opens a search column at the trail's end ``
+- `` plans/2026-12-24-gazar.md › `/` away from a list opens the palette, ready to type ``
 - `plans/2026-12-23-bunting.md › Remotes is a gathering category, after Code`
 - `plans/2026-12-23-bunting.md › A remote page is a column in the trail, at its full address`
     Another repository's record, read as any client reads ours.

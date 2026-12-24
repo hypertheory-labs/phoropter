@@ -1,10 +1,10 @@
 ---
-at: 24ed246
+at: 944c3af
 ---
 
 # Three modes, always named; the work decides which acts there are, never what a key means
 
-**View (Claude, retaken with perse, for where the cursor starts in a column; before that with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard; not yet read by Jeff):**
+**View (Claude, retaken with gazar, when `/` came to open the palette; before that with perse, for where the cursor starts in a column, with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard; not yet read by Jeff):**
 the workshop's keyboard is vim's and Niri's, Jeff's hands first, and where you are is two
 things at once, both named on the mode line: the **mode**, what the hands are doing
 (Normal, Insert, Weighing), and the **work**, what they're doing it for (a
@@ -27,8 +27,10 @@ trail. In a column you've been in, the cursor is where you left it; in a new one
 in, on the entry you followed or, on a page opened whole, the first stop already on the screen,
 and the column doesn't move. With no stop on the screen there's no cursor until `j`, and the keys
 are the page's own. The cursor is a ring; what you followed out of a column is filled in the
-ground's colour, so the way you went and where you are never look alike. `/` finds: in a list it filters the list, and anywhere else it opens a search column at
-the trail's end; `a` brings from either into the session's lens. Shift is free now, but the table
+ground's colour, so the way you went and where you are never look alike. `/` finds: in a list it filters the list, and anywhere else it opens the palette, ready to
+type, whose pick goes on the end of the trail (a search column at the trail's end lasted a day:
+"it feels a little weird it being in the path"); `a` brings into the session's lens from the
+trail or the palette. Shift is free now, but the table
 still takes no capitals, which is the keyboard's next question (Jeff wanted `$` for the last
 column); the leader, `space`, is the next hidden thing Jeff would like to see go.
 
@@ -38,9 +40,9 @@ let's make an exception here".
 How sure we are: phoropter-ui's last take says how each rule was earned in use, and that
 assistive technology was never designed for: accessibility is poor right now. Here, three days of
 Jeff's use, which found two collisions (`H`, then `F`, under shift) by hand, and led him to call
-the look "almost in palette territory ... a backdoor". The preview, the search column and `/` in
-lists are an hour old, walked headless (each list, a search, a bring into a session), not yet by
-Jeff. Since genappe the
+the look "almost in palette territory ... a backdoor". The preview has a day of Jeff's use
+("really loving the preview pane ... makes it *feel* 'snappier'"); `/` opening the palette is an
+hour old, walked headless. Since genappe the
 rebindable keys are one table (`ui/src/app/keymap.ts`) with a test that no two collide and none
 needs shift, and a developer rebinds them in the settings file's `"keys"`, held to the same
 rules, `/` among them. The library's and a text box's keys aren't in it yet.
