@@ -332,6 +332,49 @@ export function Panel({ index, path, title, current, onFocus, onClose, children,
   );
 }
 
+/** The trail's minimap (plush): a box per column, the current filled, those on screen outlined,
+ * the preview (or its placeholder) a ghost at the end. A click goes to a column; shift+click goes
+ * there and closes everything right of it. It never scrolls: deep enough, it can't be read. */
+function Minimap({ titles, current, onScreen, ghost, onGo, onCut, onGhost }: {
+  titles: string[];
+  current: number;
+  onScreen: Set<number>;
+  ghost?: string;
+  onGo: (i: number) => void;
+  onCut: (i: number) => void;
+  onGhost: () => void;
+}) {
+  if (titles.length < 2 && !ghost) return null;
+  // A box keeps its size until the trail is long, then shrinks to a sliver: deep enough, unreadable.
+  const box = "h-3 w-6 min-w-[3px] shrink rounded-sm transition-colors";
+  return (
+    <nav aria-label="The trail" className="pointer-events-auto flex max-w-[50%] items-center gap-1 rounded-md bg-white/70 px-2 py-1.5 shadow-sm ring-1 ring-ground-line backdrop-blur-sm" data-minimap>
+      {titles.map((t, i) => (
+        <button
+          key={i}
+          type="button"
+          title={`${i + 1}. ${t}${i < titles.length - 1 ? " (shift+click: go here and close what's right of it)" : ""}`}
+          aria-label={t}
+          aria-current={i === current ? "location" : undefined}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => (e.shiftKey ? onCut(i) : onGo(i))}
+          className={`${box} ${i === current ? "bg-ground-strong" : "bg-ground-soft hover:bg-ground-line"} ${onScreen.has(i) ? "ring-2 ring-ground-edge" : "ring-1 ring-ground-line"}`}
+        />
+      ))}
+      {ghost && (
+        <button
+          type="button"
+          title={`next: ${ghost}`}
+          aria-label={`preview: ${ghost}`}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={onGhost}
+          className={`${box} border border-dashed border-ground-edge bg-transparent ${onScreen.has(-1) ? "ring-2 ring-ground-edge" : ""}`}
+        />
+      )}
+    </nav>
+  );
+}
+
 export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; face: Face }) {
   const ctx = usePageContext();
   const [stack, setStack] = useStack();
@@ -398,6 +441,32 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   const filterKey = (i: number) => `${i}:${stack[i] ?? ""}`;
   const open = openFrom(0);
   const row = useRef<HTMLDivElement>(null);
+  // Which columns are on screen, for the minimap's outline (plush): measured as the row scrolls.
+  const [onScreen, setOnScreen] = useState<Set<number>>(new Set([0]));
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const measure = () => {
+      const box = el.getBoundingClientRect();
+      const seen = new Set<number>();
+      el.querySelectorAll<HTMLElement>("[data-panel], [data-panel-preview]").forEach((p) => {
+        const r = p.getBoundingClientRect();
+        const shown = Math.min(r.right, box.right) - Math.max(r.left, box.left);
+        // The preview counts as -1: the ghost at the strip's end.
+        if (shown > r.width / 2) seen.add(p.hasAttribute("data-panel-preview") ? -1 : Number(p.getAttribute("data-panel")));
+      });
+      setOnScreen((was) => (was.size === seen.size && [...seen].every((i) => was.has(i)) ? was : seen));
+    };
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    addEventListener("resize", measure);
+    const settle = setTimeout(measure, 400);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      removeEventListener("resize", measure);
+      clearTimeout(settle);
+    };
+  });
   useEffect(() => {
     row.current?.querySelector(`[data-panel="${current}"]`)?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
   }, [current, columns]);
@@ -461,7 +530,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
 
   const up = keys.libraryOpen;
   return (
-    <div className="-mx-6 flex h-[calc(100vh-2.6rem)] flex-col">
+    <div className="relative -mx-6 flex h-[calc(100vh-2.6rem)] flex-col">
     <div
       ref={row}
       inert={up}
@@ -526,6 +595,24 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
           enter on a line opens it here
         </div>
       )}
+    </div>
+    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+      <Minimap
+        titles={[first, ...stack.map((_, i) => steps[i]?.label ?? titles[i])]}
+        current={current}
+        onScreen={onScreen}
+        ghost={preview ? previewTitle ?? preview : nothing ? "nothing to step into" : undefined}
+        onGo={(i) => {
+          setCurrent(i);
+          landSoon();
+        }}
+        onCut={(i) => {
+          setStack(stack.slice(0, i));
+          setCurrent(i);
+          landSoon();
+        }}
+        onGhost={() => preview && openFrom(columns - 1)(preview)}
+      />
     </div>
     {focus && current > 0 && second && (
       <BringKey key={second} site={ctx.site} path={second} focus={focus} />
