@@ -9,7 +9,7 @@ import { HyperLink, usePageContext } from "../../app/links.tsx";
 import { useKeys } from "../../app/keys.tsx";
 import { items, text } from "../../microdata/microdata.ts";
 import { GenericItem } from "../generic.tsx";
-import { lensPath, NewLens, post, useLensList } from "../lenses.tsx";
+import { lensPath, post, useLensList } from "../lenses.tsx";
 import { register, type RendererProps } from "../registry.tsx";
 import { Icon } from "../../app/Icon.tsx";
 import { button, primary, heading, gap, useSetFocus, typingNow } from "./shared.tsx";
@@ -249,7 +249,7 @@ export function LensIndex({ compact }: { compact?: boolean } = {}) {
         ))}
       </ul>
       {setFocus.error && <p className="text-label text-rose-700">{setFocus.error.message}</p>}
-      <NewLens />
+      {/* No new-lens button: a lens is made as the focus, by home's first door (shoddy). */}
     </div>
   );
 }
