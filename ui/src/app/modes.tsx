@@ -15,7 +15,7 @@ import { resolvePath } from "../lens/resolve.ts";
 import { useLeaveSession } from "../renderers/session.tsx";
 
 export type Mode = "Normal" | "Insert" | "Weighing";
-export type Place = "panels" | "a page" | "the library" | "enhance" | "a text box" | "the library's filter";
+export type Place = "panels" | "home" | "a page" | "the library" | "enhance" | "a text box" | "the library's filter";
 
 export interface ModeKey {
   key: string;
@@ -46,12 +46,20 @@ export function modeKeys(): Record<Place, ModeKey[]> {
     { key: "esc", label: "nothing: already Normal" },
     row("leader"),
   ],
+  home: [
+    { key: `${k("column.left")} / ${k("column.right")} · ← / →`, label: "the choice to the left / right" },
+    { key: `${k("stop.next")} / ${k("stop.prev")} · ↓ / ↑`, label: "down into what's below, and through it; up from its top, back to the row" },
+    { key: k("go"), label: "go in; on a lens or a place, open it" },
+    { key: "1 2 3", label: "pick one and go in" },
+    { key: "i", label: "write a new focus" },
+    { key: "esc", label: "nothing: already Normal" },
+    row("leader"),
+  ],
   "a page": [
     move,
     { key: k("go"), label: "nothing: a page has no going in", odd: "it goes in, in panels" },
     { key: k("bring"), label: "the stop under the cursor into a lens: it asks which" },
     row("zoom"),
-    { key: "i", label: "into the box, on the home with no focus" },
     { key: "esc", label: "nothing: already Normal" },
     row("leader"),
   ],
@@ -95,7 +103,7 @@ export function readMode(libraryOpen: boolean): { mode: Mode; place: Place } {
   }
   if (document.querySelector("[data-zoom]")) return { mode: "Weighing", place: "enhance" };
   if (libraryOpen) return { mode: "Weighing", place: "the library" };
-  return { mode: "Normal", place: document.querySelector("[data-panel]") ? "panels" : "a page" };
+  return { mode: "Normal", place: document.querySelector("[data-panel]") ? "panels" : document.querySelector("[data-door]") ? "home" : "a page" };
 }
 
 /** The mode, kept current: read off the screen on keys and focus, and on a short poll for

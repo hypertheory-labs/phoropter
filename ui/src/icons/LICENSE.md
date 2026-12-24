@@ -5,7 +5,14 @@ Icons: Lucide – https://lucide.dev. Source: https://github.com/lucide-icons/lu
 
 Changed from the originals: each file loses its class and its fixed width and height, keeps its
 source name in a comment (`lucide:<name>`), and is renamed for what it means here. The drawings
-themselves are not changed. Lucide's licence, whole:
+themselves are not changed.
+
+Home's three pictures (`home-create`, `home-focus`, `home-explore`) aren't Lucide's. They're from
+the Noun Project, https://thenounproject.com, numbers 7623841, 8531793 and 8287525, under
+royalty-free licences that ask for no credit. Each loses its fixed width and height, and its
+number is kept in a comment.
+
+Lucide's licence, whole:
 
 ---
 

@@ -1,41 +1,30 @@
-// Part of the session (bolting): the home: the doors with nothing chosen, the form for a new focus, the lens list, and the home's router.
+// Part of the session (bolting): the home: the row of choices with nothing chosen, the form for a new focus, the lens list, and the home's router.
 
-import { asStop, act } from "../../app/stops.ts";
+import { act, actSelector, asStop, stopSelector } from "../../app/stops.ts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pageQuery } from "../../app/api.ts";
-import { HyperLink, usePageContext } from "../../app/links.tsx";
-import { useKeys } from "../../app/keys.tsx";
+import { HyperLink, PanelContext, usePageContext } from "../../app/links.tsx";
+import { cursorNow, dropCursor, step, useKeys } from "../../app/keys.tsx";
+import { type Command, display, keyOf } from "../../app/keymap.ts";
+import { say } from "../../app/status.ts";
 import { items, text } from "../../microdata/microdata.ts";
 import { GenericItem } from "../generic.tsx";
 import { lensPath, post, useLensList } from "../lenses.tsx";
 import { register, type RendererProps } from "../registry.tsx";
 import { Icon } from "../../app/Icon.tsx";
-import { button, primary, heading, gap, useSetFocus, typingNow } from "./shared.tsx";
-import { asks } from "./draft.tsx";
+import { button, primary, useSetFocus } from "./shared.tsx";
 import { stackHref, Panels } from "./panels.tsx";
-import { faceFrom, viewsListPath, questionsListPath } from "./gathering.tsx";
+import { faceFrom, GatherRoot, viewsListPath, questionsListPath } from "./gathering.tsx";
 
-// no session yet
+// a new focus
 
-export function Start({ embedded }: { embedded?: boolean } = {}) {
-  const keys = useKeys();
+/** The form for a new focus: its lens, made and focused, which opens the session. */
+export function Start() {
   const client = useQueryClient();
   const [name, setName] = useState("");
   const [direction, setDirection] = useState("");
-  // The home opens in Normal, not Insert (wadmal): `i` goes into the box, as in vim.
-  const box = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "i" || e.ctrlKey || e.metaKey || e.altKey || typingNow() || keys.libraryOpen) return;
-      if (document.querySelector("[data-zoom]")) return;
-      e.preventDefault();
-      box.current?.focus();
-    };
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  });
   const begin = useMutation({
     mutationFn: async () => {
       const created = await post({ action: "create", name, intro: direction });
@@ -46,9 +35,9 @@ export function Start({ embedded }: { embedded?: boolean } = {}) {
       client.invalidateQueries({ queryKey: ["page", "local"] });
     },
   });
-  const form = (
+  return (
     <form
-      className={embedded ? "space-y-3" : "mx-auto mt-16 max-w-2xl space-y-3 rounded-lg bg-white p-6 shadow-lg ring-1 ring-stone-300"}
+      className="space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         if (name.trim()) begin.mutate();
@@ -59,10 +48,7 @@ export function Start({ embedded }: { embedded?: boolean } = {}) {
         if (e.key === "Escape") (document.activeElement as HTMLElement | null)?.blur();
       }}
     >
-      {!embedded && <h1 className="text-title font-semibold">What do you want to work on?</h1>}
-      <p className="text-label text-ink-faint">{embedded ? "1 or i to write here" : "i to write here · space e the library"}</p>
       <textarea
-        ref={box}
         value={direction}
         onChange={(e) => setDirection(e.target.value)}
         rows={3}
@@ -76,34 +62,12 @@ export function Start({ embedded }: { embedded?: boolean } = {}) {
         className="w-full rounded border border-stone-300 bg-white px-2 py-1"
       />
       {begin.error && <p className="text-label text-rose-700">{begin.error.message}</p>}
-      <div className="flex items-center gap-3">
-        <button type="submit" className={primary} disabled={begin.isPending || !name.trim()}>Start the session</button>
-        {!embedded && (
-          <span className="text-detail text-ink-faint">
-            or pick a lens in the{" "}
-            <button type="button" className="text-sky-800 underline" onClick={() => keys.setLibraryOpen(true)}>library</button>
-            {" "}(<kbd>space e</kbd>)
-          </span>
-        )}
-      </div>
+      <button type="submit" className={primary} disabled={begin.isPending || !name.trim()}>Start the session</button>
     </form>
   );
-  return embedded ? form : <div className="-mx-6 h-[calc(100vh-2.6rem)] overflow-y-auto bg-stone-300 p-2">{form}</div>;
 }
 
-// the doors (tammy): with no draft and no focus, choose your adventure
-
-export function Door({ n, title, children }: { n: number; title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3 rounded-lg bg-white p-5 shadow-lg ring-1 ring-stone-300" data-door={n}>
-      <h2 className="flex items-baseline gap-2 text-heading font-semibold">
-        <kbd className="rounded border border-stone-300 px-1.5 font-mono text-label text-ink-soft">{n}</kbd>
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
+// the doors (tammy; a row of pictures since moleskin): with no draft and no focus, choose
 
 /** Every lens, one line each; enter or a click makes it the focus, which opens the session. */
 export function LensDoor() {
@@ -111,7 +75,7 @@ export function LensDoor() {
   const setFocus = useSetFocus();
   const lenses = list.data?.lenses ?? [];
   if (list.isPending) return <p className="text-detail text-ink-faint">Reading your lenses…</p>;
-  if (!lenses.length) return <p className="text-detail text-ink-faint">No lenses yet: make one with the first door.</p>;
+  if (!lenses.length) return <p className="text-detail text-ink-faint">No lenses yet: create a new focus, and it makes one.</p>;
   return (
     <ul className="text-detail">
       {lenses.map((l) => (
@@ -119,7 +83,6 @@ export function LensDoor() {
           <button
             type="button"
             {...act("open")}
-            data-lens-door
             onClick={() => setFocus.mutate(l.file)}
             className="flex w-full flex-col rounded px-2 py-1 text-left hover:bg-stone-200/60 focus:bg-stone-200/60 focus:outline-none"
           >
@@ -136,44 +99,120 @@ export function LensDoor() {
   );
 }
 
-export function Doors() {
+const doors = [
+  { icon: "home-create", title: "Create a new focus", line: "Say where you're heading.", size: "8.5rem" },
+  // Drawn with a thinner line than the other two, so a little larger to match.
+  { icon: "home-focus", title: "Focus on a lens", line: "Pick up one you already have.", size: "9.5rem" },
+  { icon: "home-explore", title: "Go explore", line: "Find something worth focusing on.", size: "8.5rem" },
+];
+const create = 0, focusOn = 1;
+
+/**
+ * Home with nothing chosen (moleskin): three choices in a row, and what the current one leads to
+ * below it, set back until you're in it, as the trail's preview is. h/l across, j or enter in,
+ * k from its top back up to the row.
+ */
+export function Doors({ lenses }: { lenses: number }) {
   const router = useRouter();
   const keys = useKeys();
-  const gather = () => router.navigate({ href: stackHref("/s/", [], "gathering") });
+  const [at, setAt] = useState(lenses ? focusOn : create);
+  const [inside, setInside] = useState(false);
+  const row = useRef<HTMLDivElement>(null);
+  const below = useRef<HTMLDivElement>(null);
+  const tab = (i: number) => row.current?.querySelector<HTMLElement>(`[data-door="${i + 1}"]`);
+  const shown = (i: number) => below.current?.children[i];
+
+  /** To the row, on this choice. */
+  const choose = (i: number) => {
+    dropCursor();
+    setAt(i);
+    tab(i)?.focus();
+  };
+  /** Into what's below, once it's drawn: the box, or the first line of the list. */
+  const goIn = (i: number) => {
+    setAt(i);
+    dropCursor();
+    requestAnimationFrame(() => {
+      if (i === create) shown(i)?.querySelector("textarea")?.focus();
+      else if (shown(i)?.querySelector(stopSelector)) step(1);
+      else tab(i)?.focus();
+    });
+  };
+
+  useEffect(() => tab(at)?.focus({ preventScroll: true }), []);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || typingNow() || keys.libraryOpen) return;
-      if (document.querySelector("[data-zoom]")) return;
-      if (e.key === "1") {
-        e.preventDefault();
-        document.querySelector<HTMLTextAreaElement>("[data-door='1'] textarea")?.focus();
-      } else if (e.key === "2") {
-        e.preventDefault();
-        document.querySelector<HTMLButtonElement>("[data-lens-door]")?.focus();
-      } else if (e.key === "3") {
-        e.preventDefault();
-        gather();
-      }
-    };
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    keys.setOwnKeys((e) => {
+      const is = (c: Command, arrow?: string) => e.key === keyOf(c) || e.key === arrow;
+      const cursor = cursorNow();
+      if (/^[123]$/.test(e.key)) goIn(Number(e.key) - 1);
+      else if (e.key === "i") goIn(create);
+      else if (is("column.left", "ArrowLeft")) choose(Math.max(0, at - 1));
+      else if (is("column.right", "ArrowRight")) choose(Math.min(doors.length - 1, at + 1));
+      else if (is("stop.next", "ArrowDown")) {
+        if (cursor) step(1);
+        else if (at !== create) goIn(at);
+        else say(`${display(keyOf("go"))} or i to write one.`);
+      } else if (is("stop.prev", "ArrowUp")) {
+        if (cursor && cursor !== shown(at)?.querySelector(stopSelector)) step(-1);
+        else choose(at);
+      } else if (is("go")) {
+        const focused = document.activeElement;
+        if (cursor && focused === cursor) cursor.querySelector<HTMLElement>(actSelector("open"))?.click();
+        else if (!focused || focused === document.body || focused === tab(at)) goIn(at);
+        // Anything else with the focus is a button Tab reached, and enter is its own.
+        else return false;
+      } else return false;
+      return true;
+    });
+    return () => keys.setOwnKeys(undefined);
   });
+
+  const open = (path: string) => router.navigate({ href: stackHref("/s/", [path], "gathering") });
   return (
-    <div className="-mx-6 h-[calc(100vh-2.6rem)] overflow-y-auto bg-stone-300 p-2">
-      <div className="mx-auto mt-10 max-w-2xl space-y-4">
-        <h1 className="text-title font-semibold">Choose your adventure</h1>
-        <Door n={1} title="A new focus">
-          <Start embedded />
-        </Door>
-        <Door n={2} title="A lens you have">
-          <LensDoor />
-        </Door>
-        <Door n={3} title="Go gathering">
-          <p className="text-detail text-ink-soft">
-            Dig through the views, plans, questions, lenses and code for something worth focusing on.
-          </p>
-          <button type="button" className={primary} onClick={gather}>Go gathering</button>
-        </Door>
+    <div className="-mx-6 h-[calc(100vh-2.6rem)] overflow-y-auto bg-stone-300 px-6 pb-10">
+      <div className="mx-auto max-w-4xl space-y-8 pt-[8vh]">
+        <h1 className="text-center text-title font-semibold">Choose your adventure</h1>
+        <div ref={row} role="tablist" aria-label="Choose your adventure" className="grid grid-cols-3 gap-6">
+          {doors.map((d, i) => (
+            <button
+              key={d.icon}
+              type="button"
+              role="tab"
+              id={`door-${i + 1}`}
+              aria-selected={at === i}
+              aria-controls={`behind-${i + 1}`}
+              tabIndex={at === i ? 0 : -1}
+              data-door={i + 1}
+              onClick={() => choose(i)}
+              className={`flex flex-col items-center gap-1 rounded-xl px-4 pb-4 pt-6 text-center outline-none ring-1 transition duration-(--preview-swing) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400 motion-reduce:transition-none ${
+                at === i ? "bg-white text-ink shadow-lg ring-ground-edge" : "text-ink-soft ring-transparent hover:bg-white/50"
+              }`}
+            >
+              <span className="flex h-40 items-center"><Icon name={d.icon} size={d.size} /></span>
+              <span className="text-heading font-semibold">{d.title}</span>
+              <span className="text-detail text-ink-soft">{d.line}</span>
+            </button>
+          ))}
+        </div>
+        <div
+          ref={below}
+          onFocus={() => setInside(true)}
+          onBlur={() => setInside(false)}
+          className={`mx-auto max-w-2xl origin-top rounded-lg p-5 ring-1 transition duration-(--preview-swing) ease-out motion-reduce:transition-none ${
+            inside
+              ? "bg-white shadow-lg ring-ground-edge"
+              : "scale-(--preview-scale) bg-preview ring-ground-line [transform:perspective(1400px)_rotateX(calc(-1*var(--preview-turn)))]"
+          }`}
+        >
+          {/* All three stay drawn, so moving along the row loses nothing you've typed. */}
+          {[
+            <Start />,
+            <LensDoor />,
+            <PanelContext.Provider value={{ open }}><GatherRoot /></PanelContext.Provider>,
+          ].map((behind, i) => (
+            <div key={i} id={`behind-${i + 1}`} role="tabpanel" aria-labelledby={`door-${i + 1}`} hidden={at !== i}>{behind}</div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -205,7 +244,7 @@ export function Session({ item }: RendererProps) {
   // A draft up is what you're dealing with: the home is the draft, in panel 1, answered in
   // panel 2, and the session's lens is one line of it (drugget).
   if (draftItem) return <Panels focus={focus ?? undefined} draft={draftItem} face="draft" />;
-  if (!focus) return <Doors />;
+  if (!focus) return <Doors lenses={list.data?.lenses.length ?? 0} />;
   return <Panels focus={focus} face="session" />;
 }
 
