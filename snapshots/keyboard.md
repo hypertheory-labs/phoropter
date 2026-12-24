@@ -1,10 +1,10 @@
 ---
-at: 944c3af
+at: 62857c2
 ---
 
 # Three modes, always named; the work decides which acts there are, never what a key means
 
-**View (Claude, retaken with gazar, when `/` came to open the palette; before that with perse, for where the cursor starts in a column, with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard; not yet read by Jeff):**
+**View (Claude, retaken with moleskin, for home's keys; before that with gazar, when `/` came to open the palette, with perse, for where the cursor starts in a column, with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard; not yet read by Jeff):**
 the workshop's keyboard is vim's and Niri's, Jeff's hands first, and where you are is two
 things at once, both named on the mode line: the **mode**, what the hands are doing
 (Normal, Insert, Weighing), and the **work**, what they're doing it for (a
@@ -30,7 +30,9 @@ are the page's own. The cursor is a ring; what you followed out of a column is f
 ground's colour, so the way you went and where you are never look alike. `/` finds: in a list it filters the list, and anywhere else it opens the palette, ready to
 type, whose pick goes on the end of the trail (a search column at the trail's end lasted a day:
 "it feels a little weird it being in the path"); `a` brings into the session's lens from the
-trail or the palette. Shift is free now, but the table
+trail or the palette. Home with nothing chosen moves the same way: `h` and `l`
+across its three choices, `j` or enter down into what the current one shows below, `k` from its top
+back up to the row. Shift is free now, but the table
 still takes no capitals, which is the keyboard's next question (Jeff wanted `$` for the last
 column); the leader, `space`, is the next hidden thing Jeff would like to see go.
 
@@ -56,6 +58,7 @@ What it's for: keeping the keyboard honest as the workshop grows here.
 - `ui/src/app/modes.tsx`
     quote: `export type Mode = "Normal" | "Insert" | "Weighing";`
 - `plans/2026-12-23-tobine.md › The column after the cursor previews what the cursor is on`
+- `` plans/2026-12-24-moleskin.md › `h` and `l` go across, `j` goes down into it, and `k` from its top comes back ``
 - `plans/2026-12-23-perse.md › The cursor starts on what you followed, when the address names it`
 - `` plans/2026-12-23-perse.md › With no stop on the screen, there's no cursor until the first `j` ``
 - `plans/2026-12-23-tobine.md › The look goes: held shift shows nothing, and Shift+A and Shift+P go with it`
