@@ -345,32 +345,47 @@ function Minimap({ titles, current, onScreen, ghost, onGo, onCut, onGhost }: {
   onGhost: () => void;
 }) {
   if (titles.length < 2 && !ghost) return null;
-  // A box keeps its size until the trail is long, then shrinks to a sliver: deep enough, unreadable.
-  const box = "h-3 w-6 min-w-[3px] shrink rounded-sm transition-colors";
+  // A page keeps its size until the trail is long, then shrinks to a sliver: deep enough, unreadable.
+  const pages = [
+    ...titles.map((title, i) => ({
+      title,
+      name: title,
+      number: i + 1 as number | undefined,
+      hint: i < titles.length - 1 ? "shift+click closes what's right of it" : undefined,
+      here: i === current,
+      seen: onScreen.has(i),
+      go: (shift: boolean) => (shift ? onCut(i) : onGo(i)),
+    })),
+    ...(ghost
+      ? [{ title: `next: ${ghost}`, name: `preview: ${ghost}`, number: undefined, hint: undefined, here: false, seen: onScreen.has(-1), go: onGhost }]
+      : []),
+  ];
   return (
-    <nav aria-label="The trail" className="pointer-events-auto flex max-w-[50%] items-center gap-1 rounded-md bg-white/70 px-2 py-1.5 shadow-sm ring-1 ring-ground-line backdrop-blur-sm" data-minimap>
-      {titles.map((t, i) => (
+    <nav aria-label="The trail" className="page-strip pointer-events-auto" data-minimap>
+      {pages.map((p, i) => (
         <button
           key={i}
           type="button"
-          title={`${i + 1}. ${t}${i < titles.length - 1 ? " (shift+click: go here and close what's right of it)" : ""}`}
-          aria-label={t}
-          aria-current={i === current ? "location" : undefined}
+          aria-label={p.name}
+          aria-current={p.here ? "location" : undefined}
+          data-seen={p.seen ? "" : undefined}
+          data-ghost={p.number === undefined ? "" : undefined}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={(e) => (e.shiftKey ? onCut(i) : onGo(i))}
-          className={`${box} ${i === current ? "bg-ground-strong" : "bg-ground-soft hover:bg-ground-line"} ${onScreen.has(i) ? "ring-2 ring-ground-edge" : "ring-1 ring-ground-line"}`}
-        />
+          onClick={(e) => p.go(e.shiftKey)}
+        >
+          <span className="page" aria-hidden="true">
+            <svg viewBox="0 0 20 26" preserveAspectRatio="none">
+              <path d="M.5 .5H13.5L19.5 6.5V25.5H.5Z" />
+              {p.number !== undefined && <path d="M13.5 .5V6.5H19.5" />}
+            </svg>
+            <span className="page-number">{p.number}</span>
+          </span>
+          <span className="page-name" aria-hidden="true">
+            <span className="block truncate">{p.title}</span>
+            {p.hint && <span className="block text-ink-faint">{p.hint}</span>}
+          </span>
+        </button>
       ))}
-      {ghost && (
-        <button
-          type="button"
-          title={`next: ${ghost}`}
-          aria-label={`preview: ${ghost}`}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={onGhost}
-          className={`${box} border border-dashed border-ground-edge bg-transparent ${onScreen.has(-1) ? "ring-2 ring-ground-edge" : ""}`}
-        />
-      )}
     </nav>
   );
 }

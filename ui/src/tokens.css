@@ -77,6 +77,21 @@
 }
 @theme inline { --color-preview: var(--preview); }
 
+/* The page strip: the trail as little pages along the bottom. The page you're on is the cursor's
+   blue, since both say "you are here"; it's also the one dark page among light ones (light among
+   dark, in the dark), so it never rests on hue. */
+:root {
+  --page-here: oklch(50% 0.13 243);
+  --page-here-ink: oklch(99% 0.005 243);
+  --page-grow: 1.5;       /* the page under the mouse; 1 is no growing */
+  --page-grow-near: 1.2;  /* the pages either side of it */
+  --page-swing: 120ms;
+}
+:root.dark {
+  --page-here: oklch(78% 0.12 235);
+  --page-here-ink: oklch(20% 0.03 243);
+}
+
 /* The two faces: Plex Sans for reading and the interface, Plex Mono for code, paths and hashes. */
 @theme {
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
