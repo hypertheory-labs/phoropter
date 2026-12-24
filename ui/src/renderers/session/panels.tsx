@@ -20,7 +20,7 @@ import { BringKey, opensOf } from "./bring.tsx";
 import { clickOrder, describe, listKey, listOrders, nextOrder, parseOrder, useSort } from "../../app/sorts.ts";
 import { useSaveSettings, useSettings } from "../../app/api.ts";
 import { say } from "../../app/status.ts";
-import { Face, faceFrom, faceTitle, viewsListPath, questionsListPath, lensesListPath, GatherRoot, remotesListPath, RemotesFace, ViewsFace, parseGuess, QuestionsFace, GuessPanel } from "./gathering.tsx";
+import { Face, faceFrom, faceTitle, viewsListPath, questionsListPath, lensesListPath, GatherRoot, remotesListPath, RemoteHome, RemotesFace, ViewsFace, parseGuess, QuestionsFace, GuessPanel } from "./gathering.tsx";
 
 // panels
 
@@ -158,7 +158,7 @@ export function PanelPage({ site, path }: { site: string; path: string }) {
       <PageContext.Provider value={ctx}>
         <div ref={ref} className="space-y-4">
           {published && <AdoptCommand url={page} />}
-          <PageBody page={q.data.page} plain={q.data.page.kind === "home"} />
+          {q.data.page.kind === "home" ? <RemoteHome page={q.data.page} url={q.data.upstream} /> : <PageBody page={q.data.page} />}
         </div>
       </PageContext.Provider>
     );

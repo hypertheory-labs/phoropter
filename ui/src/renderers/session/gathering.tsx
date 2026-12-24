@@ -5,6 +5,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { pageQuery, remoteRoot, sitesQuery } from "../../app/api.ts";
 import { asStop } from "../../app/stops.ts";
+import { SafeHtml } from "../../app/SafeHtml.tsx";
 import { describe, useSort } from "../../app/sorts.ts";
 import { HyperLink, PageContext, usePageContext } from "../../app/links.tsx";
 import { contextFor } from "../../app/PageView.tsx";
@@ -281,6 +282,36 @@ export function RemotesFace() {
       {unread.map((f) => (
         <p key={f} className="text-detail text-rose-700">Couldn't read {f}, which a copy here was adopted from. A site is read by the browser, so its host has to allow it.</p>
       ))}
+    </div>
+  );
+}
+
+/** A remote's home (frieze): its README's opening as the page has it, then its published things,
+ * views and guides, each a row that opens to the right. The rest is the site's, a "record ↗" away. */
+export function RemoteHome({ page, url }: { page: import("../../substrate/page.ts").Page; url: string }) {
+  const readme = page.doc.querySelector("blockquote.readme");
+  const from = readme?.nextElementSibling?.matches("p.meta") ? readme.nextElementSibling : null;
+  const lists = page.main ? items(page.main, "list") : [];
+  const wanted = ["published", "views", "guides"];
+  const rows = wanted.flatMap((title) => {
+    const l = lists.find((x) => (text(x, "title") ?? "").toLowerCase() === title);
+    const href = l && text(l, "url");
+    const count = l?.values.find((v) => v.name === "count")?.element.textContent?.trim();
+    return l && href ? [{ title, to: new URL(href, url).href, count }] : [];
+  });
+  return (
+    <div className="space-y-4">
+      <h1 className="text-heading font-semibold">{page.title}</h1>
+      {readme && <SafeHtml element={readme} className="reading space-y-2 border-l-2 border-ground-line pl-3 text-detail text-ink-soft" />}
+      {from && <p className="text-label text-ink-faint">{from.textContent}</p>}
+      <ul className="text-detail">
+        {rows.map((r) => (
+          <OutlineRow key={r.title} to={r.to} hint={r.count ? `${r.count}` : undefined}>
+            <span className="font-medium">{r.title}</span>
+          </OutlineRow>
+        ))}
+      </ul>
+      {!rows.length && <p className="text-detail text-ink-faint">This site lists no published things, views or guides.</p>}
     </div>
   );
 }

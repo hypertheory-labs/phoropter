@@ -391,7 +391,7 @@ function ProductRow({ item, name }: RendererProps) {
           : <span className="font-medium">{text(item, "title")}</span>}
         <code className="font-mono text-label text-ink-faint">{text(item, "file")}</code>
       </div>
-      {name === "published" && text(item, "opening") && <p className="line-clamp-2 text-ink-soft">{text(item, "opening")}</p>}
+      {(name === "published" || name === "guide") && text(item, "opening") && <p className="line-clamp-2 text-ink-soft">{text(item, "opening")}</p>}
       {name === "adopted" && (from || commit) && (
         <p className="text-label text-ink-faint">
           {from?.kind === "value" && <>from <HyperLink href={from.value} className="hover:underline">{(from.element.textContent ?? "").trim()}</HyperLink></>}
@@ -402,7 +402,7 @@ function ProductRow({ item, name }: RendererProps) {
   );
 }
 
-register(["published", "adopted"], { id: "row", label: "row", component: ProductRow });
+register(["published", "adopted", "guide"], { id: "row", label: "row", component: ProductRow });
 
 // a place, in a list (harrateen): a file, a symbol or a path, one line, a stop
 

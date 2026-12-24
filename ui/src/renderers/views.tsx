@@ -268,15 +268,17 @@ register("page:snapshot", { id: "view", label: "the view", component: ViewPage }
  */
 function ViewRow({ item }: RendererProps) {
   const ctx = usePageContext();
-  const home = useQuery(pageQuery(ctx.site, ""));
+  // "Landed since" is this repository's count; another repository's view has none here (frieze).
+  const home = useQuery({ ...pageQuery(ctx.site, ""), enabled: !ctx.root });
   const url = text(item, "url") ?? "";
   const tail = url.replace(/^.*?(snapshots\/[^/]+\/?)$/, "$1");
-  const onHome = home.data?.page.main
+  const onHome = !ctx.root && home.data?.page.main
     ? items(home.data.page.main, "snapshot").find((s) => (text(s, "url") ?? "").endsWith(tail))
     : undefined;
   const since = onHome ? Number(text(onHome, "sinceCount") ?? 0) : undefined;
   return (
-    <div className="space-y-0.5 border-l-2 border-sky-200 py-1.5 pl-3">
+    // A stop (frieze): a list of views, the record's or a remote's, is walked by keys like any other.
+    <div {...asStop} className="space-y-0.5 border-l-2 border-sky-200 py-1.5 pl-3">
       <div className="flex flex-wrap items-baseline gap-2">
         <HyperLink href={url} className="font-medium text-sky-800 hover:underline">{text(item, "title")}</HyperLink>
         <span className="text-label text-ink-faint">at <code>{text(item, "at")?.slice(0, 7)}</code></span>
