@@ -191,6 +191,23 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
   await settle(page);
   if (await page.$("[data-library]")) fails.push("the palette: enter on a result didn't close it");
   if (stack(page).length !== before + 1) fails.push(`the palette: its pick didn't go on the end of the trail (trail ${JSON.stringify(stack(page))})`);
+  // Down a lens whole by j, the preview never holds the trail again (an enhance link read as a page
+  // drew the session inside its own preview, without end).
+  await page.goto(`${base}/s/?face=gathering&${p("@lenses")}`);
+  await settle(page);
+  const lens = await page.$eval("[data-panel='1'] a[href*='/lenses/'], [data-panel='1'] [data-opens^='lenses/']", (a) => a.getAttribute("data-opens") ?? (a.getAttribute("href") ?? "").replace(/^\/s\//, "")).catch(() => undefined);
+  if (lens) {
+    await page.goto(`${base}/s/?face=gathering&${p("@lenses", lens)}`);
+    await settle(page);
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press("j");
+      await page.waitForTimeout(120);
+      if (await page.$("[data-panel-preview] [data-panel], [data-panel-preview] [data-panel-preview]")) {
+        fails.push(`a lens whole: the preview held another column at stop ${i + 1}`);
+        break;
+      }
+    }
+  } else skipped.push("a lens whole: no lenses here to walk");
   if (errors.length) fails.push(`finding: threw: ${errors.join(" | ")}`);
   await page.close();
 

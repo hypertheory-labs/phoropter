@@ -84,9 +84,13 @@ export function cursorPath(_site: string, within = "[data-panel-current]"): stri
 export function opensOf(stop: HTMLElement): string | undefined {
   const row = stop.querySelector<HTMLElement>("[data-opens]") ?? (stop.matches("[data-opens]") ? stop : null);
   if (row?.dataset.opens) return row.dataset.opens;
-  const href = stop.querySelector<HTMLAnchorElement>("a[href]")?.getAttribute("href");
+  // Only a page: a link to the workshop's own state (enhance's `/s/?…&zf=`) isn't one, and read as
+  // one it was the home page, whose session drew the trail inside its own preview, without end.
   const onSite = "/s/";
-  return href?.startsWith(onSite) ? href.slice(onSite.length) : undefined;
+  const page = Array.from(stop.querySelectorAll<HTMLAnchorElement>("a[href]"))
+    .map((a) => a.getAttribute("href") ?? "")
+    .find((h) => h.startsWith(onSite) && h.length > onSite.length && !h.startsWith(`${onSite}?`));
+  return page?.slice(onSite.length);
 }
 
 /**

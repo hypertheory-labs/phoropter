@@ -166,7 +166,9 @@ export function PanelPage({ site, path }: { site: string; path: string }) {
   return (
     <PageContext.Provider value={contextFor(site, page, q.data.page, true, search ? `?${search}` : "")}>
       <div ref={ref} className="space-y-4">
-        <PageBody page={q.data.page} />
+        {/* The home page's renderer is the session, trail and all; inside a column it would draw
+            the trail inside itself, so a column shows the home page as its prose. */}
+        <PageBody page={q.data.page} plain={q.data.page.kind === "home"} />
       </div>
     </PageContext.Provider>
   );
