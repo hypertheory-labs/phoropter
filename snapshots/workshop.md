@@ -1,10 +1,10 @@
 ---
-at: 944c3af
+at: 62857c2
 ---
 
 # The workshop is where the record gets made, beside it at `/s/`
 
-**View (Claude, retaken with gazar, when searching went back to the palette; before that with tobine, after finding and glancing moved into the trail, after bunting, with tammy, and first from serge and phoropter-ui's last take of what it was for; not yet read by Jeff):**
+**View (Claude, retaken with kantha, when home became three pictures; before that with gazar, when searching went back to the palette; before that with tobine, after finding and glancing moved into the trail, after bunting, with tammy, and first from serge and phoropter-ui's last take of what it was for; not yet read by Jeff):**
 phoropter is the record, and the workshop at `/s/` is where the record gets made, by the
 same binary, in the same repository, at the same address. The line between them is the
 point, and it was always the line, not the repository: the record never links into `/s/`,
@@ -26,8 +26,8 @@ its weighing; the palette was to go next, but a day with search as a column in t
 otherwise ("I think search is a resurrection of the palette in some way"): the trail is where
 you've been, and the palette is how you find where to go, so it stays above the trail and adds to
 it, and it's the next thing to critique. With nothing
-chosen, home is three doors, a new focus, a lens, or gathering, and each leads to a session in
-the end. In a session the lens is the ground, what you're shaping; when a draft is up, it takes
+chosen, home is three doors in a row, a new focus, a lens, or exploring, what each leads to
+previewed below it, and each leads to a session in the end. In a session the lens is the ground, what you're shaping; when a draft is up, it takes
 the ground. You leave a session from the status line, where "leave" sits beside its name, or
 by `space l`. A session ends one of three
 ways: a plan, when the code changes or use answers a guess; a view taken or retaken, when
@@ -81,6 +81,7 @@ record gets made; if that holds, this view is where it's said.
     quote: `export function stepOf(`
     A column of the trail as what it is, for the status line and the copy.
 - `plans/2026-12-22-tammy.md › With no draft and no focus, home is three doors`
+- `plans/2026-12-24-kantha.md › What a choice leads to shows below it as you move, and Enter goes in`
 - `plans/2026-12-22-wincey.md › The panels are a trail of columns, the root first`
 - `plans/2026-12-22-barege.md › The status line offers "leave" beside the session's name`
 - `plans/2026-12-23-tobine.md › The column after the cursor previews what the cursor is on`
