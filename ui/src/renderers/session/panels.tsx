@@ -1,6 +1,6 @@
 // Part of the session (bolting): the trail of panels, its columns and their kinds.
 
-import { act, stopSelector } from "../../app/stops.ts";
+import { act, actSelector, stopSelector } from "../../app/stops.ts";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -362,8 +362,11 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
   // in the next one, as Finder's column view does; Enter or l steps in. Not in the address.
   // It belongs to the trail it was read on, so the moment it's stepped into it's a column, not both.
   const trail = stack.join("|");
-  const [previewed, setPreviewed] = useState<{ trail: string; path?: string }>();
+  const [previewed, setPreviewed] = useState<{ trail: string; path?: string; here?: boolean; code?: boolean }>();
   const preview = previewed?.trail === trail ? previewed.path : undefined;
+  // In the last column on a row with nothing to open, a placeholder keeps the preview's place, so
+  // the columns don't slide (scrim).
+  const nothing = previewed?.trail === trail && previewed.here && !preview ? { code: !!previewed.code } : undefined;
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const follow = () => {
@@ -371,7 +374,8 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
       timer = setTimeout(() => {
         const stop = cursorNow();
         const panel = stop?.closest("[data-panel]")?.getAttribute("data-panel");
-        setPreviewed({ trail, path: stop && panel === String(columns - 1) ? opensOf(stop) : undefined });
+        const here = !!stop && panel === String(columns - 1);
+        setPreviewed({ trail, path: here ? opensOf(stop!) : undefined, here, code: !!stop?.querySelector(actSelector("zoom")) });
       }, 80);
     };
     follow();
@@ -382,8 +386,9 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
     };
   }, [columns, trail]);
   useEffect(() => {
-    if (preview) row.current?.querySelector("[data-panel-preview]")?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
-  }, [preview]);
+    // The placeholder is scrolled to as the preview is, so the two take turns in one place (scrim).
+    if (preview || nothing) row.current?.querySelector("[data-panel-preview]")?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+  }, [preview, !!nothing]);
   // The preview's title, read as a column's is, so it says the page, not its path.
   const previewTitle = useColumns(ctx.site, preview ? [preview] : [])[0]?.title;
   // `/` on a list filters it in place; the filter is the column's own, gone when it closes.
@@ -507,7 +512,14 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
           </Panel>
         );
       })}
-      {!preview && !stack.length && (
+      {nothing && (
+        <Panel key={`${stack.length}:nothing`} index={columns} title="nothing to step into" current={false} onFocus={() => {}} preview>
+          <p className="text-detail text-ink-soft">
+            Nothing to preview here: this row doesn't open a page.{nothing.code ? " z shows its code." : ""}
+          </p>
+        </Panel>
+      )}
+      {!preview && !nothing && !stack.length && (
         <div className="flex w-[calc(50%-0.5rem)] flex-none items-center justify-center rounded-lg border border-dashed border-stone-400 text-detail text-ink-soft">
           enter on a line opens it here
         </div>
