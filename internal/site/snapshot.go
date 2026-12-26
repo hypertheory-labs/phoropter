@@ -587,6 +587,7 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 </dl>
 %s
 %s
+%s
 <section>
 <h2>Evidence</h2>
 <ol class="evidence">
@@ -596,7 +597,7 @@ func SnapshotPage(s *Site, sn *Snapshot) Page {
 </section>
 %s
 %s
-</article>`, Rel(here, ""), esc(s.RepoName), esc(s.Generated.Short), inline(sn.Title), esc(sn.File), at, taken, len(sn.Items), code, unexplained, viewHTMLOf(sn.View, sn.ViewSource), intro, strings.Join(items, "\n"), closing, sinceHTML, earlierHTML), "")
+</article>`, Rel(here, ""), esc(s.RepoName), esc(s.Generated.Short), inline(sn.Title), esc(sn.File), at, taken, len(sn.Items), code, unexplained, viewHTMLOf(sn.View, sn.ViewSource), intro, walkthroughsHTML(s, sn), strings.Join(items, "\n"), closing, sinceHTML, earlierHTML), "")
 }
 
 // reachesHTML is where an entry or a plan in a view's evidence is anchored

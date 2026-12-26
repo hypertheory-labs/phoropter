@@ -494,6 +494,54 @@ in how-we-work. Converting the first plan takes the first housekeeping view, wat
 plan's own guesses. `phoropter hello` says when a round is due: two weeks since the last,
 a dozen plans since, or guesses waiting.
 
+## Walkthroughs
+
+A view is the summary: what we think, and the evidence. A walkthrough is its long form, for
+someone who doesn't yet know what they're reading: "show me how auth works here". It's prose
+in teaching order, with the code it talks about drawn in, and anything that helps
+understanding: a diagram, an aside, a table. It explains what's actually there, not what
+should be; talk about what could be better comes after, in a lens or a draft.
+
+A walkthrough is `snapshots/walkthroughs/<name>.md`. Its frontmatter names the views it
+serves, at least one, and the commit it was taken at:
+
+```markdown
+---
+serves: snapshots/auth.md
+at: a1b2c3d
+---
+
+# How auth works here
+
+There are four parts, and most confusion comes from mixing up which one is answering. …
+
+The cookie's settings are the security story in three lines:
+
+- `Bff/Extensions/Auth.cs`
+    quote: `options.Cookie.Name = "__Host-SoftwareCenter";`
+
+Here's the part people miss. The token may carry a role, and the BFF throws it away. …
+```
+
+An excerpt is a bullet whose whole text is a reference in a code span, with a `quote:` line
+under it, the way a view's code evidence is written; any other indented line is its note.
+Everything else is prose. Don't paste the code: phoropter draws it, the quote's lines and a
+few around them, or a symbol's whole definition, so how much shows is chosen by how it's
+anchored. Its page says, excerpt by excerpt, whether the code is as it was at `at:`, changed
+around the quote, or gone, so the paragraph not to trust is named. A diagram stays as its
+source (mermaid, say): an agent reads it as text, and the record's pages run no script.
+
+A walkthrough holds three kinds of sentence. A claim about this code sits under an excerpt.
+Teaching (how OpenID Connect hands back a code) is about the world and needs none. An opinion
+is said plainly, and a change we'd make goes to a lens, never into the walkthrough as if it
+were fact. `phoropter check` reads one like a view, and fails one that serves no view: a
+walkthrough with no view to hang it on means a missing view, a lens, or one not worth
+writing. Edited after its take, it's weighed as a view is (Starting a session, above).
+
+Retakes can be lazy. A walkthrough is scaffolding: the view stands without it, so one left to
+drift shows what to doubt when someone opens it, which is when to retake it or delete it.
+Deleting one loses nothing.
+
 ## Guides
 
 A guide is how we do something here, in the present tense, for whoever reads it: a

@@ -36,6 +36,7 @@ type Checked struct {
 	Name    string // for a plan whose name another plan has: what that means (kersey)
 	Anchors []CheckedAnchor
 	NotView string   // for a snapshot whose first paragraph isn't a view: its start (mohair)
+	Serves  []string // for a walkthrough: what's wrong with what it serves (drill)
 	Links   []string // for a published file: links that leave published/ (percaline)
 	Cites   []CheckedCite
 	entries []*ResolvedEntry // the document's, in order, when it has entries
@@ -53,6 +54,7 @@ func (c *Checked) Failed() int {
 	if c.NotView != "" {
 		n++
 	}
+	n += len(c.Serves)
 	n += len(c.Links)
 	for _, cc := range c.Cites {
 		if CiteFailing[cc.Cite.Status()] {
@@ -79,6 +81,8 @@ func DocKind(rel string) string {
 		return "plan"
 	case snapshotFileRE.MatchString(rel):
 		return "snapshot"
+	case walkthroughFileRE.MatchString(rel):
+		return "walkthrough"
 	case strings.HasPrefix(rel, PublishedDir+"/"):
 		return "published"
 	}
@@ -92,7 +96,7 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 	rel = filepath.ToSlash(rel)
 	kind := DocKind(rel)
 	if kind == "" {
-		return nil, fmt.Errorf("%s isn't a plan, an as-built, a draft, a snapshot or published: check reads plans/*.md, drafts/*.draft.md, snapshots/*.md and anything under published/", rel)
+		return nil, fmt.Errorf("%s isn't a plan, an as-built, a draft, a snapshot or published: check reads plans/*.md, drafts/*.draft.md, snapshots/*.md, snapshots/walkthroughs/*.md and anything under published/", rel)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, rel))
 	if err != nil {
@@ -101,6 +105,9 @@ func CheckDoc(s *Site, dir, rel string) (*Checked, error) {
 	cx := s.Context
 	if kind == "snapshot" {
 		return checkItems(s, dir, rel, kind, string(b)), nil
+	}
+	if kind == "walkthrough" {
+		return checkWalkthrough(s, dir, rel, string(b)), nil
 	}
 	if kind == "published" {
 		out := &Checked{File: rel, Kind: kind, At: cx.Generated, AtWhy: "the working tree"}
@@ -360,6 +367,14 @@ func (c *Checked) Report() string {
 		}
 		return b.String()
 	}
+	if c.Kind == "walkthrough" {
+		fmt.Fprintf(&b, "%s, a walkthrough, its excerpts at %s (%s)\n", c.File, c.At.Short, c.AtWhy)
+		for _, why := range c.Serves {
+			fmt.Fprintf(&b, "\n%s\n", why)
+		}
+		c.items(&b)
+		return b.String()
+	}
 	if c.Kind == "snapshot" {
 		fmt.Fprintf(&b, "%s, a view, kept as a snapshot, its references at %s (%s)\n", c.File, c.At.Short, c.AtWhy)
 		if c.NotView != "" {
@@ -496,6 +511,7 @@ func (c *Checked) items(b *strings.Builder) {
 	if c.NotView != "" {
 		n--
 	}
+	n -= len(c.Serves)
 	total := len(c.Anchors) + len(c.Cites)
 	if n > 0 {
 		fmt.Fprintf(b, "\n%d of %d references name something that isn't there.\n", n, total)
@@ -548,4 +564,48 @@ func behind(sn *Snapshot) string {
 		n = "1 entry"
 	}
 	return fmt.Sprintf("; taken at `%s`, %s since", sn.AtCommit.Short, n)
+}
+
+// checkWalkthrough resolves a walkthrough's excerpts at HEAD, as a view's
+// evidence is checked, and fails one that serves no view, or names a file
+// that isn't one (drill: a walkthrough with no view to hang it on means a
+// missing view, a lens, or not worth it).
+func checkWalkthrough(s *Site, dir, rel, text string) *Checked {
+	cx := s.Context
+	out := &Checked{File: rel, Kind: "walkthrough", At: cx.Generated, AtWhy: "HEAD"}
+	w := ParseWalkthrough(text)
+	if len(w.Serves) == 0 {
+		out.Serves = append(out.Serves, "It serves no view: its frontmatter needs `serves: snapshots/<view>.md`. A walkthrough with no view to hang it on means a missing view, a lens, or one not worth writing.")
+	}
+	for _, f := range w.Serves {
+		if !snapshotFileRE.MatchString(f) {
+			out.Serves = append(out.Serves, fmt.Sprintf("It serves `%s`, which isn't a view's file (snapshots/<view>.md).", f))
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(dir, filepath.FromSlash(f))); err != nil {
+			out.Serves = append(out.Serves, fmt.Sprintf("It serves `%s`, which isn't there.", f))
+		}
+	}
+	var refs []string
+	var anchors []Anchor
+	for _, e := range w.Excerpts() {
+		refs = append(refs, e.Ref)
+		anchors = append(anchors, Anchor{Quote: e.Quote, HasQuote: e.HasQuote})
+	}
+	p := itemDoc(cx, rel, refs, anchors)
+	for _, e := range p.Doc.Entries {
+		ra := e.Resolved[0]
+		ca := CheckedAnchor{Entry: e, Anchor: ra}
+		switch {
+		case len(ra.Views) > 0:
+			v := ra.Views[len(ra.Views)-1]
+			ca.Status, ca.Note = v.Status, v.Note
+		case ra.Plan != nil:
+			ca.Status, ca.Note = "found", "the plan is here"
+		default:
+			ca.Status, ca.Note = "not-read", ra.Note
+		}
+		out.Anchors = append(out.Anchors, ca)
+	}
+	return out
 }

@@ -11,6 +11,7 @@ export type PageKind =
   | "place"
   | "lens"
   | "snapshot"
+  | "walkthrough"
   | "guide"
   | "list"
   | "document";
@@ -47,6 +48,7 @@ export function pageKind(main: Item | undefined, header: Item | undefined): { ki
   if (p("entry") && p("head")) return { kind: "asBuilt" };
   if (p("entry") && p("name") && p("date")) return { kind: "plan" };
   if (p("snapshotView")) return { kind: "snapshot" };
+  if (p("excerptCount")) return { kind: "walkthrough" };
   if (p("restsOn") || p("change")) return { kind: "guide" };
   if (p("itemCount") && p("file")) return { kind: "lens" };
   if (p("name") && p("kind") && (p("file") || p("symbol"))) return { kind: "place" };

@@ -185,7 +185,7 @@ function Evidence({ item }: { item: Item }) {
 
 const shown = [
   "title", "file", "at", "taken", "takenDate", "snapshotView", "viewSource", "intro", "itemCount",
-  "codeCount", "unexplained", "evidence", "closing", "since", "earlier",
+  "codeCount", "unexplained", "evidence", "closing", "since", "earlier", "walkthrough",
 ];
 
 function ViewPage({ item }: RendererProps) {
@@ -196,6 +196,8 @@ function ViewPage({ item }: RendererProps) {
   const against = evidence.filter(isAgainst).length;
   const since = all(item, "since");
   const earlier = items(item, "earlier");
+  // The view's long forms (drill): view, then walkthrough, then code.
+  const walkthroughs = all(item, "walkthrough");
   const view = all(item, "snapshotView")[0];
   return (
     <article className="max-w-4xl space-y-4">
@@ -233,6 +235,21 @@ function ViewPage({ item }: RendererProps) {
         </section>
       )}
       <Prose item={item} name="intro" />
+      {walkthroughs.length > 0 && (
+        <section className="space-y-0.5 text-detail">
+          <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">Walk through it</p>
+          <ul className="space-y-0.5">
+            {walkthroughs.map((w, i) =>
+              w.kind === "value" && (
+                <li key={i} {...asStop}>
+                  <HyperLink href={w.value} className="font-medium text-sky-800 hover:underline">{w.element.textContent}</HyperLink>
+                  <span className="ml-2 text-label text-ink-faint">{beside(w.element)}</span>
+                </li>
+              )
+            )}
+          </ul>
+        </section>
+      )}
       <ol className="space-y-1">{evidence.map((ev, i) => <Evidence key={i} item={ev} />)}</ol>
       <Prose item={item} name="closing" />
       {earlier.length > 0 && (

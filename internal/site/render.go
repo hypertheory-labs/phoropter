@@ -45,6 +45,9 @@ func RenderSite(s *Site, guide Guide) []Page {
 	for _, sn := range s.Snapshots {
 		pages = append(pages, SnapshotPage(s, sn))
 	}
+	for _, w := range s.Walkthroughs {
+		pages = append(pages, WalkthroughPage(s, w))
+	}
 	pages = append(pages, GuidesPage(s))
 	for _, g := range s.Guides {
 		pages = append(pages, GuidePage(s, g))

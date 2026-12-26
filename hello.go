@@ -150,7 +150,7 @@ func comeDue(s *site.Site, root, url string, now time.Time) []string {
 // having weighed the view; an edit since hasn't been weighed, whoever made it.
 func editedSinceTake(s *site.Site, root string) []string {
 	dirty := map[string]bool{}
-	if out, err := git(root, "status", "--porcelain", "--", "snapshots/"); err == nil {
+	if out, err := git(root, "status", "--porcelain", "-uno", "--", "snapshots/"); err == nil {
 		for _, l := range strings.Split(out, "\n") {
 			if len(l) > 3 {
 				dirty[strings.TrimSpace(l[3:])] = true
@@ -158,27 +158,34 @@ func editedSinceTake(s *site.Site, root string) []string {
 		}
 	}
 	var edited []string
+	files := []string{}
 	for _, sn := range s.Snapshots {
+		files = append(files, sn.File)
+	}
+	for _, w := range s.Walkthroughs {
+		files = append(files, w.File)
+	}
+	for _, file := range files {
 		var after []string
-		if since := weighedAt(root, sn.File); since != "" {
-			if log, err := git(root, "log", "--format=%h", since+"..HEAD", "--", sn.File); err == nil {
+		if since := weighedAt(root, file); since != "" {
+			if log, err := git(root, "log", "--format=%h", since+"..HEAD", "--", file); err == nil {
 				after = strings.Fields(log)
 			}
 		}
-		if len(after) == 0 && !dirty[sn.File] {
+		if len(after) == 0 && !dirty[file] {
 			continue
 		}
 		how := after
-		if dirty[sn.File] {
+		if dirty[file] {
 			how = append(how, "not yet committed")
 		}
-		edited = append(edited, fmt.Sprintf("`%s` (%s)", sn.File, strings.Join(how, ", ")))
+		edited = append(edited, fmt.Sprintf("`%s` (%s)", file, strings.Join(how, ", ")))
 	}
 	if len(edited) == 0 {
 		return nil
 	}
 	sort.Strings(edited)
-	return []string{fmt.Sprintf("%s edited after %s take, not weighed since: %s. Weigh each edit: does it contradict the view, extend it, go unsupported, or leave something out? Then retake the view, or commit what the weighing found with a "+"`Weighed: <file>`"+" trailer.", plural(len(edited), "view"), map[bool]string{true: "its", false: "their"}[len(edited) == 1], strings.Join(edited, "; "))}
+	return []string{fmt.Sprintf("%s edited after %s take, not weighed since: %s. Weigh each edit: does it contradict the view, extend it, go unsupported, or leave something out? Then retake the view, or commit what the weighing found with a "+"`Weighed: <file>`"+" trailer.", map[bool]string{true: "1 view or walkthrough", false: fmt.Sprintf("%d views and walkthroughs", len(edited))}[len(edited) == 1], map[bool]string{true: "its", false: "their"}[len(edited) == 1], strings.Join(edited, "; "))}
 }
 
 // weighedAt: the last commit that weighed a view whole: the one that last set
