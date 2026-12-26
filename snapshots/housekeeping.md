@@ -1,23 +1,19 @@
 ---
-at: ff05f47
+at: eb1e087
 ---
 
 # Housekeeping: what's owed, and what we're watching
 
-**View (Claude, the third take, the round of 2026-12-26; before that the rounds of 2026-12-23 and 2026-12-22, solid-ground):**
+**View (Claude, the third take, the round of 2026-12-26, retaken the same day when barracan made deferrals streams; before that the rounds of 2026-12-23 and 2026-12-22, solid-ground):**
 this round put a day's thinking about views to work, and paid the oldest debt. A view is kept for
 its alarm, and the guide's Views section now says so, with explanation sent to walkthroughs and
 guides (camlet). `lenses.tsx` is split into six parts, re-exported, after two takes of being put off,
 which answers the first take's guess, made in the view where nothing could answer it: a deferral
 listed twice running got done first. What only this view held, found by asking a fresh agent to
 regenerate it from plans and code, is now in a plan. Every view is weighed against the alarm in a
-lens for Jeff, keyboard claim by claim; retirements wait for his read. Still owed, each since the
-round that first left it: the library's and a text box's keys outside the key table, and the styling
-of Plans and Code for the styling instance (both since solid-ground); the build's last per-quote
-questions, 2 seconds each, and capitals with `$` as keys (both since 2026-12-23); and from this round,
-the views' retirements after Jeff's read, deferral streams as a draft, walkthroughs that serve no
-view (a revisit of drill), hello's count of what's due on the status line, and software-center's auth
-view, which doesn't reach `Auth.cs`.
+lens for Jeff, keyboard claim by claim; retirements wait for his read. Still owed is what `deferred/` lists as standing (barracan): eight today, each a Decline with what
+would bring it back, restated from the rounds that first left them, so a fresh agent reads the same
+list this view does.
 
 **Read this when** `phoropter hello` says a round is due, or someone says "we should do some
 housekeeping". How a round goes is the guide's ("Housekeeping"); this is what's owed and watched.
@@ -56,5 +52,7 @@ center's auth view reaches its files without a grep (tricotine: held as worded, 
     Due 2026-12-30.
 - `plans/2026-12-23-tobine.md › Gathering for a lens no longer reaches for the palette`
     Due 2026-12-30.
+- `plans/2026-12-26-barracan.md`
+    What's owed, as deferrals with Until lines; `deferred/` lists them.
 - `published/guide.md › Working with plans › Housekeeping`
     How a round goes, which this view no longer says.
