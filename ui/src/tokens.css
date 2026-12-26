@@ -11,8 +11,14 @@
   --ground-hue: 60;
   --ground-tint: 0.12;
 }
-:root[data-ground="session"] { --ground-hue: 245; --ground-tint: 1; }
-:root[data-ground="draft"] { --ground-hue: 75; --ground-tint: 1; }
+:root[data-ground="session"] {
+  --ground-hue: 245;
+  --ground-tint: 1;
+}
+:root[data-ground="draft"] {
+  --ground-hue: 75;
+  --ground-tint: 1;
+}
 
 :root {
   --ground-soft: oklch(94% calc(0.045 * var(--ground-tint)) var(--ground-hue));
@@ -20,15 +26,21 @@
   --ground-line: oklch(76% calc(0.09 * var(--ground-tint)) var(--ground-hue));
   --ground-edge: oklch(60% calc(0.13 * var(--ground-tint)) var(--ground-hue));
   --ground-ink: oklch(28% calc(0.06 * var(--ground-tint)) var(--ground-hue));
-  --ground-ink-soft: oklch(45% calc(0.05 * var(--ground-tint)) var(--ground-hue));
+  --ground-ink-soft: oklch(
+    45% calc(0.05 * var(--ground-tint)) var(--ground-hue)
+  );
 }
 :root.dark {
   --ground-soft: oklch(28% calc(0.05 * var(--ground-tint)) var(--ground-hue));
-  --ground-strong: oklch(42% calc(0.085 * var(--ground-tint)) var(--ground-hue));
+  --ground-strong: oklch(
+    42% calc(0.085 * var(--ground-tint)) var(--ground-hue)
+  );
   --ground-line: oklch(50% calc(0.09 * var(--ground-tint)) var(--ground-hue));
   --ground-edge: oklch(65% calc(0.13 * var(--ground-tint)) var(--ground-hue));
   --ground-ink: oklch(97% calc(0.02 * var(--ground-tint)) var(--ground-hue));
-  --ground-ink-soft: oklch(77% calc(0.04 * var(--ground-tint)) var(--ground-hue));
+  --ground-ink-soft: oklch(
+    77% calc(0.04 * var(--ground-tint)) var(--ground-hue)
+  );
 }
 
 /* The utilities: bg-ground-strong, text-ground-ink, border-ground-line, ring-ground-edge. */
@@ -62,20 +74,32 @@
 @layer base {
   /* Light text on dark looks heavier than it is, and macOS thickens it further. This draws it at
      its own weight; dark text on light keeps the system's way. */
-  :root.dark { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  ::placeholder { color: var(--ink-faint); opacity: 1; }
+  :root.dark {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::placeholder {
+    color: var(--ink-faint);
+    opacity: 1;
+  }
 }
 
 /* The preview column: what the cursor's on, before you step into it. Its surface sinks part of the
    way to the gutter behind the panels; its words keep their full colour, since you're reading
    them to decide. */
 :root {
-  --preview: color-mix(in oklab, var(--color-white) 65%, var(--color-stone-300));
-  --preview-turn: 5deg;   /* how far it turns away, on the edge nearest the list; 0deg is flat */
-  --preview-scale: 0.96;  /* its size; 1 is a column's */
+  --preview: color-mix(
+    in oklab,
+    var(--color-white) 65%,
+    var(--color-stone-300)
+  );
+  --preview-turn: 5deg; /* how far it turns away, on the edge nearest the list; 0deg is flat */
+  --preview-scale: 1; /* its size; 1 is a column's */
   --preview-swing: 200ms; /* how long it takes to swing into place */
 }
-@theme inline { --color-preview: var(--preview); }
+@theme inline {
+  --color-preview: var(--preview);
+}
 
 /* The page strip: the trail as little pages along the bottom. The page you're on is the cursor's
    blue, since both say "you are here"; it's also the one dark page among light ones (light among
@@ -83,8 +107,8 @@
 :root {
   --page-here: oklch(50% 0.13 243);
   --page-here-ink: oklch(99% 0.005 243);
-  --page-grow: 1.5;       /* the page under the mouse; 1 is no growing */
-  --page-grow-near: 1.2;  /* the pages either side of it */
+  --page-grow: 1.5; /* the page under the mouse; 1 is no growing */
+  --page-grow-near: 1.2; /* the pages either side of it */
   --page-swing: 120ms;
 }
 :root.dark {
