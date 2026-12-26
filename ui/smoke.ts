@@ -65,6 +65,16 @@ async function addresses(): Promise<[string, string][]> {
   const file = /href="(?:\.\.\/)*(files\/[^"]+\/)"/.exec(files)?.[1];
   if (plan) out.push(["a plan, three deep", `/s/?face=gathering&${p("plans/", plan, ...(file ? [file] : []))}`]);
   if (file) out.push(["a file page", `/s/${file}`]);
+  // A walkthrough, from a view that lists one (drill), as the trail reaches it.
+  const views = await (await fetch(`${base}/snapshots/`)).text();
+  for (const m of views.matchAll(/href="(?:\.\.\/)*(snapshots\/[^"/]+\/)"/g)) {
+    const page = await (await fetch(`${base}/${m[1]}`)).text();
+    const walk = /rel="walkthrough"[^>]*href="(?:\.\.\/)*(snapshots\/walkthroughs\/[^"]+\/)"/.exec(page)?.[1];
+    if (walk) {
+      out.push(["a view and its walkthrough", `/s/?face=gathering&${p("@views", m[1], walk)}`]);
+      break;
+    }
+  }
   return out;
 }
 
