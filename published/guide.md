@@ -448,6 +448,44 @@ question, and a person signs the answer.
 - **A mission statement.** Larger views are named once their parts exist, not first.
 - **A score.** There's no threshold to stay under, only a view to look back at.
 
+## Starting a session
+
+`phoropter hello` is the first thing to run, by an agent or a person: the pointer `init`
+prints for the agent's instructions file says so. It prints how we work here, how you
+work, what's come due, and where the site is served, and writes nothing.
+
+**How we work here** is `snapshots/how-we-work.md`: the first plan, "How we work here",
+and its revisits, folded into a view. Converting the first plan takes it, so it's there
+from the first day, and every revisit of that plan retakes it.
+
+**How you work** is `how-i-work.md` in phoropter's settings folder
+(`~/.config/phoropter/`, or under `$XDG_CONFIG_HOME`). It's a person's, not a
+repository's: a few lines of prose, read by any agent in any repository through `hello`,
+and phoropter never parses it. What goes in it is which practices you use and how you like
+to be worked with: "ask me for a lens of what to review", "end the day with a draft and a
+lens of what we did", "recommend one thing and do it; no menus of options". What a team
+agrees on goes in how-we-work instead, through a plan.
+
+**What's come due** is what phoropter can see from the record: a draft that's up, a
+housekeeping round that's due, guesses that came due since the last round, and commits
+since the last `Plan:` trailer (work that was done without a plan, which can still get one,
+sourced as reconstructed).
+
+## Housekeeping
+
+Plans pile up, guesses come due, and views fall behind the code. A housekeeping round is
+a clean-up done as plans. It runs the checks the guesses named (a command, or a period such
+as "after a week"), asks the people here the ones only use can answer, all in one batch,
+and answers them in one plan. Then it retakes `snapshots/housekeeping.md`: that take is the
+round's tour, in reading order, and it carries every deferral still standing, with the
+round it's from, and the guesses being watched. How far behind it is counts the plans since
+it was taken.
+
+Housekeeping is part of working this way, not an option; a repository says only how often,
+in how-we-work. Converting the first plan takes the first housekeeping view, watching that
+plan's own guesses. `phoropter hello` says when a round is due: two weeks since the last,
+a dozen plans since, or guesses waiting.
+
 ## Guides
 
 A guide is how we do something here, in the present tense, for whoever reads it: a

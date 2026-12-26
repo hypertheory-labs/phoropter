@@ -29,6 +29,9 @@ pace with the work, not coverage.
   (and the next context) starts from a decision in progress, like a failing test left
   before stepping away (Jeff). An invitation, not a quota: a day with nothing open ends
   without one.
+- **Start with `./bin/phoropter hello`** (vicuna): how we work here, how Jeff works
+  (`~/.config/phoropter/how-i-work.md`, his), and what's come due, which covers the two
+  checks below.
 - **Redecorating:** at the start of a session, look at commits since the last one with a
   `Plan:` trailer. Unplanned ones that `affected --since` says touch anchored ground are
   worth one friendly line ("you redecorated: these entries"), and an offer to write the

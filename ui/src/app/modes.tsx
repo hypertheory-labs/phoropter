@@ -323,6 +323,7 @@ function Faces({ work, words, focus }: { work: Work; words: string; focus?: stri
  * (serge), the repository and the guide from the record's own links, and the record itself. */
 function Gear() {
   const [open, setOpen] = useState(false);
+  const [hello, setHello] = useState(false);
   const home = useQuery(pageQuery("local", ""));
   const links = home.data?.page.links ?? [];
   const repository = links.find((l) => l.rel.includes("repository"));
@@ -335,12 +336,82 @@ function Gear() {
       </button>
       {open && (
         <span className="absolute bottom-full right-0 mb-1.5 flex w-56 flex-col rounded-lg border border-stone-300 bg-white p-1.5 shadow-xl" onClick={() => setOpen(false)}>
+          <button type="button" className={item} onClick={() => setHello(true)}>hello: how we work, how you work, what's due</button>
           <a className={item} href="/" target="_blank" rel="noreferrer">the record <Icon name="external" /></a>
           {guide && <Link className={item} to="/s/$" params={{ _splat: resolvePath("", guide.href) }}>the guide</Link>}
           {repository && <a className={item} href={repository.href} target="_blank" rel="noreferrer">the repository <Icon name="external" /></a>}
           <a className={item} href="/s/credits" target="_blank" rel="noreferrer">credits for the icons <Icon name="external" /></a>
           <a className={item} href="/s/licenses.txt" target="_blank" rel="noreferrer">licences: fonts, code colours <Icon name="external" /></a>
         </span>
+      )}
+      {hello && <Hello onClose={() => setHello(false)} />}
+    </span>
+  );
+}
+
+/** What `phoropter hello` prints (vicuna), from the site being served: how we work here, how you
+ * work, what's come due, and where it's served. Esc or a click outside closes it. */
+function Hello({ onClose }: { onClose: () => void }) {
+  const text = useQuery({
+    queryKey: ["hello"],
+    queryFn: async () => {
+      const res = await fetch("/api/hello");
+      if (!res.ok) throw new Error(await res.text());
+      return res.text();
+    },
+    staleTime: 0,
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    addEventListener("keydown", onKey, true);
+    return () => removeEventListener("keydown", onKey, true);
+  }, []);
+  return (
+    <span className="fixed inset-0 z-50 flex items-start justify-center bg-stone-900/45 p-6 pt-[8vh] text-left" onClick={onClose} data-hello>
+      <span
+        className="block max-h-[80vh] w-[min(52rem,100%)] overflow-y-auto rounded-lg border border-ground-edge bg-white p-6 text-detail text-ink shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {text.isPending && <span className="text-ink-faint">Asking phoropter…</span>}
+        {text.error && <span className="text-rose-700">{text.error.message}</span>}
+        {text.data && <HelloText text={text.data} />}
+        <span className="mt-4 block text-label text-ink-faint">The same as <code>phoropter hello</code> at a terminal. esc closes it.</span>
+      </span>
+    </span>
+  );
+}
+
+/** Hello's markdown, as little of it as it uses: headings, items, a quote, code and addresses. */
+function HelloText({ text }: { text: string }) {
+  const inline = (line: string) =>
+    line.split(/(`[^`]+`|https?:\/\/\S+[^\s.,;)])/).map((part, i) =>
+      part.startsWith("`")
+        ? <code key={i} className="font-mono text-label">{part.slice(1, -1)}</code>
+        : /^https?:/.test(part)
+        ? <a key={i} href={part} className="text-sky-800 hover:underline">{part}</a>
+        : part
+    );
+  return (
+    <span className="block space-y-2">
+      {text.split("\n").filter((l) => l.trim()).map((line, i) =>
+        // Only hello's own first line is a title; a heading in the person's file sits under hello's.
+        line.startsWith("# ") && i === 0
+          ? <span key={i} className="block text-title font-semibold">{inline(line.slice(2))}</span>
+          : line.startsWith("# ")
+          ? <span key={i} className="block font-semibold">{inline(line.slice(2))}</span>
+          : line.startsWith("## ")
+          ? <span key={i} className="block pt-2 text-heading font-semibold">{inline(line.slice(3))}</span>
+          : line.startsWith("- ")
+          ? <span key={i} className="block pl-4 -indent-3 leading-snug">• {inline(line.slice(2))}</span>
+          : line.startsWith("> ")
+          ? <span key={i} className="block border-l-2 border-ground-edge pl-3 text-ink-soft">{inline(line.slice(2))}</span>
+          : <span key={i} className="block whitespace-pre-wrap">{inline(line)}</span>
       )}
     </span>
   );

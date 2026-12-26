@@ -34,7 +34,8 @@ type Bookmark struct {
 	URL   string `json:"url"`
 }
 
-func configDir() string {
+// ConfigDir is where a person's own files are: settings, and how-i-work.md (vicuna).
+func ConfigDir() string {
 	if d := os.Getenv("XDG_CONFIG_HOME"); d != "" {
 		return d
 	}
@@ -46,7 +47,7 @@ func (w *Workshop) settingsPath() string {
 	if w.Settings != "" {
 		return w.Settings
 	}
-	return filepath.Join(configDir(), "phoropter", "settings.json")
+	return filepath.Join(ConfigDir(), "phoropter", "settings.json")
 }
 
 // ReadSettings reads the file, the old one when the new isn't there yet, or
@@ -55,7 +56,7 @@ func (w *Workshop) ReadSettings() (Settings, error) {
 	s := Settings{Bookmarks: []Bookmark{}, Renderers: map[string]string{}}
 	paths := []string{w.settingsPath()}
 	if w.Settings == "" {
-		paths = append(paths, filepath.Join(configDir(), "phoropter-ui", "settings.json"))
+		paths = append(paths, filepath.Join(ConfigDir(), "phoropter-ui", "settings.json"))
 	}
 	for _, p := range paths {
 		b, err := os.ReadFile(p)

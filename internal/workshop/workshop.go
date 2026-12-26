@@ -29,6 +29,8 @@ type Workshop struct {
 	Settings string // the settings file's path; "" for the default
 	// Local is the record's own site for the sites list: its title and URL.
 	LocalTitle, LocalURL string
+	// Hello is what `phoropter hello` prints, from the site being served (vicuna).
+	Hello func() string
 }
 
 func New(dir, title string) *Workshop {
@@ -56,6 +58,7 @@ func (w *Workshop) Stale(r *http.Request) bool {
 func (w *Workshop) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/sites", w.handleSites)
+	mux.HandleFunc("GET /api/hello", w.handleHello)
 	mux.HandleFunc("GET /api/settings", w.handleGetSettings)
 	mux.HandleFunc("PUT /api/settings", w.handlePutSettings)
 	mux.HandleFunc("POST /api/files", w.handleFiles)
@@ -134,4 +137,14 @@ func writeInDrafts(path string, data []byte, perm os.FileMode) error {
 		return refuse(400, path+" is a link; the workshop writes only files of its own.")
 	}
 	return os.WriteFile(path, data, perm)
+}
+
+// handleHello: hello's text, for the workshop's "more" (vicuna).
+func (w *Workshop) handleHello(rw http.ResponseWriter, r *http.Request) {
+	if w.Hello == nil {
+		fail(rw, 404, "hello isn't available here")
+		return
+	}
+	rw.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+	rw.Write([]byte(w.Hello()))
 }

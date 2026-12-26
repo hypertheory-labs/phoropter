@@ -6,7 +6,7 @@ base: {{.Base}}
 
 This repository records its decisions as plans: what we decided, what we turned down,
 and what we guessed, each with its reason. `phoropter guide` prints the format. This is
-the first plan, and it's about us, not the code: how the person and the agent working
+the first plan, and it's about us, not the code: how the people and agents working
 here go about it. Every entry below is phoropter's default. Change any of them by
 answering its prompt, or annotate anything else. Whatever you leave alone converts as it
 is, since silence means proceed. When in doubt, keep the default. If it causes friction
@@ -43,10 +43,12 @@ the agent isn't confident, or when the person would want to follow along before 
 code exists. It's never permission. It's a chance to understand before the work, when
 changing direction costs a conversation.
 
-### Question: Who reads drafts here, and how much do you want to see first?
-**If unanswered:** the agent decides by how thin the understanding is, and says when it's
-skipping a draft. Someone new to the code, or to this way of working, might want a draft
-for nearly everything for a while. Say so, and the agent will.
+### Question: Who reads drafts here?
+**If unanswered:** whoever the work is for, and the agent decides by how thin the
+understanding is, saying when it's skipping a draft. How much each person wants to see
+first is theirs, not the team's: someone new to the code, or to this way of working, might
+want a draft for nearly everything for a while, and says so in their own `how-i-work.md`
+(`phoropter hello` shows where it is).
 
 ## Decision: A draft is written for you, the plan for whoever comes later
 
@@ -58,11 +60,12 @@ there: a teammate next year, or you, after a break.
 
 **Because (phoropter's default):** "Want to look at this draft?", "I think we can skip
 the draft, here's the plan", "Want to have a look, or should I just do it?" This is how
-a pair talks anyway. A draft isn't a gate, a plan isn't a sign-off, and the agent isn't
-here to enforce the format. A pair that skips a draft hasn't broken anything.
+a person and an agent talk anyway. A draft isn't a gate, a plan isn't a sign-off, and the
+agent isn't here to enforce the format. Skipping a draft hasn't broken anything.
 
 ### Affirm: Should the agent ask before converting a draft?
-**If unanswered:** no. It converts when the pair seems confident, and says that it did.
+**If unanswered:** no. It converts when the person and the agent seem confident, and says
+that it did.
 
 ## Decision: The agent names an approach not taken, sized to the work
 
@@ -126,6 +129,26 @@ work touches code no plan explains,{{end}} the agent offers a little archaeology
 code in service of, and what would have made it this way? If you care, that becomes a
 plan deciding "we keep this" (or not), with the alternatives as Declines. It's a
 decision made now, not one pretended from back then.
+
+## Decision: Housekeeping, on a rhythm
+
+**Because (phoropter's default):** plans pile up, guesses come due, and views fall behind
+the code. A housekeeping round is a clean-up done as plans: it runs the checks the guesses
+named, asks the people here the ones only use can answer, in one batch, and answers them in
+one plan; then it retakes `snapshots/housekeeping.md`, which carries every deferral still
+standing and the guesses being watched. `phoropter hello` says when one is due.
+
+### Question: How often does housekeeping happen here?
+**If unanswered:** when `phoropter hello` says something's come due, and at least every
+two weeks of work.
+
+## Decision: Converting this plan takes the first two views
+
+**Because (phoropter's default):** a place to look should exist from the first day, and
+the first take is the baseline every later one is read against. When this plan converts,
+the agent takes `snapshots/how-we-work.md`, this plan's decisions as a view, and
+`snapshots/housekeeping.md`, watching this plan's guesses, as `phoropter guide` says
+views are taken. A revisit of this plan retakes how-we-work in the same work.
 
 ## Guess: Silence means proceed works for us
 **Disproved if:** within the first few drafts, something converts that one of us

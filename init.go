@@ -61,11 +61,10 @@ func look(root string) seen {
 // from the first plan.
 const pointer = `## Plans (phoropter)
 
-This repository records its decisions as plans. ` + "`phoropter guide`" + ` prints the
-format. The first plan, "How we work here" (the oldest in ` + "`plans/`" + `, or
-` + "`drafts/plan.draft.md`" + ` until it converts), says how we work. Read both before
-other work. While the first plan is still a draft, offer to work through it with the
-person before anything else.`
+This repository records its decisions as plans. Run ` + "`phoropter hello`" + ` before other
+work: it says how we work here, how the person you're working with works, and what's
+come due. ` + "`phoropter guide`" + ` prints the format. While the first plan is still a draft,
+offer to work through it with the person before anything else.`
 
 const draftPath = "drafts/plan.draft.md"
 
@@ -98,7 +97,7 @@ func writeFirstDraft(root, base string, isNew bool) error {
 func initWalkthrough(root, url string, plans int, saw seen) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Wrote %s: this repository's first plan, as a draft.\n\n", draftPath)
-	b.WriteString("It's about how you and your agent work here, not the code. Every entry is\n" +
+	b.WriteString("It's about how people and their agents work here, not the code. Every entry is\n" +
 		"phoropter's default. Answer a prompt or annotate anything you'd change; whatever\n" +
 		"you leave alone converts as it is.\n")
 	if saw.isNew() {
@@ -133,7 +132,9 @@ func initWalkthrough(root, url string, plans int, saw seen) string {
 	}
 	b.WriteString("\n3. Annotate what you'd change, then work the draft with your agent. When\n" +
 		"   you're both confident, it converts into plans/, and that's your first plan.\n" +
-		"   Silence means proceed. phoropter guide explains drafts and notes.\n")
+		"   Silence means proceed. phoropter guide explains drafts and notes.\n" +
+		"\n4. How you like to work yourself goes in " + tilde(howIWorkPath()) + ", not here:\n" +
+		"   it's yours, and phoropter hello shows it to any agent in any repository.\n")
 	return b.String()
 }
 

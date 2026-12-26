@@ -118,15 +118,15 @@ them itself:
 ```markdown
 ## Plans (phoropter)
 
-This repository records its decisions as plans. `phoropter guide` prints the
-format. The first plan, "How we work here" (the oldest in `plans/`, or
-`drafts/plan.draft.md` until it converts), says how we work. Read both before
-other work. While the first plan is still a draft, offer to work through it with the
-person before anything else.
+This repository records its decisions as plans. Run `phoropter hello` before other
+work: it says how we work here, how the person you're working with works, and what's
+come due. `phoropter guide` prints the format. While the first plan is still a draft,
+offer to work through it with the person before anything else.
 ```
 
 Only the pointer is pasted, so only the pointer can go stale, and it names nothing that
-changes: the format comes from the binary, and the conventions from your own first plan.
+changes: the format comes from the binary, the conventions from your own first plan and its
+view, and each person's ways from their own `how-i-work.md`.
 If you pasted the longer block this section used to hold, replace it with the pointer
 and run `phoropter init`.
 

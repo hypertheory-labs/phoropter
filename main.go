@@ -41,6 +41,7 @@ import (
 	"runtime/debug"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"text/tabwriter"
 	"time"
@@ -67,6 +68,7 @@ var iconCredits []byte
 const usage = `usage:
   phoropter [path] [--at <commit>] [--port <n>]        serve the repository you're in: the record, and the workshop at /s/
             [--no-workshop]                            serve the record alone
+  phoropter hello [path]                               start here: how we work, how you work, and what's come due (writes nothing)
   phoropter init [path]                                write this repository's first plan, how you work here, as a draft
   phoropter doctor [path]                              say what this machine lacks for this repository, and the command for each
   phoropter build [path] [--at <commit>] [--out site] [--timings]  write the static site
@@ -89,7 +91,7 @@ func main() {
 	command := "serve"
 	if len(args) > 0 {
 		switch args[0] {
-		case "init", "doctor", "build", "index", "url", "check", "symbols", "affected", "adopt", "ui", "indexers", "guide", "version", "--version", "help", "-h", "--help":
+		case "hello", "init", "doctor", "build", "index", "url", "check", "symbols", "affected", "adopt", "ui", "indexers", "guide", "version", "--version", "help", "-h", "--help":
 			command, args = args[0], args[1:]
 		}
 	}
@@ -251,6 +253,12 @@ func main() {
 		affected(repo, root, files, *since, *at, *out, store)
 	case command == "symbols":
 		symbols(repo, root, target, *at, *scheme)
+	case command == "hello":
+		s, err := site.BuildSite(repo, *at, store)
+		if err != nil {
+			fail(err.Error())
+		}
+		fmt.Print(hello(s, root, servingURL(root), time.Now()))
 	case command == "check":
 		s, err := site.BuildSite(repo, *at, store)
 		if err != nil {
@@ -343,13 +351,22 @@ func main() {
 			os.WriteFile(file, append(info, '\n'), 0o644)
 		}
 		var ws http.Handler
+		var latest atomic.Pointer[site.Site]
 		if !*noWorkshop {
 			dist, _ := iofs.Sub(uiDist, "ui/dist")
-			ws = workshop.New(root, filepath.Base(root)).Serve(dist, iconCredits)
+			w := workshop.New(root, filepath.Base(root))
+			w.Hello = func() string {
+				if latest.Load() == nil {
+					return "Still building the site; ask again in a moment.\n"
+				}
+				return hello(latest.Load(), root, served.URL, time.Now())
+			}
+			ws = w.Serve(dist, iconCredits)
 		}
 		served, err := site.Serve(site.ServeOptions{Repo: repo, Ref: *at, Out: dir, Port: *port, ExactPort: portSet, Store: store, Guide: guide,
 			Front: func(record http.Handler) http.Handler { return workshop.Front(record, ws) },
 			OnRebuild: func(s *site.Site, pages int) {
+				latest.Store(s)
 				record(s.Generated.SHA)
 				fmt.Printf("rebuilt at %s: %d pages\n", s.Generated.Short, pages)
 				remind(s, store)
@@ -357,6 +374,7 @@ func main() {
 		if err != nil {
 			fail(err.Error())
 		}
+		latest.Store(served.Site)
 		record(served.Site.Generated.SHA)
 		fmt.Printf("%s at %s: %d pages\nserving %s\n", served.Site.RepoName, served.Site.Generated.Short, served.Pages, served.URL)
 		if ws != nil {
