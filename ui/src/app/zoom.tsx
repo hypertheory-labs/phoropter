@@ -9,7 +9,8 @@ import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { all, type Item, items, text } from "../microdata/microdata.ts";
 import { pageQuery, postJson, useSettings } from "./api.ts";
-import { HyperLink, sitePath, usePageContext } from "./links.tsx";
+import { HyperLink, PanelContext, sitePath, usePageContext } from "./links.tsx";
+import { faceFrom, stackFrom, stackHref } from "../renderers/session.tsx";
 import { CodeLine, highlight } from "./highlight.tsx";
 import { SafeHtml } from "./SafeHtml.tsx";
 import { kindLook, kindStripe } from "../renderers/marks.tsx";
@@ -337,6 +338,22 @@ function useStanding(t: ZoomTarget): Standing[] {
   });
 }
 
+/**
+ * Opening a page from enhance when it was opened over the trail (mooga): enhance closes and the page
+ * goes on the end of the trail, as a palette pick does. Undefined away from a trail.
+ */
+function useToTrail(): { open: (path: string) => void } | undefined {
+  const router = useRouter();
+  const location = useLocation();
+  const focus = useLensList().data?.focus;
+  const ctx = usePageContext();
+  const face = faceFrom(location.search);
+  const stack = stackFrom(location.search);
+  if (!ctx.local || location.pathname !== "/s/" || (!stack.length && face === "session" && !focus)) return undefined;
+  // The address is built fresh, so enhance's own part of it goes.
+  return { open: (path) => router.navigate({ href: stackHref("/s/", [...stack, path], face) }) };
+}
+
 function Card({ s, pinned, active, onActive, touched }: {
   s: Standing;
   pinned: boolean;
@@ -347,6 +364,7 @@ function Card({ s, pinned, active, onActive, touched }: {
 }) {
   const [open, setOpen] = useState(pinned);
   const [error, setError] = useState<string | undefined>();
+  const toTrail = useToTrail();
   const reason = s.entry ? all(s.entry, "reason")[0] : undefined;
   const c = kindStripe(s.kind);
   const here = s.here;
@@ -383,9 +401,11 @@ function Card({ s, pinned, active, onActive, touched }: {
         {reason && (
           <button type="button" className="text-sky-300 hover:underline" onClick={() => setOpen(!open)}>{open ? "hide why" : "why"}</button>
         )}
-        <HyperLink href={all(s.item, "url")[0]?.kind === "value" ? (all(s.item, "url")[0] as { value: string }).value : ""} className="hover:text-ink">
-          its plan <Icon name="external" />
-        </HyperLink>
+        <PanelContext.Provider value={toTrail}>
+          <HyperLink href={all(s.item, "url")[0]?.kind === "value" ? (all(s.item, "url")[0] as { value: string }).value : ""} className="hover:text-ink">
+            its plan{!toTrail && <> <Icon name="external" /></>}
+          </HyperLink>
+        </PanelContext.Provider>
         <button
           type="button"
           className="rounded bg-stone-700 px-1.5 text-ink hover:bg-stone-600"
