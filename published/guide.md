@@ -467,9 +467,17 @@ lens of what we did", "recommend one thing and do it; no menus of options". What
 agrees on goes in how-we-work instead, through a plan.
 
 **What's come due** is what phoropter can see from the record: a draft that's up, a
-housekeeping round that's due, guesses that came due since the last round, and commits
-since the last `Plan:` trailer (work that was done without a plan, which can still get one,
-sourced as reconstructed).
+housekeeping round that's due, guesses that came due since the last round, views edited
+after their take, and commits since the last `Plan:` trailer that touched a file an entry
+is anchored in (work done without a plan, which can still get one, sourced as
+reconstructed; a change nothing is anchored in is nobody's business).
+
+**A view edited after its take** hasn't been weighed, whoever edited it: a take is a claim
+of having weighed the whole view against the code at `at:`. Weighing an edit asks whether
+it contradicts the view, extends it (and what evidence there is), goes unsupported, or
+leaves something out. It ends in a retake, or, when the view as a whole wasn't weighed
+again, in a commit with a `Weighed: snapshots/<file>` trailer, so `at:` keeps saying how
+far behind the view really is.
 
 ## Housekeeping
 

@@ -138,10 +138,78 @@ func comeDue(s *site.Site, root, url string, now time.Time) []string {
 	if line := guessesDue(s, root, url, now); line != "" {
 		due = append(due, line)
 	}
-	if line := redecorated(root); line != "" {
+	due = append(due, editedSinceTake(s, root)...)
+	if line := redecorated(s, root); line != "" {
 		due = append(due, line)
 	}
 	return due
+}
+
+// editedSinceTake: views whose file changed after the commit that last set
+// their at:, or that have edits not yet committed (kasha). A take is a claim of
+// having weighed the view; an edit since hasn't been weighed, whoever made it.
+func editedSinceTake(s *site.Site, root string) []string {
+	dirty := map[string]bool{}
+	if out, err := git(root, "status", "--porcelain", "--", "snapshots/"); err == nil {
+		for _, l := range strings.Split(out, "\n") {
+			if len(l) > 3 {
+				dirty[strings.TrimSpace(l[3:])] = true
+			}
+		}
+	}
+	var edited []string
+	for _, sn := range s.Snapshots {
+		var after []string
+		if since := weighedAt(root, sn.File); since != "" {
+			if log, err := git(root, "log", "--format=%h", since+"..HEAD", "--", sn.File); err == nil {
+				after = strings.Fields(log)
+			}
+		}
+		if len(after) == 0 && !dirty[sn.File] {
+			continue
+		}
+		how := after
+		if dirty[sn.File] {
+			how = append(how, "not yet committed")
+		}
+		edited = append(edited, fmt.Sprintf("`%s` (%s)", sn.File, strings.Join(how, ", ")))
+	}
+	if len(edited) == 0 {
+		return nil
+	}
+	sort.Strings(edited)
+	return []string{fmt.Sprintf("%s edited after %s take, not weighed since: %s. Weigh each edit: does it contradict the view, extend it, go unsupported, or leave something out? Then retake the view, or commit what the weighing found with a "+"`Weighed: <file>`"+" trailer.", plural(len(edited), "view"), map[bool]string{true: "its", false: "their"}[len(edited) == 1], strings.Join(edited, "; "))}
+}
+
+// weighedAt: the last commit that weighed a view whole: the one that last set
+// its at: (a take), or a later one carrying a `Weighed: <file>` trailer, which
+// weighs an edit without claiming to have weighed the whole view again.
+func weighedAt(root, file string) string {
+	take, _ := git(root, "log", "-1", "--format=%H", "-G^at: ", "--", file)
+	weighed, _ := git(root, "log", "-1", "--format=%H", "-F", "--grep=Weighed: "+file)
+	take, weighed = strings.TrimSpace(take), strings.TrimSpace(weighed)
+	if weighed == "" || take == "" {
+		return take
+	}
+	if _, err := git(root, "merge-base", "--is-ancestor", take, weighed); err == nil {
+		return weighed
+	}
+	return take
+}
+
+// anchoredFiles: each file some entry is anchored in, at it or at a symbol
+// defined in it, with how many entries.
+func anchoredFiles(s *site.Site) map[string]int {
+	files := map[string]int{}
+	for _, p := range s.Places {
+		switch {
+		case p.Kind == "file":
+			files[p.Full] += len(p.Refs)
+		case p.Definition != nil:
+			files[p.Definition.File] += len(p.Refs)
+		}
+	}
+	return files
 }
 
 func housekeeping(s *site.Site, root string, now time.Time) string {
@@ -224,9 +292,11 @@ func guessesDue(s *site.Site, root, url string, now time.Time) string {
 	return fmt.Sprintf("%s came due since the last housekeeping round, a week after their plans: %s%s. %s; a housekeeping round asks them in one batch.", plural(len(titles), "open guess"), strings.Join(shown, "; "), more, where)
 }
 
-// redecorated: commits since the last one with a Plan: trailer, leaving out
-// those that only touch drafts/ or shelf/.
-func redecorated(root string) string {
+// redecorated: commits since the last one with a Plan: trailer that touch a
+// file an entry is anchored in (kasha). Plans and views are the check above;
+// a change nothing claims anything about is nobody's business.
+func redecorated(s *site.Site, root string) string {
+	anchored := anchoredFiles(s)
 	last, err := git(root, "log", "-1", "--format=%H", "--grep=^Plan: ")
 	last = strings.TrimSpace(last)
 	if err != nil || last == "" {
@@ -237,6 +307,7 @@ func redecorated(root string) string {
 		return ""
 	}
 	var unplanned []string
+	touched := map[string]bool{}
 	for _, c := range strings.Split(out, "\x00")[1:] {
 		lines := strings.Fields(c)
 		if len(lines) == 0 {
@@ -244,8 +315,8 @@ func redecorated(root string) string {
 		}
 		counts := false
 		for _, f := range lines[1:] {
-			if !strings.HasPrefix(f, "drafts/") && !strings.HasPrefix(f, "shelf/") {
-				counts = true
+			if anchored[f] > 0 && !strings.HasPrefix(f, "plans/") && !strings.HasPrefix(f, "snapshots/") {
+				counts, touched[f] = true, true
 			}
 		}
 		if counts {
@@ -256,7 +327,12 @@ func redecorated(root string) string {
 		return ""
 	}
 	short, _ := git(root, "rev-parse", "--short", last)
-	return fmt.Sprintf("%s since the last with a `Plan:` trailer (%s). `phoropter affected --since %s` says which entries they touch; if any, offer to write the plan, sourced as reconstructed.", plural(len(unplanned), "commit"), strings.Join(unplanned, ", "), strings.TrimSpace(short))
+	var files []string
+	for f := range touched {
+		files = append(files, fmt.Sprintf("`%s`", f))
+	}
+	sort.Strings(files)
+	return fmt.Sprintf("%s since the last with a `Plan:` trailer (%s) touched files entries are anchored in: %s. `phoropter affected --since %s` says which entries; offer to write the plan afterwards, sourced as reconstructed, and nothing more.", plural(len(unplanned), "commit"), strings.Join(unplanned, ", "), strings.Join(files, ", "), strings.TrimSpace(short))
 }
 
 func git(root string, args ...string) (string, error) {

@@ -29,7 +29,7 @@ func TestHelloSaysHowWeWorkHowYouWorkAndWhatsDue(t *testing.T) {
 	}
 	git("2026-01-01T12:00:00Z", "init", "-q")
 	write("src.txt", "one\n")
-	write("plans/2026-01-01-alpha.md", "---\nbase: HEAD\n---\n\n# How we work here\n\n## Decision: Plans first\n\n**Because (t):** a test.\n\n## Guess: Silence means proceed works for us\n**Disproved if:** it doesn't.\n")
+	write("plans/2026-01-01-alpha.md", "---\nbase: HEAD\n---\n\n# How we work here\n\n## Decision: Plans first\n- where: `src.txt`\n\n**Because (t):** a test.\n\n## Guess: Silence means proceed works for us\n**Disproved if:** it doesn't.\n")
 	git("2026-01-01T12:00:00Z", "add", ".")
 	git("2026-01-01T12:00:00Z", "commit", "-q", "-m", "alpha\n\nPlan: plans/2026-01-01-alpha.md")
 	first := git("2026-01-01T12:00:00Z", "rev-parse", "HEAD")
@@ -42,6 +42,14 @@ func TestHelloSaysHowWeWorkHowYouWorkAndWhatsDue(t *testing.T) {
 	git("2026-01-02T12:00:00Z", "commit", "-q", "-m", "views\n\nPlan: plans/2026-01-01-alpha.md")
 	write("src.txt", "two\n")
 	git("2026-01-03T12:00:00Z", "commit", "-qam", "a quick fix")
+	// A change nothing is anchored in is nobody's business (kasha).
+	write("theseus.css", "a { color: red }\n")
+	git("2026-01-03T13:00:00Z", "add", "theseus.css")
+	git("2026-01-03T13:00:00Z", "commit", "-qm", "a tweak")
+	// A view edited after its take, and one with edits not yet committed.
+	write("snapshots/housekeeping.md", view("Housekeeping", "nothing's been cleaned up yet, and a person added this."))
+	git("2026-01-03T14:00:00Z", "commit", "-qam", "a person's sentence")
+	write("snapshots/how-we-work.md", view("How we work here", "plans come first, and silence means proceed.")+"\nAn edit in progress.\n")
 	write("drafts/plan.draft.md", "---\nbase: HEAD\n---\n\n# Next\n")
 
 	config := t.TempDir()
@@ -65,11 +73,18 @@ func TestHelloSaysHowWeWorkHowYouWorkAndWhatsDue(t *testing.T) {
 		"1 open guess came due since the last housekeeping round",
 		"Silence means proceed works for us (alpha)",
 		"1 commit since the last with a `Plan:` trailer",
+		"touched files entries are anchored in: `src.txt`.",
+		"2 views edited after their take, not weighed since: `snapshots/housekeeping.md` (",
+		"`snapshots/how-we-work.md` (not yet committed)",
 		"Not served here now.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("hello doesn't say %q:\n%s", want, out)
 		}
+	}
+
+	if strings.Contains(out, "theseus.css") {
+		t.Errorf("a commit touching nothing anchored was listed:\n%s", out)
 	}
 
 	// Without the person's file, it says where it would be and whose it is.
