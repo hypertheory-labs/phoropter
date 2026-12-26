@@ -358,8 +358,8 @@ named: which file, who writes it, and the guard that makes it safe.
 ```
 
 `at:` is the commit the view was taken at. The first paragraph is the view, with its
-source the way a reason has one; a view only the agent holds says so, like `(Claude,
-from the code, not yet read by Jeff)`. The source can hold parentheses if they're
+source the way a reason has one, like `(Claude, from the code)`: whose view it is, never who
+hasn't read it, since pushing a view is reading it. The source can hold parentheses if they're
 balanced, and `check` fails a snapshot whose first paragraph isn't a view, because its
 page won't show one. Then the evidence, one reference per line, each
 with a note under it if you like: an entry, a whole plan, another snapshot, or code (a

@@ -4,7 +4,7 @@ at: 06713a0
 
 # "Using phoropter" is phoropter's published guide, kept up as a partnership: a plan is read as written, and the rest changes under every repository unrecorded
 
-**View (Claude, retaken when buckram moved the guide into `published/`; from the guide, its 32 commits since 2026-10-30 and the 75 entries anchored at it; not yet read by Jeff):**
+**View (Claude, retaken when buckram moved the guide into `published/`; from the guide, its 32 commits since 2026-10-30 and the 75 entries anchored at it):**
 "Using phoropter" is `published/guide.md` now, phoropter's own: phoropter is its only
 producer, so phoropter publishes it, and the reasons for each rule stay beside the rule.
 The binary still carries a copy, and every site serves the one from whichever binary built

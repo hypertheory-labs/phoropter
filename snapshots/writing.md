@@ -4,7 +4,7 @@ at: 44c7185
 
 # Phoropter writes only what someone ran it to write
 
-**View (Claude, retaken after barathea, not yet read by Jeff):** nothing writes plans or git, and phoropter writes only what a person ran a command to write: `init`'s draft, `index`'s committed indexes, and a file named with `--out`. Every other write belongs to the workshop. The TUI's writes (a draft's notes, a landed plan's notes, a line added to a lens) retired with it, and phoropter-ui makes those writes now, under its own plans and guards. So the old rule, "every write is named: which file, who writes it, and the guard", still holds, but phoropter now has almost none to name.
+**View (Claude, retaken after barathea):** nothing writes plans or git, and phoropter writes only what a person ran a command to write: `init`'s draft, `index`'s committed indexes, and a file named with `--out`. Every other write belongs to the workshop. The TUI's writes (a draft's notes, a landed plan's notes, a line added to a lens) retired with it, and phoropter-ui makes those writes now, under its own plans and guards. So the old rule, "every write is named: which file, who writes it, and the guard", still holds, but phoropter now has almost none to name.
 
 Read this when someone proposes that phoropter, or a page it serves, should write something, or asks "where do notes and lenses get written?"
 

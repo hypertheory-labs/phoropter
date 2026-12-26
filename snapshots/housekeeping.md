@@ -4,7 +4,7 @@ at: 795b9a2
 
 # Housekeeping: the code's condition, what we've chosen to leave for later, and what we're watching
 
-**View (Claude, the second take, the round of 2026-12-23, done while Jeff stayed out at his offer; the first take was after the solid-ground sprint of 2026-12-22; not yet read by Jeff):**
+**View (Claude, the second take, the round of 2026-12-23, done while Jeff stayed out at his offer; the first take was after the solid-ground sprint of 2026-12-22):**
 seven plans landed between the rounds (buckskin, grenfell, bunting, lustring, zanella, rateen,
 tobine), and they changed the code's condition more than either round did: a build went from 53
 seconds to 10, because `--timings` (lustring) made the cost visible and it turned out to be one

@@ -4,7 +4,7 @@ at: 2594f23
 
 # Code and its decisions are reached from each other, never through a file tree
 
-**View (Claude, from phoropter-ui's last take of seeing code and the code that came home; taken at Jeff's ask, as one of the six views serge brought here; not yet read by Jeff):**
+**View (Claude, from phoropter-ui's last take of seeing code and the code that came home; taken at Jeff's ask, as one of the six views serge brought here):**
 in the workshop, code and the decisions on it are reached from each other: from a decision,
 a lens or a view, you reach its code as it is now, weighed in a sheet over the session or
 looked at with shift held; from lines of code, you reach every decision standing on them,

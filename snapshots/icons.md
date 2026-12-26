@@ -4,7 +4,7 @@ at: 62857c2
 
 # An icon helps the eye and never replaces the word, and its credit ships with it
 
-**View (Claude, retaken with kantha, for home's three pictures; before that after paduasoy moved the set to Lucide, which Jeff chose; not yet read by Jeff):**
+**View (Claude, retaken with kantha, for home's three pictures; before that after paduasoy moved the set to Lucide, which Jeff chose):**
 in the workshop an icon sits before the word it goes with, and the words stay, because
 they're the record's vocabulary. Each icon is a file in `ui/src/icons/` named for what it
 means, not what it shows, drawn as a CSS mask in the text's colour, so it follows the theme

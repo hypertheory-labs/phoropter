@@ -4,7 +4,7 @@ at: 2594f23
 
 # The workshop writes only its own material, reads git without changing it, and the browser keeps the record from acting
 
-**View (Claude, from serge, the port's review and phoropter-ui's last take of writes and trust; taken at Jeff's ask, as one of the six views serge brought here; not yet read by Jeff):**
+**View (Claude, from serge, the port's review and phoropter-ui's last take of writes and trust; taken at Jeff's ask, as one of the six views serge brought here):**
 in the repository the workshop writes only into `drafts/`: the draft's notes, lenses, their
 notes, and the focus link. It never writes the draft, a plan or git, never writes through a
 link, and outside the repository writes only its settings file,

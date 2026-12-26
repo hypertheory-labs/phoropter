@@ -4,7 +4,7 @@ at: 62857c2
 
 # Three modes, always named; the work decides which acts there are, never what a key means
 
-**View (Claude, retaken with kantha, for home's keys; before that with gazar, when `/` came to open the palette, with perse, for where the cursor starts in a column, with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard; not yet read by Jeff):**
+**View (Claude, retaken with kantha, for home's keys; before that with gazar, when `/` came to open the palette, with perse, for where the cursor starts in a column, with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard):**
 the workshop's keyboard is vim's and Niri's, Jeff's hands first, and where you are is two
 things at once, both named on the mode line: the **mode**, what the hands are doing
 (Normal, Insert, Weighing), and the **work**, what they're doing it for (a

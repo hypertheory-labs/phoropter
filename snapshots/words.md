@@ -4,7 +4,7 @@ at: b577e64
 
 # Words: what each of phoropter's words means here, and where it got that meaning
 
-**View (Claude, retaken the same day with the six words asked about twice since the first take, and redecorating; the first take was read by Jeff; this one isn't yet):**
+**View (Claude, retaken the same day with the six words asked about twice since the first take, and redecorating):**
 phoropter's words each mean one thing, and most got that meaning in a plan, which is where to
 look when one seems to have drifted. A word that only lives in conversation gets explained again
 every session; this view is so it doesn't. Each word below says what it means now and where it

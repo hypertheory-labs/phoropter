@@ -192,7 +192,6 @@ function ViewPage({ item }: RendererProps) {
   const file = text(item, "file");
   const taken = text(item, "taken");
   const source = text(item, "viewSource") ?? "";
-  const unread = /not yet read by ([^,)]+)/i.exec(source);
   const evidence = items(item, "evidence");
   const against = evidence.filter(isAgainst).length;
   const since = all(item, "since");
@@ -204,9 +203,7 @@ function ViewPage({ item }: RendererProps) {
         <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">A view · {text(item, "title")}</p>
         {view && <SafeHtml element={view.element} className="text-heading leading-snug text-ink" />}
         <p className="flex flex-wrap items-baseline gap-2 text-detail text-ink-faint">
-          {/* The chip says it; the source keeps the rest of its words. */}
-          <span>— {unread ? source.replace(/,?\s*not yet read by [^,)]+/i, "") : source}</span>
-          {unread && <span className="rounded bg-amber-100 px-1.5 text-label font-medium text-amber-900">not yet read by {unread[1]}</span>}
+          <span>— {source}</span>
         </p>
         <p className="flex flex-wrap items-baseline gap-x-3 text-label text-ink-faint" data-page-actions>
           <span>at <code>{text(item, "at")?.slice(0, 7)}</code>, taken {text(item, "takenDate")}</span>

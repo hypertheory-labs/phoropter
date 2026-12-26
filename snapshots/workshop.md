@@ -4,7 +4,7 @@ at: 62857c2
 
 # The workshop is where the record gets made, beside it at `/s/`
 
-**View (Claude, retaken with kantha, when home became three pictures; before that with gazar, when searching went back to the palette; before that with tobine, after finding and glancing moved into the trail, after bunting, with tammy, and first from serge and phoropter-ui's last take of what it was for; not yet read by Jeff):**
+**View (Claude, retaken with kantha, when home became three pictures; before that with gazar, when searching went back to the palette; before that with tobine, after finding and glancing moved into the trail, after bunting, with tammy, and first from serge and phoropter-ui's last take of what it was for):**
 phoropter is the record, and the workshop at `/s/` is where the record gets made, by the
 same binary, in the same repository, at the same address. The line between them is the
 point, and it was always the line, not the repository: the record never links into `/s/`,

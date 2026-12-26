@@ -4,7 +4,7 @@ at: 2594f23
 
 # A lens lives for a session, holds what a draft would weigh, and is the workshop's
 
-**View (Claude, retaken when serge brought the workshop home, from phoropter-ui's last take of lenses and this view's last take after barathea; not yet read by Jeff):**
+**View (Claude, retaken when serge brought the workshop home, from phoropter-ui's last take of lenses and this view's last take after barathea):**
 a lens is the pair's whiteboard for one session, never testimony, and it belongs to the
 workshop at `/s/`: the record doesn't read, serve or check one, and a built site never shows
 one. It says where the pair is heading and holds the evidence a draft would weigh, each item

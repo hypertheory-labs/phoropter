@@ -4,7 +4,7 @@ at: d9f5672
 
 # Serving: one repository per server, the record and the workshop at one address
 
-**View (Claude, retaken after buckskin, grenfell and bunting, from the 7 entries since the last take and the day's servers; the last take was Claude's at Jeff's ask, after serge; not yet read by Jeff):**
+**View (Claude, retaken after buckskin, grenfell and bunting, from the 7 entries since the last take and the day's servers; the last take was Claude's at Jeff's ask, after serge):**
 `phoropter` in a repository serves that one repository, on port 4173 or the next free one,
 and `phoropter url` says where. It serves two things at that address: the record at `/`, which
 follows HEAD, and the workshop at `/s/`, from the client built into the binary. Following HEAD
