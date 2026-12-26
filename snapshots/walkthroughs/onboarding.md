@@ -1,11 +1,12 @@
 ---
-serves: snapshots/starting-a-repository.md
-at: 2ca3db4
+serves: snapshots/starting-a-repository.md, snapshots/starting-a-session.md
+at: bb1a26a
 ---
 
 # Bringing a repository to phoropter, walked through
 
-The long form beside `snapshots/starting-a-repository.md`, written as if you'd said "show me what
+The long form beside `snapshots/starting-a-repository.md`, and for its last step
+`snapshots/starting-a-session.md`, written as if you'd said "show me what
 actually happens when someone starts using phoropter in their repository". Under each excerpt's
 anchor, phoropter draws the code as it is now, and says whether it's as it was when this was taken.
 

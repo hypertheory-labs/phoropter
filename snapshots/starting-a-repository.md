@@ -1,10 +1,10 @@
 ---
-at: e36632a
+at: bb1a26a
 ---
 
 # Starting a repository
 
-**View (Jeff and Claude, from one trial):** a repository starts working this way from a draft, not from configuration. `phoropter init` writes "How we work here" as the first draft: hints for working this way, each with a default, which the pair reads, annotates and converts like any other plan. Adjusting it later is trimming sails, not rebuilding. A new agent needs only the pointer `init` prints, and a new machine needs only what `phoropter doctor` names. From there, the first real plan teaches more than any setup does.
+**View (Jeff and Claude, from one trial; retaken by Claude on 2026-12-26, when vicuna sent the pointer to `hello` and had the first plan take the first two views, and the session's start became a view of its own):** a repository starts working this way from a draft, not from configuration. `phoropter init` writes "How we work here" as the first draft: the team's conventions, each with a default, read, annotated and converted like any other plan, with how any one person likes to work left to their own `how-i-work.md`. Converting it takes the first two views, how-we-work and housekeeping, so from the first day there's a place to look and something watching the first plan's guesses. Adjusting it later is trimming sails, not rebuilding. A new agent needs only the pointer `init` prints, which sends it to `phoropter hello`, and a new machine needs only what `phoropter doctor` names. What happens every session after that is `snapshots/starting-a-session.md`; from there, the first real plan teaches more than any setup does.
 
 **Read this when** someone wants to start using phoropter in a new repository, or asks what setting one up involves. Adopting phoropter in a repository with years of history, and joining one where it's already in use, are different facets with no view yet: no trial has been through either. It's how that has gone here, so nobody has to guess at a setup ritual.
 
@@ -16,9 +16,9 @@ at: e36632a
 
 What to expect, in order:
 1. **Make a first commit.** `init` refuses without one, because a plan's `base:` is a commit. The cost lands on the person most bought in, who is told to commit before they have a plan.
-2. **Run `phoropter init`.** It writes the draft, prints the pointer for the agent's instructions file (it doesn't edit one), and walks through the first round. It tells a new repository from one with history and says which it saw.
+2. **Run `phoropter init`.** It writes the draft, prints the pointer for the agent's instructions file (it doesn't edit one), and walks through the first round, ending with where your own `how-i-work.md` goes. It tells a new repository from one with history and says which it saw.
 3. **Run `phoropter doctor`** on each machine. It names what's missing and the command for each, and runs nothing.
-4. **Read the draft and annotate it** in the browser at `draft/`, which the home page links. Then the agent converts it. Silence on a prompt means its default, folded into the reason and labeled as the default.
+4. **Read the draft and annotate it** in the browser at `draft/`, which the home page links. Then the agent converts it. Silence on a prompt means its default, folded into the reason and labeled as the default. Converting it takes `snapshots/how-we-work.md` and `snapshots/housekeeping.md`.
 5. **The next plan says how the repository builds** (in a new repository). From then on it's ordinary work.
 
 - `` plans/2026-11-19-muslin.md › `phoropter init` writes the first plan as a draft, on purpose ``
@@ -46,3 +46,10 @@ What to expect, in order:
     Against, then fixed: on the trial, one `where (new):` glob stopped the whole site on Windows.
 - `init.md`
     The template itself.
+- `` plans/2026-12-26-vicuna.md › The pointer init prints says "run `phoropter hello` first" ``
+- `plans/2026-12-26-vicuna.md › Converting the first plan takes the first two views: how-we-work and housekeeping`
+    A place to look from the first day; the first take is the baseline every later one is read against.
+- `plans/2026-12-26-vicuna.md › init's draft speaks to a team, and its questions about one person go to how-i-work`
+    Repositories that already have a first plan weren't retrofitted.
+- `snapshots/starting-a-session.md`
+    What happens every session after setup, a facet of its own since this take.
