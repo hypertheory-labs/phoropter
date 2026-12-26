@@ -30,6 +30,7 @@ type Entry struct {
 	Body    string // markdown
 	Source  string // the parenthesis in a leading **Because (…):** or **Answer (…):**, as written
 	Verdict string // an Answered's opening words, when they're one of grommet's four
+	Until   string // a Decline's **Until:** paragraph: what would bring it back (barracan)
 }
 
 // Grommet: an answer opens with one of these. Longest first, so "partly
@@ -147,6 +148,9 @@ func ParsePlan(source string) *PlanDoc {
 		e.Body = strings.TrimSpace(e.Body)
 		if m := sourceRE.FindStringSubmatch(e.Body); m != nil {
 			e.Source = m[1]
+		}
+		if e.Kind == "Decline" {
+			e.Until = untilOf(e.Body)
 		}
 		if e.Kind == "Answered" {
 			after := ""

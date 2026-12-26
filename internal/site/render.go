@@ -29,7 +29,7 @@ type Guide struct {
 
 func RenderSite(s *Site, guide Guide) []Page {
 	defer timed("RenderSite: every page's HTML")()
-	pages := []Page{home(s), profile(s), guidePage(s, guide), plansPage(s), guessesPage(s),
+	pages := []Page{home(s), profile(s), guidePage(s, guide), plansPage(s), guessesPage(s), deferredPage(s),
 		placesPage(s, "files/", "file", "Files", "Every file a plan points at, each with a page listing the entries anchored there.", "No plan points at a file."),
 		placesPage(s, "symbols/", "symbol", "Symbols", "Every symbol a plan points at, each with a page listing the entries anchored there.", "No plan points at a symbol.")}
 	for _, p := range s.Plans {
@@ -192,6 +192,7 @@ func home(s *Site) Page {
 %s
 %s
 %s
+%s
 %s</ul>
 </nav>
 <h3>From a terminal</h3>
@@ -208,6 +209,7 @@ func home(s *Site) Page {
 		listItem(here, "published/", "published", "Product promised to others, which other repositories may take on", len(s.Published), "thing", "things"),
 		listItem(here, "adopted/", "adopted", "Copies of what other repositories publish, each from one commit", len(s.Adopted), "copy", "copies"),
 		listItem(here, "guesses/", "guesses", "Every guess as a stream: what was guessed, restated and answered", guesses, "stream", "streams"),
+		listItem(here, "deferred/", "deferred", "Everything put off rather than refused, as a stream: standing, taken up, or let go", len(Deferrals(s)), "deferral", "deferrals"),
 		listItem(here, "files/", "files", "Each file plans point at, with the entries anchored in it", files, "file", "files"),
 		listItem(here, "symbols/", "symbols", "Each symbol plans point at, with the entries anchored at it", symbols, "symbol", "symbols")), "")
 }

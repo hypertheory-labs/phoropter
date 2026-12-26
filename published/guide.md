@@ -62,7 +62,8 @@ Three kinds, each a `##` heading:
 
 - `## Decision: <title>`, then `**Because (<source>):**` and the reason in prose.
 - `## Decline: <title>`, the same, for something you considered and didn't do. Only
-  for alternatives someone actually raised. Never invent strawmen to look thorough.
+  for alternatives someone actually raised. Never invent strawmen to look thorough. When
+  it's put off rather than refused, add `**Until:**` and what would bring it back.
 - `## Guess: <title>`, then `**Disproved if:**` and what would show it wrong.
 
 Reasons stay prose. A reason squeezed into a field gets shorter and worse.
@@ -631,6 +632,27 @@ registry nobody keeps current. Each repository writing down what it adopted, for
 reasons, makes that question a matter of reading the sites you know. An organization's
 registry is one more repository, with no code, that publishes patterns and contracts.
 There is no central list of adoptions inside phoropter, and that's on purpose.
+
+## Deferred
+
+Some Declines are a no; some are a not yet. A not yet says so with an `**Until:**` line
+under its reason, saying what would bring it back, the way a guess says what would disprove
+it:
+
+```markdown
+## Decline: Capitals as keys, here
+
+**Because (Claude):** the keyboard's own question is open.
+
+**Until:** the keyboard view is retaken, settling its modes.
+```
+
+A later entry anchored at it says what happened: a Decision takes it up, a Decline with no
+Until lets it go for good, and a Decline with its own Until puts it off again. Each is a
+stream, listed at `deferred/`, still standing first, so what's owed is read from the record
+rather than remembered. `phoropter hello` counts the standing ones, and a housekeeping round
+asks whether any has come back. A landed plan's Decline that reads as a not yet but has no
+Until line isn't counted: restate it, in a later Decline with an Until anchored at it.
 
 ## Older plans
 

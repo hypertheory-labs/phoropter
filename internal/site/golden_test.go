@@ -205,6 +205,7 @@ func titleRestated(golden []string) []string {
 // each with the plan that added it.
 var pagesAdded = map[string]bool{
 	"guesses/index.html":   true, // moire
+	"deferred/index.html":  true, // barracan
 	"snapshots/index.html": true, // tabby
 	"guides/index.html":    true, // ottoman
 	"published/index.html": true, // percaline

@@ -138,6 +138,14 @@ func comeDue(s *site.Site, root, url string, now time.Time) []string {
 	if line := guessesDue(s, root, url, now); line != "" {
 		due = append(due, line)
 	}
+	if n := site.StandingDeferrals(s); n > 0 {
+		where := "`deferred/` on the site lists them"
+		if url != "" {
+			where = url + "deferred/ lists them"
+		}
+		word := map[bool]string{true: "1 deferral is", false: fmt.Sprintf("%d deferrals are", n)}[n == 1]
+		due = append(due, fmt.Sprintf("%s standing, each with what would bring it back: %s; a round asks whether any has come back.", word, where))
+	}
 	due = append(due, editedSinceTake(s, root)...)
 	if line := redecorated(s, root); line != "" {
 		due = append(due, line)
