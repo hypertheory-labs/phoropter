@@ -300,9 +300,16 @@ at a commit, the view's page shows everything that's landed since.
 
 ## Views
 
-A view is what the pair thinks now about one facet of the code, signed, with the entries
-and code it rests on. It's kept as a snapshot, a file in `snapshots/`, so the next section,
-"Snapshots", is how to take one, retake it, and use it.
+A view is a projection of the code and the decisions behind it, taken for the work at hand,
+signed, with the entries and code it rests on. It's kept as a snapshot, a file in
+`snapshots/`, which says what it is: true as of one commit. A view earns its place when
+you'd want to be told that its ground moved, and that's what drift tells you: low, use it;
+high and still asked, retake it; nobody asking, delete it, and nothing is lost, since the
+plans and the code it projected are still there. A few views are kept for exactly that
+alarm, quiet on purpose. Explanation doesn't belong in a view: what's there and how it
+works goes in a walkthrough, how to do something in a guide, and the reasons stay in the
+plans. A view that keeps growing explanation is a walkthrough wanting to exist. The next
+section, "Snapshots", is how to take one, retake it, and use it.
 
 ## Snapshots
 
