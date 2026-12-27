@@ -33,8 +33,9 @@ the work will go, and the as-built is where that gets settled honestly.
 ## A person and an agent, reading the same pages
 
 Phoropter assumes you work with an agent. Plans are usually drafted together: one of you writes a
-draft, the other argues with it, and when you're both confident it becomes the plan. A question left
-unanswered takes its fallback, so a draft never waits on a form being filled in.
+draft, the other argues with it, and when you're both confident it becomes the plan. Each question in a
+draft says what happens if nobody answers it, and silence means proceed, so a draft never waits on a
+form being filled in.
 
 The site is built for both readers at once. Every page is plain HTML, and what a page is about is in
 its markup, which an agent reads directly. There's no separate API and no summary written for one
@@ -54,9 +55,10 @@ and lists the entries it touches, so before you merge you can see which decision
 into.
 
 **Views** are the record's alarms. A view is the team's current thinking on one topic, written down
-with the entries and code it rests on, true as of one commit. As plans land, phoropter counts how far
-behind each view has fallen. Low drift means use it. High drift on a view people still ask about
-means retake it. A view nobody asks about can go, and nothing is lost, since the plans and code it
+with the entries and code it rests on, true as of one commit. As plans land, phoropter counts the entries
+added since the view was taken that touch what it rests on: that's how far behind it is. Low drift
+means use it. High drift on a view people still ask about means retake it: write it again from where
+things are now, which the next plan's work or a housekeeping round does. A view nobody asks about can go, and nothing is lost, since the plans and code it
 summed up are still there. A view earns its place because you'd want to be told when its ground
 moves.
 
@@ -68,12 +70,13 @@ the passage resting on it is named. This page is grounded that way.
 
 A session starts with `phoropter hello`. It writes nothing. It says how the team works here, how you
 like to work (from your own file, which travels with you between repositories), and what's come due:
-a draft waiting to be read, guesses whose time has come, a view edited since it was taken, or work
+a draft waiting to be read, guesses a week past the plan that made them, a view edited since it was taken, or work
 done without a plan on ground a plan is anchored at. It notices; it doesn't police.
 
 Running `phoropter` in a repository serves the site, and beside it the workshop, the app you and your
 agent work in. In the workshop you read with the keyboard, follow a decision into its code and out to
-the plans around it, read drafts and annotate them, and gather what you find into lenses. It writes
+the plans around it, read drafts and annotate them, and gather what you find into lenses: your own reading lists of
+entries and code, with notes, for a question you're working on. It writes
 only into `drafts/`, which usually isn't committed, and into your own settings. The site itself, the
 record, runs no scripts at all. A repository can publish it, read-only, for anyone.
 
