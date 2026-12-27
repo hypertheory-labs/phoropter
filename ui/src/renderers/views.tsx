@@ -3,8 +3,6 @@
 // not written on: nothing here writes, and a view changes only by a retake, a commit.
 
 import { asStop } from "../app/stops.ts";
-import { useQuery } from "@tanstack/react-query";
-import { pageQuery } from "../app/api.ts";
 import { HyperLink, sitePath, usePageContext, withFrom } from "../app/links.tsx";
 import { EnhanceButton, HistoryButton } from "../app/zoom.tsx";
 import { useHeadCommit } from "../lens/resolve.ts";
@@ -260,19 +258,14 @@ function ViewPage({ item }: RendererProps) {
 register("page:snapshot", { id: "view", label: "the view", component: ViewPage });
 
 /**
- * One view in a list: its claim, its commit, and whether anything landed since. The views
- * list doesn't carry that; the home does (sinceCount, chintz), so it's read from there.
+ * One view in a list: its claim, its commit, and whether anything landed since, which the views
+ * list carries (sinceCount, chintz; on the home until sharkskin). A site from before then has
+ * none, and says nothing.
  */
 function ViewRow({ item }: RendererProps) {
-  const ctx = usePageContext();
-  // "Landed since" is this repository's count; another repository's view has none here (frieze).
-  const home = useQuery({ ...pageQuery(ctx.site, ""), enabled: !ctx.root });
   const url = text(item, "url") ?? "";
-  const tail = url.replace(/^.*?(snapshots\/[^/]+\/?)$/, "$1");
-  const onHome = !ctx.root && home.data?.page.main
-    ? items(home.data.page.main, "snapshot").find((s) => (text(s, "url") ?? "").endsWith(tail))
-    : undefined;
-  const since = onHome ? Number(text(onHome, "sinceCount") ?? 0) : undefined;
+  const counted = text(item, "sinceCount");
+  const since = counted === undefined ? undefined : Number(counted);
   return (
     // A stop (frieze): a list of views, the record's or a remote's, is walked by keys like any other.
     <div {...asStop} className="space-y-0.5 border-l-2 border-sky-200 py-1.5 pl-3">

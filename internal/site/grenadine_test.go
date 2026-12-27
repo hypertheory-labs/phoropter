@@ -32,8 +32,8 @@ func TestGrenadinesSmallThings(t *testing.T) {
 		t.Fatalf("a plan's entry and an as-built's should both be since: %d", len(sn.Since))
 	}
 	page := SnapshotPage(s, sn).HTML
-	if want := fmt.Sprintf(`itemprop="sinceCount" value="%d"`, strings.Count(page, `itemprop="since"`)); !strings.Contains(home(s).HTML, want) {
-		t.Errorf("the home should count what the view's page lists: want %s", want)
+	if want := fmt.Sprintf(`itemprop="sinceCount" value="%d"`, strings.Count(page, `itemprop="since"`)); !strings.Contains(SnapshotsPage(s).HTML, want) {
+		t.Errorf("the views list should count what the view's page lists (sharkskin moved it off the home): want %s", want)
 	}
 	if !strings.Contains(page, `<span itemprop="title">A is old</span>`) {
 		t.Errorf("an earlier take carries its title")

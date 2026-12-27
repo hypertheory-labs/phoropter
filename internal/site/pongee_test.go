@@ -32,7 +32,7 @@ func TestPongeesSmallThings(t *testing.T) {
 	if strings.Contains(page, "Not this") || !strings.Contains(page, "its opening.") {
 		t.Errorf("one paragraph past the colon, and it says so")
 	}
-	if !strings.Contains(page, `<nav aria-label="Everything, listed">`) {
+	if !strings.Contains(page, `<nav aria-label="Everything, listed" class="everything">`) {
 		t.Errorf("Everything, listed should be a landmark")
 	}
 	if strings.Contains(page, "guides-link") {

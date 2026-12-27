@@ -32,15 +32,15 @@ export interface ViewEvidence {
 
 export function useViews(site: string): { views: ViewEvidence[]; pending: boolean } {
   const list = useQuery(pageQuery(site, "snapshots/"));
-  const home = useQuery(pageQuery(site, ""));
   const paths = list.data?.page.main
     ? items(list.data.page.main, "snapshot").map((v) => resolvePath("snapshots/", text(v, "url") ?? ""))
     : [];
   const pages = useQueries({ queries: paths.map((p) => pageQuery(site, p)) });
+  // How far behind each is, on the views list itself (sharkskin moved it off the home).
   const since = new Map(
-    (home.data?.page.main ? items(home.data.page.main, "snapshot") : []).map((
+    (list.data?.page.main ? items(list.data.page.main, "snapshot") : []).map((
       v,
-    ) => [resolvePath("", text(v, "url") ?? ""), text(v, "sinceCount")]),
+    ) => [resolvePath("snapshots/", text(v, "url") ?? ""), text(v, "sinceCount")]),
   );
   const views: ViewEvidence[] = [];
   paths.forEach((path, i) => {

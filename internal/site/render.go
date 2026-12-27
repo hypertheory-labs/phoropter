@@ -136,19 +136,6 @@ func home(s *Site) Page {
 	for _, p := range recentPlans(s) {
 		recent = append(recent, planItem(here, p))
 	}
-	// Each open stream once, by its first guess, whose page shows the rest
-	// (moire).
-	var open []string
-	for _, st := range Streams(s) {
-		f := st.First
-		if openGuess(f.Entry) {
-			open = append(open, fmt.Sprintf(`<li itemprop="openGuess" itemscope><a itemprop="url" href="%s#%s"><span itemprop="title">%s</span></a> <span class="meta">in <span itemprop="plan">%s</span></span></li>`, Rel(here, f.Doc.Href), f.Entry.Slug, inline(f.Entry.Title), esc(f.Plan.Name)))
-		}
-	}
-	openList := `<p>None: every guess here has been answered with a verdict.</p>`
-	if len(open) > 0 {
-		openList = `<ul class="list">` + strings.Join(open, "\n") + `</ul>`
-	}
 	files, symbols := 0, 0
 	for _, pl := range s.Places {
 		if pl.Kind == "symbol" {
@@ -158,31 +145,28 @@ func home(s *Site) Page {
 		}
 	}
 	guesses := len(Streams(s))
+	// sharkskin: the home faces outward. What this is (docs/index.md, or the
+	// README's opening), its docs, what's been decided lately, and then every
+	// list as one row, for whoever already knows the record.
 	return layout(s, here, title, fmt.Sprintf(`
 <h1>%s</h1>
 <div class="orientation">
-%s<p>This is <strong>%s</strong> read through its plans: the plans and their as-built files in <code>plans/</code>, each anchored to the code it was about, at commit <code>%s</code>. Nothing here is written to; it’s generated from git. The <a rel="help" href="%s">guide</a> says how plans are written, and the <a href="%s">profile</a> defines every link relation and microdata property on these pages.</p>
-</div>
+%s</div>
 <div itemscope>
-<section>
-<h2>Views</h2>
+<section id="docs">
+<h2>Start here</h2>
 %s
 </section>
 <section>
-<h2>Recent plans</h2>
+<h2>Decided lately</h2>
 <ul class="list">%s</ul>
 <p>All <a rel="index" href="%s">%d plans</a>, oldest first.</p>
 </section>
 <section>
-<h2>Open guesses</h2>
-<p>Unanswered, or answered “not tested”: what later work might test. Newest plan first, each once, by the guess that started it.</p>
-%s
-<p>Every guess, answered or not, with what followed it: <a rel="index" href="%s">guesses</a>.</p>
-</section>
-<section>
-<nav aria-label="Everything, listed">
+<nav aria-label="Everything, listed" class="everything">
 <h2>Everything, listed</h2>
-<ul>
+<p class="meta">This is <strong>%s</strong> read through its plans, at commit <code>%s</code>, generated from git; nothing here is written to. The <a rel="help" href="%s">guide</a> says how plans are written, and the <a href="%s">profile</a> defines every link relation and microdata property on these pages.</p>
+<ul class="row">
 %s
 %s
 %s
@@ -199,17 +183,63 @@ func home(s *Site) Page {
 <li><code>phoropter affected --since &lt;ref&gt;</code> lists the entries a change touches.</li>
 </ul>
 </section>
-</div>`, esc(title), readmeHTML(s), esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"),
-		homeViews(s, here), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"),
-		listItem(here, "plans/", "plans", "Every plan, oldest first, in the order they were added", len(s.Plans), "plan", "plans"),
-		listItem(here, "snapshots/", "views", "The current view on each topic, each kept as a snapshot", len(s.Snapshots), "view", "views"),
+</div>`, esc(title), openingHTML(s), homeDocs(s, here), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans),
+		esc(s.RepoName), esc(s.Generated.Short), Rel(here, "guide/"), Rel(here, "profile/"),
 		listItem(here, "docs/", "docs", "Written for readers, each grounded by the plans anchored at it, phoropter’s own guide first", len(s.Guides)+1, "doc", "docs"),
-		listItem(here, "published/", "published", "Product promised to others, which other repositories may take on", len(s.Published), "thing", "things"),
-		listItem(here, "adopted/", "adopted", "Copies of what other repositories publish, each from one commit", len(s.Adopted), "copy", "copies"),
+		listItem(here, "snapshots/", "views", "The current view on each topic, each kept as a snapshot, with how far behind it is", len(s.Snapshots), "view", "views"),
+		listItem(here, "plans/", "plans", "Every plan, oldest first, in the order they were added", len(s.Plans), "plan", "plans"),
 		listItem(here, "guesses/", "guesses", "Every guess as a stream: what was guessed, restated and answered", guesses, "stream", "streams"),
 		listItem(here, "deferred/", "deferred", "Everything put off rather than refused, as a stream: standing, taken up, or let go", len(Deferrals(s)), "deferral", "deferrals"),
+		listItem(here, "published/", "published", "Product promised to others, which other repositories may take on", len(s.Published), "thing", "things"),
+		listItem(here, "adopted/", "adopted", "Copies of what other repositories publish, each from one commit", len(s.Adopted), "copy", "copies"),
 		listItem(here, "files/", "files", "Each file plans point at, with the entries anchored in it", files, "file", "files"),
 		listItem(here, "symbols/", "symbols", "Each symbol plans point at, with the entries anchored at it", symbols, "symbol", "symbols")), "")
+}
+
+// openingHTML is what the site is, in the team's words (sharkskin): the
+// opening of docs/index.md, up to its first ## heading, when there is one,
+// and the README's opening otherwise.
+func openingHTML(s *Site) string {
+	for _, g := range s.Guides {
+		if g.File != DocDir+"/index.md" {
+			continue
+		}
+		md := g.Markdown
+		rest := false
+		if i := strings.Index(md, "\n## "); i >= 0 {
+			md, rest = md[:i], true
+		}
+		body := strings.TrimSpace(h1RE.ReplaceAllString(block(md), ""))
+		more := ""
+		if rest {
+			more = fmt.Sprintf(` <a href="%s">Read the rest</a>.`, Rel("", g.Href))
+		}
+		return fmt.Sprintf("<blockquote class=\"readme\">%s</blockquote>\n<p class=\"meta\">From <a href=\"%s\"><code>%s</code></a>.%s</p>\n", body, Rel("", g.Href), esc(g.File), more)
+	}
+	return readmeHTML(s)
+}
+
+// homeDocs is the docs, each with its first sentence, the repository's own
+// first and phoropter's two last (sharkskin).
+const homeMaxDocs = 20
+
+func homeDocs(s *Site, here string) string {
+	var items []string
+	for _, g := range s.Guides {
+		if g.File == DocDir+"/index.md" {
+			continue
+		}
+		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a itemprop="url" href="%s"><span itemprop="title">%s</span></a>: <span itemprop="opening">%s</span></li>`, Rel(here, g.Href), inline(g.Title), inline(firstSentence(g.Opening))))
+	}
+	more := ""
+	if len(items) > homeMaxDocs {
+		more = fmt.Sprintf(`<p>All <a href="%s">%d docs</a>.</p>`, Rel(here, DocDir+"/"), len(items)+2)
+		items = items[:homeMaxDocs]
+	}
+	items = append(items,
+		fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="about" itemprop="url" href="%s"><span itemprop="title">What phoropter is</span></a>: <span itemprop="opening">what the tool serving these pages is for, and what it isn’t.</span></li>`, Rel(here, "about/")),
+		fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="help" itemprop="url" href="%s"><span itemprop="title">Using phoropter</span></a>: <span itemprop="opening">how plans are written and read, the same on every site.</span></li>`, Rel(here, "guide/")))
+	return `<ul class="list">` + strings.Join(items, "\n") + `</ul>` + more
 }
 
 // listItem is one of the full lists, with how many it holds (chintz).
@@ -218,38 +248,7 @@ func listItem(here, href, name, what string, n int, one, many string) string {
 	if n == 1 {
 		word = one
 	}
-	return fmt.Sprintf(`<li itemprop="list" itemscope><a rel="index" itemprop="url" href="%s"><span itemprop="title">%s</span></a>: %s <span class="meta">(<data itemprop="count" value="%d">%d %s</data>)</span></li>`, Rel(here, href), name, what, n, n, word)
-}
-
-// homeViews lists each snapshot with its view's first sentence and how much
-// has landed since that touches it (chintz). The count is a fact, not a
-// warning.
-func homeViews(s *Site, here string) string {
-	if len(s.Snapshots) == 0 {
-		return fmt.Sprintf(`<p>No views yet. A view is what the pair thinks now about one topic, kept as a snapshot: signed, with the entries and code it rests on; it says which plans you don’t have to reread. <a href="%s">The guide</a> says how to take one.</p>`, Rel(here, "guide/")+"#snapshots")
-	}
-	var items []string
-	for _, sn := range s.Snapshots {
-		at := esc(sn.At)
-		if sn.AtCommit != nil {
-			at = sn.AtCommit.Short
-		}
-		view := `<span class="note">no view</span>`
-		if sn.View != "" {
-			view = fmt.Sprintf(`<span itemprop="snapshotView">%s</span>`, inline(firstSentence(sn.View)))
-		}
-		n := len(sn.Since)
-		since := "nothing added since touches it"
-		switch {
-		case n == 1:
-			since = fmt.Sprintf(`<a href="%s#since"><data itemprop="sinceCount" value="1">1 entry</data> added since</a> touches it`, Rel(here, sn.Href))
-		case n > 1:
-			since = fmt.Sprintf(`<a href="%s#since"><data itemprop="sinceCount" value="%d">%d entries</data> added since</a> touch it`, Rel(here, sn.Href), n, n)
-		}
-		items = append(items, fmt.Sprintf(`<li itemprop="snapshot" itemscope><a itemprop="url" href="%s"><span itemprop="title">%s</span></a> <span class="meta">at <code itemprop="at">%s</code>; %s</span>: %s</li>`, Rel(here, sn.Href), inline(sn.Title), at, since, view))
-	}
-	return `<p>What’s thought now, one topic each: a view says which plans you don’t have to reread. Below the views, what happened.</p>
-<ul class="list">` + strings.Join(items, "\n") + `</ul>`
+	return fmt.Sprintf(`<li itemprop="list" itemscope><a rel="index" itemprop="url" href="%s" title="%s"><span itemprop="title">%s</span></a> <span class="meta">(<data itemprop="count" value="%d">%d %s</data>)</span></li>`, Rel(here, href), esc(what), name, n, n, word)
 }
 
 var (

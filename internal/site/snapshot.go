@@ -471,7 +471,21 @@ func SnapshotsPage(s *Site) Page {
 		if sn.View != "" {
 			view = fmt.Sprintf(`<span itemprop="snapshotView">%s</span>`, inline(firstSentence(sn.View)))
 		}
-		items = append(items, fmt.Sprintf(`<li itemprop="snapshot" itemscope><a rel="item" itemprop="url" href="%s"><span itemprop="title">%s</span></a> <span class="meta">at <code itemprop="at">%s</code></span>: %s</li>`, Rel(here, sn.Href), inline(sn.Title), at, view))
+		// How far behind it is (chintz; moved here from the home by sharkskin):
+		// a fact, not a warning, and zero said too, so a reader can tell it
+		// from a site that doesn't count.
+		n := len(sn.Since)
+		since := `<data itemprop="sinceCount" value="0">nothing added since</data> touches it`
+		switch {
+		case n == 1:
+			since = fmt.Sprintf(`<a href="%s#since"><data itemprop="sinceCount" value="1">1 entry</data> added since</a> touches it`, Rel(here, sn.Href))
+		case n > 1:
+			since = fmt.Sprintf(`<a href="%s#since"><data itemprop="sinceCount" value="%d">%d entries</data> added since</a> touch it`, Rel(here, sn.Href), n, n)
+		}
+		if sn.AtCommit == nil {
+			since = `<span class="note">not a commit here</span>`
+		}
+		items = append(items, fmt.Sprintf(`<li itemprop="snapshot" itemscope><a rel="item" itemprop="url" href="%s"><span itemprop="title">%s</span></a> <span class="meta">at <code itemprop="at">%s</code>; %s</span>: %s</li>`, Rel(here, sn.Href), inline(sn.Title), at, since, view))
 	}
 	return listPage(s, here, "Snapshots", "The pair’s current view of each facet, kept as a snapshot as of one commit, with the entries and code it rests on: <code>snapshots/&lt;topic&gt;.md</code>. A view, not testimony. Only the latest is the view; retaking one rewrites the file, and git keeps the earlier ones. Changing our mind retakes the view; deleting one says the facet no longer matters.", items, "No snapshots yet. A snapshot is a file in <code>snapshots/</code>; the guide says how to take one.")
 }
