@@ -1,10 +1,10 @@
 ---
-at: f7bf449
+at: 8359dbe
 ---
 
 # Starting a session: `phoropter hello`, then the work
 
-**View (Claude, first taken on 2026-12-26, split from starting a repository when the onboarding walkthrough outran it; retaken 2026-12-27 for kasuri, walkthroughs having become docs):** a session starts the same way in every repository, for an agent or a person: `phoropter hello`, which writes nothing and says four things. How we work here is the how-we-work view, the first plan folded, quoted with "read it whole". How you work is your own `how-i-work.md`, printed whole, because it travels with you and not with the repository. What's come due is what the record can see and nobody has to remember: a draft that's up, a housekeeping round that's due, guesses a week past their plan since the last round, a view edited after its take, how many deferrals stand, and unplanned commits only when they touch ground a plan is anchored at, a doc a plan grounds included, so it notices without policing. And where it's served. The workshop's "more" shows the same. Setting a repository up happens once; this happens every day.
+**View (Claude, first taken on 2026-12-26, split from starting a repository when the onboarding walkthrough outran it; retaken 2026-12-27 for kasuri, walkthroughs having become docs, and again for dornick, hello listing the docs):** a session starts the same way in every repository, for an agent or a person: `phoropter hello`, which writes nothing and says five things. How we work here is the how-we-work view, the first plan folded, quoted with "read it whole". How you work is your own `how-i-work.md`, printed whole, because it travels with you and not with the repository. The docs here are listed by title and first sentence, the repository's own, published and adopted, so an agent asked for something a doc covers knows it's there; nothing makes it read one. What's come due is what the record can see and nobody has to remember: a draft that's up, a housekeeping round that's due, guesses a week past their plan since the last round, a view edited after its take, how many deferrals stand, and unplanned commits only when they touch ground a plan is anchored at, a doc a plan grounds included, so it notices without policing. And where it's served. The workshop's "more" shows the same. Setting a repository up happens once; this happens every day.
 
 **Read this when** you start a session, or wonder why the agent began with `hello`, or why it said something had come due. Setting a repository up for the first time is `snapshots/starting-a-repository.md`.
 
@@ -27,6 +27,7 @@ at: f7bf449
     Open: the next session started on hello alone answers it.
 - `plans/2026-12-26-kasha.md › Neither list cries wolf`
     Open.
+- `plans/2026-12-27-dornick.md › Hello lists the docs, each by its title and first sentence, adopted ones marked`
 - `snapshots/how-we-work.md`
     What hello quotes first.
 - `hello.go`

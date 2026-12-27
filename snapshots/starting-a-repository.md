@@ -1,10 +1,10 @@
 ---
-at: bb1a26a
+at: 8359dbe
 ---
 
 # Starting a repository
 
-**View (Jeff and Claude, from one trial; retaken by Claude on 2026-12-26, when vicuna sent the pointer to `hello` and had the first plan take the first two views, and the session's start became a view of its own):** a repository starts working this way from a draft, not from configuration. `phoropter init` writes "How we work here" as the first draft: the team's conventions, each with a default, read, annotated and converted like any other plan, with how any one person likes to work left to their own `how-i-work.md`. Converting it takes the first two views, how-we-work and housekeeping, so from the first day there's a place to look and something watching the first plan's guesses. Adjusting it later is trimming sails, not rebuilding. A new agent needs only the pointer `init` prints, which sends it to `phoropter hello`, and a new machine needs only what `phoropter doctor` names. What happens every session after that is `snapshots/starting-a-session.md`; from there, the first real plan teaches more than any setup does.
+**View (Jeff and Claude, from one trial; retaken by Claude on 2026-12-26, when vicuna sent the pointer to `hello` and had the first plan take the first two views, and the session's start became a view of its own; retaken on 2026-12-27 for dornick, when init began pointing newcomers at `about/` and the template gained docs):** a repository starts working this way from a draft, not from configuration. `phoropter init` writes "How we work here" as the first draft: the team's conventions, each with a default, read, annotated and converted like any other plan, with how any one person likes to work left to their own `how-i-work.md`. Converting it takes the first two views, how-we-work and housekeeping, so from the first day there's a place to look and something watching the first plan's guesses. Adjusting it later is trimming sails, not rebuilding. The template also says a doc grows from a question someone asked, and asks where docs live; init still writes nothing but the draft. A new agent needs only the pointer `init` prints, which sends it to `phoropter hello`; a new person is pointed at `about/`, "What phoropter is", which every site serves; and a new machine needs only what `phoropter doctor` names. What happens every session after that is `snapshots/starting-a-session.md`; from there, the first real plan teaches more than any setup does.
 
 **Read this when** someone wants to start using phoropter in a new repository, or asks what setting one up involves. Adopting phoropter in a repository with years of history, and joining one where it's already in use, are different facets with no view yet: no trial has been through either. It's how that has gone here, so nobody has to guess at a setup ritual.
 
@@ -51,5 +51,7 @@ What to expect, in order:
     A place to look from the first day; the first take is the baseline every later one is read against.
 - `plans/2026-12-26-vicuna.md › init's draft speaks to a team, and its questions about one person go to how-i-work`
     Repositories that already have a first plan weren't retrofitted.
+- `plans/2026-12-27-dornick.md › The first plan's template says a doc grows from a question someone asked`
+- `plans/2026-12-27-dornick.md › Init's printout points anyone new at it, and stops naming the retired terminal reader`
 - `snapshots/starting-a-session.md`
     What happens every session after setup, a facet of its own since this take.
