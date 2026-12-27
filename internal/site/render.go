@@ -25,11 +25,12 @@ type Page struct {
 
 type Guide struct {
 	Markdown, Version string
+	About             string // what phoropter is, served at about/ (dornick)
 }
 
 func RenderSite(s *Site, guide Guide) []Page {
 	defer timed("RenderSite: every page's HTML")()
-	pages := []Page{home(s), profile(s), guidePage(s, guide), plansPage(s), guessesPage(s), deferredPage(s),
+	pages := []Page{home(s), profile(s), guidePage(s, guide), aboutPage(s, guide), plansPage(s), guessesPage(s), deferredPage(s),
 		placesPage(s, "files/", "file", "Files", "Every file a plan points at, each with a page listing the entries anchored there.", "No plan points at a file."),
 		placesPage(s, "symbols/", "symbol", "Symbols", "Every symbol a plan points at, each with a page listing the entries anchored there.", "No plan points at a symbol.")}
 	for _, p := range s.Plans {
@@ -548,6 +549,28 @@ func guidePage(s *Site, g Guide) Page {
 </article>`, Rel(here, ""), esc(s.RepoName), esc(s.Generated.Short), h), "")
 }
 
+// aboutPage is "What phoropter is" (dornick): published, and like the guide
+// served by every site from the binary that built it, at about/.
+func aboutPage(s *Site, g Guide) Page {
+	here := "about/"
+	md := g.About
+	if md == "" {
+		md = "# What phoropter is\n\nThis phoropter was built without it.\n"
+	}
+	h := block(md)
+	title := "What phoropter is"
+	if m := h1RE.FindStringSubmatch(h); m != nil {
+		title = m[1]
+	}
+	version := fmt.Sprintf(`<p class="meta">From phoropter, %s. It describes the tool, so it’s the same on every site phoropter generates; the <a rel="help" href="%s">guide</a> is how plans are written.</p>`, esc(g.Version), Rel(here, "guide/"))
+	h = strings.Replace(h, "</h1>", "</h1>\n"+version, 1)
+	return layout(s, here, title, fmt.Sprintf(`
+<nav><a href="%s">%s at %s</a></nav>
+<article class="guide">
+%s
+</article>`, Rel(here, ""), esc(s.RepoName), esc(s.Generated.Short), h), "")
+}
+
 // DraftPage is the one draft, rendered per request by the dev server (loden).
 // It says it's the working tree, not a commit; its anchors still resolve at
 // commits.
@@ -1011,6 +1034,7 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 %s
 <span class="links"><a class="home-link" href="%s">home</a>
 <a rel="help" href="%s">guide</a>
+<a rel="about" class="about-link" href="%s">about</a>
 <a class="profile-link" href="%s">profile</a>
 <a rel="views" class="views-link" href="%s">views</a>%s%s</span>
 <p class="fetch-the-html">Reading this as markdown? Converting it dropped the link relations and microdata that are this page's data. Fetch the HTML itself, with <code>curl</code>; the <a href="%s">profile</a> says what they mean.</p>
@@ -1020,7 +1044,7 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 </main>
 </body>
 </html>
-`, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "profile/"), Rel(here, "snapshots/"), guidesLink(s, here), repoLink(s), Rel(here, "profile/"), main)}
+`, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "about/"), Rel(here, "profile/"), Rel(here, "snapshots/"), guidesLink(s, here), repoLink(s), Rel(here, "profile/"), main)}
 }
 
 // guidesLink is the header's link to docs/, when the repository has docs of

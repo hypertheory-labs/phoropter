@@ -64,7 +64,7 @@ moves.
 
 Docs are held to account in the same way, from outside. A plan grounds a doc passage by passage, each
 entry anchored at a sentence and at the code or decision that makes it true. When that code changes,
-the passage resting on it is named. This page is grounded that way.
+the passage resting on it is named. This page is grounded that way, in phoropter's own repository.
 
 ## Where you meet it, day to day
 
@@ -94,5 +94,6 @@ record, runs no scripts at all. A repository can publish it, read-only, for anyo
 ## Where to go next
 
 `phoropter guide` prints how plans are written, and every site serves the same guide at `guide/`.
-The onboarding doc walks through what happens when a repository starts using phoropter. And the
+[Bringing a repository to phoropter](https://hypertheory-labs.github.io/phoropter/docs/onboarding/)
+walks through what happens when a repository starts using phoropter. And the
 fastest way in is to open a file you're about to change and read what rests on it.

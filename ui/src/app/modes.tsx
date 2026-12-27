@@ -328,6 +328,7 @@ function Gear() {
   const links = home.data?.page.links ?? [];
   const repository = links.find((l) => l.rel.includes("repository"));
   const guide = links.find((l) => l.rel.includes("help"));
+  const about = links.find((l) => l.rel.includes("about"));
   const item = "block rounded px-2 py-1 text-left text-ink-soft hover:bg-stone-100";
   return (
     <span className="relative">
@@ -338,6 +339,7 @@ function Gear() {
         <span className="absolute bottom-full right-0 mb-1.5 flex w-56 flex-col rounded-lg border border-stone-300 bg-white p-1.5 shadow-xl" onClick={() => setOpen(false)}>
           <button type="button" className={item} onClick={() => setHello(true)}>hello: how we work, how you work, what's due</button>
           <a className={item} href="/" target="_blank" rel="noreferrer">the record <Icon name="external" /></a>
+          {about && <Link className={item} to="/s/$" params={{ _splat: resolvePath("", about.href) }}>what phoropter is</Link>}
           {guide && <Link className={item} to="/s/$" params={{ _splat: resolvePath("", guide.href) }}>the guide</Link>}
           {repository && <a className={item} href={repository.href} target="_blank" rel="noreferrer">the repository <Icon name="external" /></a>}
           <a className={item} href="/s/credits" target="_blank" rel="noreferrer">credits for the icons <Icon name="external" /></a>

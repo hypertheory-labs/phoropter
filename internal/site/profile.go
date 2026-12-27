@@ -12,6 +12,7 @@ import (
 var profileRels = [][3]string{
 	{`profile`, `registered`, `What do the rels and properties on this page mean? This document.`},
 	{`help`, `registered`, `How are plans written? From every page to the guide, which is the same on every site.`},
+	{`about`, `registered`, `What is phoropter? From every page’s header to <code>about/</code>, “What phoropter is”, served from the binary like the guide and the same on every site (dornick).`},
 	{`draft`, `phoropter`, `Is a plan being drafted? From every page to <code>draft/</code>, the repository’s one draft, while <code>plan.draft.md</code> exists. Only the dev server adds it; a built site never has a draft.`},
 	{`item`, `registered`, `What does this collection hold? From a list to each plan or anchored place on it: the home page’s recent plans, and the full lists at <code>plans/</code>, <code>files/</code>, and <code>symbols/</code> (calico), and <code>snapshots/</code> to each snapshot (tabby), and <code>guides/</code> to each guide (ottoman).`},
 	{`index`, `registered`, `Where is everything listed? From the home page to the full lists: every plan at <code>plans/</code>, oldest first, every guess as a stream at <code>guesses/</code> (moire), every deferral as a stream at <code>deferred/</code> (barracan), every file and symbol plans point at, at <code>files/</code> and <code>symbols/</code>, and every snapshot at <code>snapshots/</code> (tabby), and every guide at <code>guides/</code> (ottoman). The home page lists only recent plans (calico).`},

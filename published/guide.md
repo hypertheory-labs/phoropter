@@ -5,8 +5,8 @@ work: what you decided, what you turned down, and what you guessed, each with it
 and where the reason came from. The code shows what was done. The plan shows why, in a
 form you can argue with later.
 
-New to phoropter? [What phoropter is](https://hypertheory-labs.github.io/phoropter/docs/what-phoropter-is/)
-says what it's for, before any of this.
+New to phoropter? [What phoropter is](https://hypertheory-labs.github.io/phoropter/about/)
+says what it's for, before any of this; every site serves it at `about/`.
 
 This guide is the format, in the present tense. The plans that decided its rules are
 listed at the end, as history; nothing here needs them. Phoropter, the tool serving this
@@ -463,7 +463,7 @@ question, and a person signs the answer.
 
 `phoropter hello` is the first thing to run, by an agent or a person: the pointer `init`
 prints for the agent's instructions file says so. It prints how we work here, how you
-work, what's come due, and where the site is served, and writes nothing.
+work, the docs here, what's come due, and where the site is served, and writes nothing.
 
 **How we work here** is `snapshots/how-we-work.md`: the first plan, "How we work here",
 and its revisits, folded into a view. Converting the first plan takes it, so it's there
@@ -476,6 +476,11 @@ and phoropter never parses it. What goes in it is which practices you use and ho
 to be worked with: "ask me for a lens of what to review", "end the day with a draft and a
 lens of what we did", "recommend one thing and do it; no menus of options". What a team
 agrees on goes in how-we-work instead, through a plan.
+
+**The docs here** are listed by title and first sentence: the repository's own, what it
+publishes, and what it's adopted, with where each came from. Past twenty, the twenty last
+changed, and where the rest are. An agent asked to do something a doc's title names reads
+the doc first; nothing makes it, but it can't miss that the doc is there.
 
 **What's come due** is what phoropter can see from the record: a draft that's up, a
 housekeeping round that's due, guesses that came due since the last round, views edited
@@ -543,6 +548,17 @@ and every commit that changed it, each with the plan its `Plan:` trailer names. 
 no plan shows as unplanned, which is fine for a clearer sentence, and worth a look if the doc
 now says something else. In the workshop each passage is a stop, with what rests on it beside
 the prose.
+
+**Title a how-to as the question it answers:** "How do we request a token?", "Is that a unit
+test or an integration test?". Someone with the question finds the doc by it, in `docs/` or in
+`phoropter hello`'s list, with no search. It's advice, not a rule: nothing checks a doc's title,
+and a tutorial or an explanation can be called whatever reads best. A doc usually grows from
+a question someone asked: when nobody had written down how, the plan that answers it can write
+the doc and ground it, so the docs grow from what people actually needed.
+
+**What phoropter is** is phoropter's own front door, `published/what-phoropter-is.md`, and like
+this guide every site serves it from the binary that built it, at `about/`, linked from every
+page's header.
 
 ## Published documents
 

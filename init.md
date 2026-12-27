@@ -130,6 +130,19 @@ code in service of, and what would have made it this way? If you care, that beco
 plan deciding "we keep this" (or not), with the alternatives as Declines. It's a
 decision made now, not one pretended from back then.
 
+## Decision: A doc grows from a question someone asked
+
+**Because (phoropter's default):** when something is asked and no doc here says how, the
+plan that answers it can write the doc, titled as the question ("How do we request a
+token?"), and ground it, its entries anchored at the doc's passages and at what makes
+each true. Docs grow from what people actually ask, not from what someone thought to
+document, and `phoropter hello` lists them, so the next person and the next agent find
+the answer before asking again.{{if not .New}} Docs already here are like old code:
+written before these plans, and grounded when work touches them.{{end}}
+
+### Question: Where do docs live here?
+**If unanswered:** `docs/`, one markdown file per doc. Phoropter lists what's there.
+
 ## Decision: Housekeeping, on a rhythm
 
 **Because (phoropter's default):** plans pile up, guesses come due, and views fall behind

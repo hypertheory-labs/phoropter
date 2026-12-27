@@ -194,10 +194,13 @@ func TestInitWalkthrough(t *testing.T) {
 		os.WriteFile(filepath.Join(root, "plans", f), nil, 0o644)
 	}
 	served := initWalkthrough(root, "http://localhost:4191/", countPlans(root), seen{40, 120})
-	for _, want := range []string{"   AGENTS.md:", "\n----\n" + pointer + "\n----\n", "http://localhost:4191/draft/", "already has 2 plans", "has history (40 commits, 120 files)"} {
+	for _, want := range []string{"   AGENTS.md:", "\n----\n" + pointer + "\n----\n", "http://localhost:4191/draft/", "http://localhost:4191/s/", "http://localhost:4191/about/ says what it is", "already has 2 plans", "has history (40 commits, 120 files)"} {
 		if !strings.Contains(served, want) {
 			t.Errorf("walkthrough lacks %q:\n%s", want, served)
 		}
+	}
+	if strings.Contains(served, "phoropter ui") {
+		t.Errorf("the terminal reader is retired:\n%s", served)
 	}
 	if fresh := initWalkthrough(t.TempDir(), "", 0, seen{1, 0}); strings.Contains(fresh, "already has") || !strings.Contains(fresh, "Run phoropter") || !strings.Contains(fresh, "new repository (1 commit, no files yet") {
 		t.Errorf("fresh repository:\n%s", fresh)

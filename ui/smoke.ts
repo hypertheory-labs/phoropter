@@ -43,7 +43,7 @@ async function findChrome(): Promise<string | undefined> {
 
 const p = (...paths: string[]) => `p=${encodeURIComponent(JSON.stringify(paths))}`;
 
-/** The addresses: home, gathering and its lists, an old face, a plan's entry, a file, the guide. */
+/** The addresses: home, gathering and its lists, an old face, a plan's entry, a file, the guide, about. */
 async function addresses(): Promise<[string, string][]> {
   const out: [string, string][] = [
     ["home", "/s/"],
@@ -57,6 +57,7 @@ async function addresses(): Promise<[string, string][]> {
     ["an old search address", `/s/?face=gathering&${p("@search?q=plan", "plans/")}`],
     ["an old face address", "/s/?face=views"],
     ["the guide", "/s/guide/"],
+    ["what phoropter is", "/s/about/"],
   ];
   // A real plan and file from the record's own lists, so the trail goes three deep.
   const plans = await (await fetch(`${base}/plans/`)).text();

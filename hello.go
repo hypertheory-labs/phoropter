@@ -33,10 +33,14 @@ func hello(s *site.Site, root, url string, now time.Time) string {
 	fmt.Fprintf(&b, "# Hello from phoropter, in %s at %s\n\n", s.RepoName, s.Generated.Short)
 
 	b.WriteString("## How we work here\n\n")
-	b.WriteString(howWeWork(s, root) + "\n\n")
+	b.WriteString(howWeWork(s, root, url) + "\n\n")
 
 	b.WriteString("## How you work\n\n")
 	b.WriteString(howIWork() + "\n\n")
+
+	if docs := docsHere(s, url); docs != "" {
+		b.WriteString("## Docs here\n\n" + docs + "\n")
+	}
 
 	b.WriteString("## What's come due\n\n")
 	due := comeDue(s, root, url, now)
@@ -59,6 +63,79 @@ func hello(s *site.Site, root, url string, now time.Time) string {
 	return b.String()
 }
 
+// docsHere lists the docs, each by its title and first sentence, adopted ones
+// with where they came from, so an agent asked for something a doc covers
+// knows to open it (dornick). Past maxDocs, the last changed, and where the
+// rest are.
+const maxDocs = 20
+
+func docsHere(s *site.Site, url string) string {
+	type doc struct{ file, title, opening, date string }
+	var docs []doc
+	for _, g := range s.Guides {
+		d := doc{file: g.File, title: g.Title, opening: firstSentence(g.Opening)}
+		if g.Changed != nil {
+			d.date = g.Changed.Date
+		}
+		docs = append(docs, d)
+	}
+	for _, p := range s.Published {
+		if !strings.HasSuffix(p.File, ".md") {
+			continue
+		}
+		d := doc{file: p.File, title: p.Title, opening: firstSentence(p.Opening)}
+		if p.Changed != nil {
+			d.date = p.Changed.Date
+		}
+		docs = append(docs, d)
+	}
+	for _, a := range s.Adopted {
+		if !strings.HasSuffix(a.File, ".md") {
+			continue
+		}
+		from := "adopted"
+		if a.From != "" {
+			from = "adopted from " + a.From
+		}
+		d := doc{file: a.File, title: a.Title, opening: from}
+		if a.Changed != nil {
+			d.date = a.Changed.Date
+		}
+		docs = append(docs, d)
+	}
+	if len(docs) == 0 {
+		return ""
+	}
+	more := ""
+	if len(docs) > maxDocs {
+		sort.SliceStable(docs, func(i, j int) bool { return docs[i].date > docs[j].date })
+		where := "`docs/` on the site"
+		if url != "" {
+			where = url + "docs/"
+		}
+		more = fmt.Sprintf("\nThese are the %d last changed of %d; %s lists them all.\n", maxDocs, len(docs), where)
+		docs = docs[:maxDocs]
+	}
+	var b strings.Builder
+	b.WriteString("Before doing something one of these covers, read it.\n\n")
+	for _, d := range docs {
+		line := fmt.Sprintf("- %s (`%s`)", d.title, d.file)
+		if d.opening != "" {
+			line += ": " + d.opening
+		}
+		b.WriteString(line + "\n")
+	}
+	return b.String() + more
+}
+
+// firstSentence: up to the first full stop followed by a space, or all of it.
+func firstSentence(t string) string {
+	if i := strings.Index(t, ". "); i >= 0 {
+		return t[:i+1]
+	}
+	return t
+}
+
 func snapshotNamed(s *site.Site, file string) *site.Snapshot {
 	for _, sn := range s.Snapshots {
 		if sn.File == file {
@@ -68,7 +145,7 @@ func snapshotNamed(s *site.Site, file string) *site.Snapshot {
 	return nil
 }
 
-func howWeWork(s *site.Site, root string) string {
+func howWeWork(s *site.Site, root, url string) string {
 	if sn := snapshotNamed(s, howWeWorkFile); sn != nil {
 		out := fmt.Sprintf("`%s`, last taken %s. Read it whole before other work. Its view:\n\n", sn.File, sn.Taken[1])
 		if sn.View != "" {
@@ -80,7 +157,11 @@ func howWeWork(s *site.Site, root string) string {
 		return fmt.Sprintf("No how-we-work view yet (`%s`). The oldest plan is `%s`, \"%s\": when it's this repository's \"How we work here\", read it and its revisits before other work, and taking the view from them is how a repository gets one. Otherwise how this repository works is only in the agent's instructions file.", howWeWorkFile, first.File, first.Doc.Doc.Title)
 	}
 	if _, err := os.Stat(filepath.Join(root, draftPath)); err == nil {
-		return fmt.Sprintf("The first plan is still a draft, `%s`. Work through it with the person before anything else.", draftPath)
+		about := "the site's `about/`"
+		if url != "" {
+			about = url + "about/"
+		}
+		return fmt.Sprintf("The first plan is still a draft, `%s`. Work through it with the person before anything else. Anyone new to phoropter: %s says what it is.", draftPath, about)
 	}
 	return "Nothing yet. `phoropter init` writes the first plan, \"How we work here\", as a draft."
 }

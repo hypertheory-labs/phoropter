@@ -8,7 +8,7 @@ now. The same pages are the API an agent reads, so the person and the agent see 
 same picture.
 
 New here, and wondering what you're looking at? Start with
-[`docs/what-phoropter-is.md`](docs/what-phoropter-is.md).
+[`published/what-phoropter-is.md`](published/what-phoropter-is.md), which every site serves at `about/`.
 
 Phoropter's own plans, as a site: [hypertheory-labs.github.io/phoropter](https://hypertheory-labs.github.io/phoropter/).
 

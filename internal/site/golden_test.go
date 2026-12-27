@@ -208,6 +208,7 @@ var pagesAdded = map[string]bool{
 	"deferred/index.html":  true, // barracan
 	"snapshots/index.html": true, // tabby
 	"docs/index.html":      true, // ottoman, moved by kasuri
+	"about/index.html":     true, // dornick
 	"published/index.html": true, // percaline
 	"adopted/index.html":   true, // holland
 }
@@ -354,11 +355,12 @@ func TestGoldenPhoropter(t *testing.T) {
 
 // repositoryAdded is chenille's deliberate change: every page's header links
 // the repository, which the golden sites never did. Grenadine's views rel on
-// the header's views link is the same kind of addition.
+// the header's views link is the same kind of addition, and so is dornick's
+// about link.
 func repositoryAdded(got []string) []string {
 	var h []string
 	for _, l := range got {
-		if !strings.HasPrefix(l, "link repository ->") && !strings.HasPrefix(l, "link views ->") {
+		if !strings.HasPrefix(l, "link repository ->") && !strings.HasPrefix(l, "link views ->") && !strings.HasPrefix(l, "link about ->") {
 			h = append(h, l)
 		}
 	}

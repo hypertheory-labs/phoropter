@@ -38,6 +38,7 @@ func TestHelloSaysHowWeWorkHowYouWorkAndWhatsDue(t *testing.T) {
 	}
 	write("snapshots/how-we-work.md", view("How we work here", "plans come first, and silence means proceed."))
 	write("snapshots/housekeeping.md", view("Housekeeping", "nothing's been cleaned up yet."))
+	write("docs/deploy.md", "# How do we deploy?\n\nWith one command. Then wait.\n")
 	git("2026-01-02T12:00:00Z", "add", ".")
 	git("2026-01-02T12:00:00Z", "commit", "-q", "-m", "views\n\nPlan: plans/2026-01-01-alpha.md")
 	write("src.txt", "two\n")
@@ -77,12 +78,17 @@ func TestHelloSaysHowWeWorkHowYouWorkAndWhatsDue(t *testing.T) {
 		"2 views edited after their take, not weighed since: `snapshots/housekeeping.md` (",
 		"`snapshots/how-we-work.md` (not yet committed)",
 		"Not served here now.",
+		"## Docs here",
+		"- How do we deploy? (`docs/deploy.md`): With one command.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("hello doesn't say %q:\n%s", want, out)
 		}
 	}
 
+	if strings.Index(out, "## Docs here") > strings.Index(out, "## What's come due") {
+		t.Errorf("docs should come before what's come due:\n%s", out)
+	}
 	if strings.Contains(out, "theseus.css") {
 		t.Errorf("a commit touching nothing anchored was listed:\n%s", out)
 	}

@@ -54,6 +54,9 @@ import (
 //go:embed published/guide.md
 var guideMarkdown string
 
+//go:embed published/what-phoropter-is.md
+var aboutMarkdown string
+
 // The workshop's client, built (serge): `deno task build` in ui/ writes it,
 // and it's committed so `go install` needs no build step.
 //
@@ -239,7 +242,7 @@ func main() {
 		return
 	}
 	store := site.NewStore(repo, "", nil)
-	guide := site.Guide{Markdown: guideMarkdown, Version: version()}
+	guide := site.Guide{Markdown: guideMarkdown, Version: version(), About: aboutMarkdown}
 	short := func(p string) string {
 		cwd, _ := os.Getwd()
 		if r, err := filepath.Rel(cwd, p); err == nil {

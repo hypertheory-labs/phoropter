@@ -125,16 +125,21 @@ func initWalkthrough(root, url string, plans int, saw seen) string {
 	b.WriteString("----\n" + pointer + "\n----\n")
 
 	if url != "" {
-		fmt.Fprintf(&b, "\n2. Read the draft at %sdraft/, or with phoropter ui.\n", url)
+		fmt.Fprintf(&b, "\n2. Read the draft in the workshop at %ss/, where it's the home, or at\n   %sdraft/ in the record.\n", url, url)
 	} else {
-		b.WriteString("\n2. Run phoropter, or ask your agent to. The draft is at draft/ on the site\n" +
-			"   it serves, and phoropter ui reads it in the terminal.\n")
+		b.WriteString("\n2. Run phoropter, or ask your agent to. The draft is the workshop's home,\n" +
+			"   at s/ on the site it serves, and at draft/ in the record.\n")
 	}
 	b.WriteString("\n3. Annotate what you'd change, then work the draft with your agent. When\n" +
 		"   you're both confident, it converts into plans/, and that's your first plan.\n" +
 		"   Silence means proceed. phoropter guide explains drafts and notes.\n" +
 		"\n4. How you like to work yourself goes in " + tilde(howIWorkPath()) + ", not here:\n" +
 		"   it's yours, and phoropter hello shows it to any agent in any repository.\n")
+	about := "about/ on the site phoropter serves"
+	if url != "" {
+		about = url + "about/"
+	}
+	b.WriteString("\nAnyone here new to phoropter: " + about + " says what it is, and why\nyou'd want it.\n")
 	return b.String()
 }
 
