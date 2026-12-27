@@ -43,6 +43,7 @@ export function GatherRoot() {
   // Plans opens in the order kept for it, or the record's, oldest first (chambord).
   const [plansOrder] = useSort("plans");
   const rows: [string, string, string][] = [
+    ["docs/", "Docs", "written for readers, each grounded passage by passage, phoropter's own guide first"],
     [viewsListPath, "Views", "what we think now, last taken first, and how far behind each is"],
     ["plans/", "Plans", `every plan, ${describe("plans", plansOrder) ?? "oldest first, as they were added"}`],
     [questionsListPath, "Questions", "the open guesses, by plan"],

@@ -98,7 +98,7 @@ const stack = (page: Page): string[] => {
  * three columns long, h and backspace break it, and 0 goes back to the start. */
 async function walk(browser: Browser): Promise<string[]> {
   const fails: string[] = [];
-  const categories = ["Views", "Plans", "Questions", "Lenses", "Code"];
+  const categories = ["Docs", "Views", "Plans", "Questions", "Lenses", "Code"];
   for (let i = 0; i < categories.length; i++) {
     const { page, errors } = await watched(browser);
     await page.goto(`${base}/s/?face=gathering`);
@@ -121,7 +121,7 @@ async function walk(browser: Browser): Promise<string[]> {
     if (errors.length) fails.push(`${categories[i]}: threw: ${errors.join(" | ")}`);
     await page.close();
   }
-  // The trail's own keys, from Views: three columns deep, then h, backspace and 0.
+  // The trail's own keys, from the first category: three columns deep, then h, backspace and 0.
   const { page, errors } = await watched(browser);
   await page.goto(`${base}/s/?face=gathering`);
   await page.waitForSelector("[data-panel='0'] [data-entry-block]");
