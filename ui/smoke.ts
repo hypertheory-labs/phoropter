@@ -67,7 +67,9 @@ async function addresses(): Promise<[string, string][]> {
   if (file) out.push(["a file page", `/s/${file}`]);
   // A doc, from the list of docs (kasuri), as the trail reaches it, its passages stops.
   const docs = await fetch(`${base}/docs/`);
-  const doc = docs.ok ? /rel="item" itemprop="url" href="(?:\.\.\/)*((?:docs|guides)\/[^"]+\/)"/.exec(await docs.text())?.[1] : undefined;
+  const listed = docs.ok ? await docs.text() : "";
+  const doc = /rel="item" itemprop="url" href="(?:\.\.\/)*(docs\/[^"]+\/)"/.exec(listed)?.[1] ??
+    /rel="item" itemprop="url" href="(?:\.\.\/)*(guides\/[^"]+\/)"/.exec(listed)?.[1];
   if (doc) out.push(["a doc, passage by passage", `/s/?face=gathering&${p("docs/", doc)}`]);
   return out;
 }

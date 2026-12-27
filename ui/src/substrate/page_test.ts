@@ -71,3 +71,12 @@ Deno.test("a page's own rels are collected outside its main item", () => {
   for (const rel of ["help", "lenses", "repository", "collection"]) assert(rels.includes(rel), rel);
   assert(!rels.includes("anchored-at"), "an entry's rels belong to the entry");
 });
+
+// kasuri: a product's page names its item with an itemprop on the article, so it's no top-level
+// item; the page reads it anyway, and a doc's page is a guide's.
+Deno.test("a doc's page item is its named article", () => {
+  const html = `<html><body><main><nav><a rel="up" href="../">docs</a></nav><article itemscope itemprop="guidePage"><h1 itemprop="title">Auth</h1><ul><li><a itemprop="restsOn" href="../../plans/a/#x">X</a></li></ul></article></main></body></html>`;
+  const page = parsePage(html, new LinkeDOMParser() as never);
+  assertEquals(page.kind, "guide");
+  assertEquals(page.main && text(page.main, "title"), "Auth");
+});

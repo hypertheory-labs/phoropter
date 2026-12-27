@@ -61,7 +61,11 @@ export function readPage(doc: Document): Page {
   const header = headerEl ? readItem(headerEl) : undefined;
   const mainEl = doc.querySelector("main");
   const tops = mainEl ? topLevelItems(mainEl) : [];
-  const main = tops[0];
+  // A product's page (a doc, a published thing, a copy) names its item by an itemprop on the
+  // article (guidePage, publishedPage, adoptedPage), which makes it no top-level item: read it as
+  // the page's (kasuri found docs falling through to a plain document).
+  const named = !tops.length ? mainEl?.querySelector(":scope > article[itemscope][itemprop]") : null;
+  const main = named ? readItem(named) : tops[0];
   const others = tops.slice(1);
   const { kind, listOf } = pageKind(main, header);
 
