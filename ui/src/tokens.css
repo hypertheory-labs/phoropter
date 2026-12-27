@@ -101,6 +101,16 @@
   --color-preview: var(--preview);
 }
 
+/* Diagrams: boxes on the page's own ground, in ink. A group and a note differ from a box in
+   lightness and shape as well as hue. */
+:root {
+  --diagram-box: var(--color-white);
+  --diagram-ground: var(--color-stone-50);
+  --diagram-group: color-mix(in oklab, var(--color-stone-300) 40%, transparent);
+  --diagram-line: var(--ink-faint);
+  --diagram-note: color-mix(in oklab, var(--mark-open) 22%, var(--color-white));
+}
+
 /* The page strip: the trail as little pages along the bottom. The page you're on is the cursor's
    blue, since both say "you are here"; it's also the one dark page among light ones (light among
    dark, in the dark), so it never rests on hue. */

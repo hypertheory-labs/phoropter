@@ -35,6 +35,43 @@
   .rich.reading li + li { margin-top: 0.3em; }
 }
 
+/* A diagram, drawn from its mermaid source. It shrinks to fit until its words get small, then
+   scrolls. In a doc read alone it may run past the text's column, into the room beside it. */
+.diagram { margin-block: 1.25rem; max-width: 100%; overflow-x: auto; }
+.diagrams-wide .diagram { width: min(var(--natural), 100vw - 4rem); max-width: none; }
+.diagram svg {
+  display: block; width: 100%; max-width: var(--natural); min-width: calc(var(--natural) * 0.75); height: auto;
+  --mermaid-fontFamily: var(--font-sans);
+  --mermaid-background: transparent;
+  --mermaid-mainBkg: var(--diagram-box);
+  --mermaid-nodeBorder: var(--diagram-line);
+  --mermaid-primaryBorderColor: var(--diagram-line);
+  --mermaid-strokeWidth: 1.25px;
+  --mermaid-dropShadow: none;
+  --mermaid-lineColor: var(--diagram-line);
+  --mermaid-textColor: var(--ink);
+  --mermaid-primaryTextColor: var(--ink);
+  --mermaid-nodeTextColor: var(--ink);
+  --mermaid-titleColor: var(--ink-soft);
+  --mermaid-edgeLabelBackground: var(--diagram-ground);
+  --mermaid-flowchartEdgeLabelColor: var(--ink-soft);
+  --mermaid-stateEdgeLabelColor: var(--ink-soft);
+  --mermaid-classEdgeLabelColor: var(--ink-soft);
+  --mermaid-erEdgeLabelColor: var(--ink-soft);
+  --mermaid-rowOdd: var(--diagram-box);
+  --mermaid-rowEven: var(--diagram-group);
+  --mermaid-erMarkerFill: var(--diagram-box);
+  --mermaid-clusterBkg: var(--diagram-group);
+  --mermaid-clusterBorder: var(--diagram-line);
+  --mermaid-altBackground: var(--diagram-group);
+  --mermaid-compositeTitleBackground: var(--diagram-group);
+  --mermaid-noteBkgColor: var(--diagram-note);
+  --mermaid-noteBorderColor: var(--mark-open);
+  --mermaid-noteTextColor: var(--ink);
+  --mermaid-actorTextColor: var(--ink);
+  --mermaid-signalTextColor: var(--ink);
+}
+
 /* The entry j/k chose (shantung), and the entry a key will act on while which-key is open (brocade). */
 .key-cursor { outline: 2px solid var(--color-sky-400); outline-offset: 4px; border-radius: 0.5rem; }
 [data-entry-block]:focus { outline: none; }

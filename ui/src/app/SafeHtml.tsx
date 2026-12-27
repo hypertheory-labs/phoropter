@@ -3,6 +3,7 @@
 // attributes but a link's href (followed as hypermedia) and a checkbox's checked.
 
 import { createElement, type ReactNode } from "react";
+import { Diagram } from "./Diagram.tsx";
 import { HyperLink } from "./links.tsx";
 
 const allowed = new Set([
@@ -18,6 +19,8 @@ function convert(node: Node, key: number): ReactNode {
   const el = node as Element;
   const tag = el.localName;
   if (dropped.has(tag) || el.hasAttribute("hidden")) return null;
+  const only = tag === "pre" && el.children.length === 1 ? el.children[0] : undefined;
+  if (only?.localName === "code" && only.classList.contains("language-mermaid")) return <Diagram key={key} source={only.textContent ?? ""} />;
   const children = convertChildren(el);
   if (tag === "a") {
     const href = el.getAttribute("href");

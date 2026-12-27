@@ -270,6 +270,10 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
     }
     walked.push("the doors: the docs first, h and l across, j in, k back, what's typed kept, a place opens the trail, and a doc read alone explores with l");
   } else skipped.push("the doors: home isn't the doors here (a focus or a draft is up)");
+  // What phoropter is, on every site, has a diagram in it (toile).
+  await doors.page.goto(`${base}/s/about/`);
+  if (await doors.page.waitForSelector(".diagram svg text", { timeout: 10_000 }).catch(() => null)) walked.push("a diagram: drawn from its source");
+  else fails.push("a diagram: about/ shows no drawing");
   if (doors.errors.length) fails.push(`the doors: threw: ${doors.errors.join(" | ")}`);
   await doors.page.close();
   return { fails, skipped, walked };

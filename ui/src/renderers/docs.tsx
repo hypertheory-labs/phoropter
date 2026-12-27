@@ -86,7 +86,7 @@ function DocPage({ item, name }: RendererProps) {
   }
   const restsOn = all(item, "restsOn").length;
   return (
-    <article className="max-w-4xl space-y-3">
+    <article className={`max-w-4xl space-y-3 ${inPanel ? "" : "diagrams-wide"}`}>
       <header className="space-y-1">
         <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">A doc · {text(item, "title")}</p>
         <h1 className="text-title font-semibold">{text(item, "title")}</h1>

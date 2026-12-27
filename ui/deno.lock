@@ -16,6 +16,12 @@
     "jsr:@std/streams@^1.2.0": "1.2.0",
     "npm:@fontsource-variable/ibm-plex-sans@^5.3.1": "5.3.1",
     "npm:@fontsource/ibm-plex-mono@^5.3.2": "5.3.2",
+    "npm:@mermaid-js/diagram-class@13.0.0": "13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0",
+    "npm:@mermaid-js/diagram-er@13.0.0": "13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0",
+    "npm:@mermaid-js/diagram-flowchart@13.0.0": "13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0",
+    "npm:@mermaid-js/diagram-sequence@13.0.0": "13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0",
+    "npm:@mermaid-js/diagram-state@13.0.0": "13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0",
+    "npm:@mermaid-js/mermaid-base@13.0.0": "13.0.0",
     "npm:@tailwindcss/vite@4": "4.3.5_vite@7.3.8",
     "npm:@tanstack/react-query@5": "5.108.7_@types+react@19.3.3_react@19.3.1",
     "npm:@tanstack/react-router@1": "1.171.0_react@19.3.1_react-dom@19.3.1_@types+react@19.3.3",
@@ -388,6 +394,56 @@
       "dependencies": [
         "@jridgewell/resolve-uri",
         "@jridgewell/sourcemap-codec"
+      ]
+    },
+    "@mermaid-js/core@13.0.0": {
+      "integrity": "sha512-JRZ3X1hfxN/WOmtM+7eAAFoqOmnPWjti4i6O7csP7YVSVtwETZFMHdtj7uZ+sP1AqbOElO9cPCCPMdF6NZmjmQ=="
+    },
+    "@mermaid-js/diagram-class@13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0": {
+      "integrity": "sha512-69senhdGf7ReXIsk4Bg0lwmUOn/RhJvAUbe65zWPGJR5O6AtEXxNpzKDMjoSUBLnBZonyNmaNqKX3lhqYjPPdg==",
+      "dependencies": [
+        "@mermaid-js/core",
+        "@mermaid-js/shared"
+      ]
+    },
+    "@mermaid-js/diagram-er@13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0": {
+      "integrity": "sha512-4nQNNNWExbCz21m/kZedF1HFGoVDDJplagk4bX7WEDbcaClT04fiLoS4FbZabluv14dfdcmNoNE/dsSs/aMBLA==",
+      "dependencies": [
+        "@mermaid-js/core",
+        "@mermaid-js/shared"
+      ]
+    },
+    "@mermaid-js/diagram-flowchart@13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0": {
+      "integrity": "sha512-w9WS/LHDkrxhhnjBHGH7uXi5yt6xu1KYg00HqC6O67mJxYKLmkI1Fc6z2eScwRQ4Sbx3BC0aYy9X8UzdSkjA2w==",
+      "dependencies": [
+        "@mermaid-js/core",
+        "@mermaid-js/shared"
+      ]
+    },
+    "@mermaid-js/diagram-sequence@13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0": {
+      "integrity": "sha512-M+GgSP2efDB7lbpQ16//KxcPsq8JgTkVyxLd7vF1yeKP/nzhyyvHOsL8ABNqe0lXCfPtR+pA5dNPoFcTUhM34A==",
+      "dependencies": [
+        "@mermaid-js/core",
+        "@mermaid-js/shared"
+      ]
+    },
+    "@mermaid-js/diagram-state@13.0.0_@mermaid-js+core@13.0.0_@mermaid-js+shared@13.0.0": {
+      "integrity": "sha512-1JFEZv13FoWX8jjaD/bSvYpAsjFHMM3NwxHMMX0PqPEePjJw04Te8J3xSnUsUwaeZrNKuS/S31rnG+0wLOHnGw==",
+      "dependencies": [
+        "@mermaid-js/core",
+        "@mermaid-js/shared"
+      ]
+    },
+    "@mermaid-js/mermaid-base@13.0.0": {
+      "integrity": "sha512-PwJMOTxGztNyocJeGWtWVtny3xnPdWjFK74q+LKk8zOWjjD0n10R00TStRT2AM+Bb9bieRM6axzNrioW/1Yi8A==",
+      "dependencies": [
+        "@mermaid-js/core"
+      ]
+    },
+    "@mermaid-js/shared@13.0.0_@mermaid-js+core@13.0.0": {
+      "integrity": "sha512-6joIC1KFJ4v2GaAFG72ypXk5Ja5oH/HwN51gY7H28+gCb7ZRg91Z7cPDrW0e8QTSsOjXIEMkzDw4vtg1mNm8CQ==",
+      "dependencies": [
+        "@mermaid-js/core"
       ]
     },
     "@rolldown/pluginutils@1.0.0-rc.3": {
@@ -1224,6 +1280,12 @@
       "dependencies": [
         "npm:@fontsource-variable/ibm-plex-sans@^5.3.1",
         "npm:@fontsource/ibm-plex-mono@^5.3.2",
+        "npm:@mermaid-js/diagram-class@13.0.0",
+        "npm:@mermaid-js/diagram-er@13.0.0",
+        "npm:@mermaid-js/diagram-flowchart@13.0.0",
+        "npm:@mermaid-js/diagram-sequence@13.0.0",
+        "npm:@mermaid-js/diagram-state@13.0.0",
+        "npm:@mermaid-js/mermaid-base@13.0.0",
         "npm:@tailwindcss/vite@4",
         "npm:@tanstack/react-query@5",
         "npm:@tanstack/react-router@1",
