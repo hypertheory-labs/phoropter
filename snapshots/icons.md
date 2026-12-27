@@ -1,17 +1,17 @@
 ---
-at: 62857c2
+at: de44e2e
 ---
 
 # An icon helps the eye and never replaces the word, and its credit ships with it
 
-**View (Claude, retaken with kantha, for home's three pictures; before that after paduasoy moved the set to Lucide, which Jeff chose):**
+**View (Claude, retaken with mantua, for home's fourth picture; with kantha, for home's three pictures; before that after paduasoy moved the set to Lucide, which Jeff chose):**
 in the workshop an icon sits before the word it goes with, and the words stay, because
 they're the record's vocabulary. Each icon is a file in `ui/src/icons/` named for what it
 means, not what it shows, drawn as a CSS mask in the text's colour, so it follows the theme
 and never needs markup. A name with no file draws loud on purpose, so a hole is found by
 looking; there are none now. The files come from one set, Lucide, copied in one at a time. A set
 is replaced whole or not at all, and because the names are ours, replacing it changes no
-component. Home's three pictures are the one exception, and aren't icons in this sense: Jeff chose
+component. Home's four pictures are the one exception, and aren't icons in this sense: Jeff chose
 them from the Noun Project, they're many times the size, and they never sit among the others. They
 still have their words, a title and a line each. Its licence asks that its notice go with every copy, so the whole licence is in
 `ui/src/icons/LICENSE.md`, inside phoropter's binary, served at `/s/credits` and linked from the
@@ -34,6 +34,7 @@ What it's for: keeping the borrowing honest.
     Lucide's licence, whole, and what was changed.
 - `plans/2026-12-21-paduasoy.md › Every icon is redrawn from Lucide, under the name it has`
 - `plans/2026-12-24-kantha.md › The three pictures aren't from Lucide, and are home's only`
+- `plans/2026-12-27-mantua.md › The workshop's home has a fourth door, "Read the docs", and it's the default`
 - `plans/2026-12-21-serge.md › The icons' credit ships with the binary`
 - `internal/workshop/app.go`
     quote: `if rest == "credits" {`

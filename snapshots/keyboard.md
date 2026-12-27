@@ -1,10 +1,10 @@
 ---
-at: 62857c2
+at: de44e2e
 ---
 
 # Three modes, always named; the work decides which acts there are, never what a key means
 
-**View (Claude, retaken with kantha, for home's keys; before that with gazar, when `/` came to open the palette, with perse, for where the cursor starts in a column, with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard):**
+**View (Claude, retaken with mantua, for home's fourth door and a doc read alone; with kantha, for home's keys; before that with gazar, when `/` came to open the palette, with perse, for where the cursor starts in a column, with tobine, after the look went into the trail, with genappe and tammy, and first from phoropter-ui's last take of the keyboard):**
 the workshop's keyboard is vim's and Niri's, Jeff's hands first, and where you are is two
 things at once, both named on the mode line: the **mode**, what the hands are doing
 (Normal, Insert, Weighing), and the **work**, what they're doing it for (a
@@ -31,8 +31,9 @@ ground's colour, so the way you went and where you are never look alike. `/` fin
 type, whose pick goes on the end of the trail (a search column at the trail's end lasted a day:
 "it feels a little weird it being in the path"); `a` brings into the session's lens from the
 trail or the palette. Home with nothing chosen moves the same way: `h` and `l`
-across its three choices, `j` or enter down into what the current one shows below, `k` from its top
-back up to the row. Shift is free now, but the table
+across its four choices, `1` to `4` straight in, `j` or enter down into what the current one shows
+below, `k` from its top back up to the row. A doc read alone has one key of its own, `l`, which
+explores it on the trail: to the right, into it, as everywhere. Shift is free now, but the table
 still takes no capitals, which is the keyboard's next question (Jeff wanted `$` for the last
 column); the leader, `space`, is the next hidden thing Jeff would like to see go.
 
@@ -59,6 +60,7 @@ What it's for: keeping the keyboard honest as the workshop grows here.
     quote: `export type Mode = "Normal" | "Insert" | "Weighing";`
 - `plans/2026-12-23-tobine.md › The column after the cursor previews what the cursor is on`
 - `` plans/2026-12-24-kantha.md › `h` and `l` go across, `j` goes down into it, and `k` from its top comes back ``
+- `` plans/2026-12-27-mantua.md › "Explore this doc" opens it on the trail, and its key is `l` ``
 - `plans/2026-12-23-perse.md › The cursor starts on what you followed, when the address names it`
 - `` plans/2026-12-23-perse.md › With no stop on the screen, there's no cursor until the first `j` ``
 - `plans/2026-12-23-tobine.md › The look goes: held shift shows nothing, and Shift+A and Shift+P go with it`
