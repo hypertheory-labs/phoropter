@@ -280,18 +280,18 @@ they're the workshop's.
 ## Product and record
 
 A repository holds two kinds of thing. **Product** is what the work makes: the code, and
-documents written to be used on their own, like guides. It knows nothing of the plans.
+documents written to be read on their own, like docs. It knows nothing of the plans.
 **Record** is why the product is the way it is: plans, as-builts and views. Record
 grounds product by anchoring at it, and product holds no anchors, so it can be read,
 copied or fetched alone and nothing in it dangles.
 
 Three folders, each for one thing:
 
-- `guides/`: product, for us.
+- `docs/`: product, for whoever reads it (`guides/` is read the same way, under its old name).
 - `published/`: product, promised to others.
 - `snapshots/`: record, visible to anyone, promised to nobody.
 
-**Grounding goes inward.** Plans, as-builts, views and guides hold still, so they can be
+**Grounding goes inward.** Plans, as-builts, views and docs hold still, so they can be
 anchored at. Lenses, issues and conversations are outside: they point in, at an entry or
 at a view as of a commit, and nothing in the record points back at them, because they
 don't hold still. That's why a lens is ephemeral: once something should rest on it, it
@@ -308,8 +308,8 @@ you'd want to be told that its ground moved, and that's what drift tells you: lo
 high and still asked, retake it; nobody asking, delete it, and nothing is lost, since the
 plans and the code it projected are still there. A few views are kept for exactly that
 alarm, quiet on purpose. Explanation doesn't belong in a view: what's there and how it
-works goes in a walkthrough, how to do something in a guide, and the reasons stay in the
-plans. A view that keeps growing explanation is a walkthrough wanting to exist. The next
+works, or how to do something, goes in a doc, and the reasons stay in the plans. A view
+that keeps growing explanation is a doc wanting to exist. The next
 section, "Snapshots", is how to take one, retake it, and use it.
 
 ## Snapshots
@@ -390,7 +390,7 @@ place so far, and none is required:
   that didn't settle. No threshold: "enough" depends on what's being decided.
 - **Evidence wanted:** what would settle it. A later plan that bears on it can anchor a
   Guess here, and it shows on the view's page until a retake weighs it.
-- **What it's for:** how it ends. It graduates into a guide, or it's abandoned, and
+- **What it's for:** how it ends. It graduates into a doc, or it's abandoned, and
   either way the commit that deletes it says why.
 - **Against:** a note under a piece of evidence, starting `Against:`, says how that piece
   pushes back on the view. Look for these when taking or retaking one. A view with none
@@ -426,17 +426,17 @@ showed something nobody had a view on is a reason to take a new snapshot.
 
 **Delete it only when the topic stops mattering, or it graduates.** Changing your mind
 is always a retake, even to "we don't do this anymore." Deleting a snapshot says only
-that the topic isn't one you keep a view on, or that a guide holds it now.
+that the topic isn't one you keep a view on, or that a doc holds it now.
 
 **Grow larger views from smaller ones.** A snapshot's evidence can be another snapshot,
 and its page links to it with its view. A view over several topics ("how we think about
 user experience") is a snapshot citing theirs, taken when the shape is there, not
 written first.
 
-**Graduate it into a guide.** When a view is settled enough to teach, a plan graduates
+**Graduate it into a doc.** When a view is settled enough to teach, a plan graduates
 it: an entry anchored at the snapshot says why it's settled (usually the trials it rests
-on, and what's no longer against it), and `where (new): guides/<name>.md` names the
-guide. The plan's work writes the guide and deletes the snapshot in the same commit, so
+on, and what's no longer against it), and `where (new): docs/<name>.md` names the
+doc. The plan's work writes the doc and deletes the snapshot in the same commit, so
 the view's history ends saying where it went.
 
 ### What its page shows
@@ -502,72 +502,44 @@ in how-we-work. Converting the first plan takes the first housekeeping view, wat
 plan's own guesses. `phoropter hello` says when a round is due: two weeks since the last,
 a dozen plans since, or guesses waiting.
 
-## Walkthroughs
+## Docs
 
-A view is the summary: what we think, and the evidence. A walkthrough is its long form, for
-someone who doesn't yet know what they're reading: "show me how auth works here". It's prose
-in teaching order, with the code it talks about drawn in, and anything that helps
-understanding: a diagram, an aside, a table. It explains what's actually there, not what
-should be; talk about what could be better comes after, in a lens or a draft.
+A doc is anything written for readers: a tutorial, a walkthrough ("show me how auth works
+here"), an explanation, a how-to, a talk's outline. Style is the writer's, and so is where it
+lives. Like code, it's product: it holds no anchors, so it can be read, copied or published
+alone, and nothing in it is checked, so it can say anything. A diagram stays as its source
+(mermaid, say): an agent reads it as text, and the record's pages run no script.
 
-A walkthrough is `snapshots/walkthroughs/<name>.md`. Its frontmatter names the views it
-serves, at least one, and the commit it was taken at:
+What keeps a doc honest is the record, from outside it. A plan grounds it: each entry anchors
+at a passage of the doc and at what makes that passage true, the code or an earlier decision.
+A passage is anchored like code, by a heading path where the doc has headings, with a quote
+for the sentence, or by a quote alone:
 
 ```markdown
----
-serves: snapshots/auth.md
-at: a1b2c3d
----
-
-# How auth works here
-
-There are four parts, and most confusion comes from mixing up which one is answering. …
-
-The cookie's settings are the security story in three lines:
-
-- `Bff/Extensions/Auth.cs`
-    quote: `options.Cookie.Name = "__Host-SoftwareCenter";`
-
-Here's the part people miss. The token may carry a role, and the BFF throws it away. …
+## Decision: The onboarding doc says init never edits your instructions file
+- where: `docs/onboarding.md › 3. What you're told: the pointer, and where it would go`
+- quote: `Init finds which one you have and never edits it`
+- where: `init.go`
+- quote: `for _, name := range []string{"CLAUDE.md", "AGENTS.md"} {`
 ```
 
-An excerpt is a bullet whose whole text is a reference in a code span, with a `quote:` line
-under it, the way a view's code evidence is written; any other indented line is its note.
-Everything else is prose. Don't paste the code: phoropter draws it, the quote's lines and a
-few around them, or a symbol's whole definition, so how much shows is chosen by how it's
-anchored. Its page says, excerpt by excerpt, whether the code is as it was at `at:`, changed
-around the quote, or gone, so the paragraph not to trust is named. A diagram stays as its
-source (mermaid, say): an agent reads it as text, and the record's pages run no script.
+Write the doc as the plan's work, then ground it passage by passage in the as-built, which
+also says what the doc claims beyond the plan: exceeded, unsupported, contradicted, or kept on
+purpose as rhetoric. From then on the doc moves with what it rests on. When the code changes,
+`phoropter affected` names the entry and its passage; when the doc changes without a plan,
+it's redecorating on an anchored file, which `phoropter hello` lists; when a decision is
+revisited, the doc's entries show it. Wording is free. A change to what it claims is a
+decision, so it's a plan, usually a revisit of the one it was written after. Don't drop a doc
+in without one: something worth teaching is worth saying why.
 
-A walkthrough holds three kinds of sentence. A claim about this code sits under an excerpt.
-Teaching (how OpenID Connect hands back a code) is about the world and needs none. An opinion
-is said plainly, and a change we'd make goes to a lens, never into the walkthrough as if it
-were fact. `phoropter check` reads one like a view, and fails one that serves no view: a
-walkthrough with no view to hang it on means a missing view, a lens, or one not worth
-writing. Edited after its take, it's weighed as a view is (Starting a session, above).
-
-Retakes can be lazy. A walkthrough is scaffolding: the view stands without it, so one left to
-drift shows what to doubt when someone opens it, which is when to retake it or delete it.
-Deleting one loses nothing.
-
-## Guides
-
-A guide is how we do something here, in the present tense, for whoever reads it: a
-person, an agent, someone new. Guides are the markdown files in `guides/`, and the site
-lists them at `guides/`, after "Using phoropter", which is this guide. A guide isn't
-gospel. It's our thinking, and the plan behind it shows the reasons, so different
-thinking knows what to argue with.
-
-A guide comes from a plan, usually one that graduates a view (above). Don't drop a file
-in `guides/` without one: something important enough to teach is important enough to
-say why. After that, a guide changes along with the code it describes, carried by
-whatever plan's work changed it. Wording is free. A change to what it claims is a
-decision, so it's a plan, usually a revisit of the one that graduated it.
-
-A guide's page shows what it rests on (the entries anchored at it, the graduating plan
-first), what's touched it since it last changed, and every commit that changed it, each
-with the plan its `Plan:` trailer names. A change with no plan shows as unplanned, which
-is fine for a clearer sentence, and worth a look if the guide now says something else.
+The markdown files at the top of `docs/`, and of `guides/`, are listed at `docs/`, after
+"Using phoropter", which is this guide. A doc anywhere else has a file page once a plan
+anchors in it. A doc's page shows what it rests on, passage by passage in the order they fall
+in it now, with any passage no longer found named; what's touched it since it last changed;
+and every commit that changed it, each with the plan its `Plan:` trailer names. A change with
+no plan shows as unplanned, which is fine for a clearer sentence, and worth a look if the doc
+now says something else. In the workshop each passage is a stop, with what rests on it beside
+the prose.
 
 ## Published documents
 
@@ -593,12 +565,12 @@ beside it saying how we stand toward it: "we follow it, except rotation".
 
 **Only product can be canon.** Canon has to stand without the record behind it, so a
 view can't be published: its evidence is its own repository's plans and code. A view
-graduates into a document that can be, the way views graduate into guides. A published
+graduates into a document that can be, the way views graduate into docs. A published
 document may link outward, to where a rule came from, but it holds no anchors.
 
 **Two kinds.** A *wire contract* is a promise between running systems: the messages one
 service sends another. A change can break a deploy, so the consumer quotes the clauses it
-relies on, and "did those move?" is its check. A *pattern* is a guide written for others,
+relies on, and "did those move?" is its check. A *pattern* is a doc written for others,
 for example a way of letting people ask for things that are decided later, written so that
 it can be handed to somebody with "let's use this". The consumer implements it again
 itself, and nothing runs between the two.

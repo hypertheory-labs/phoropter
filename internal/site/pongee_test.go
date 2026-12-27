@@ -48,8 +48,8 @@ func TestPongeesSmallThings(t *testing.T) {
 	write("guides/a.md", "# A\n\nHow we keep A.\n")
 	commit("2026-01-03T00:00:00Z", "guide")
 	s = build()
-	if !strings.Contains(home(s).HTML, `<a class="guides-link" href="guides/">guides</a>`) {
-		t.Errorf("with a guide, the header links guides/")
+	if !strings.Contains(home(s).HTML, `<a class="guides-link" href="docs/">docs</a>`) {
+		t.Errorf("with a guide, the header links docs/")
 	}
 
 	h := &handler{repoDir: root, site: s}

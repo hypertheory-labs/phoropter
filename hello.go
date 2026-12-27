@@ -170,9 +170,6 @@ func editedSinceTake(s *site.Site, root string) []string {
 	for _, sn := range s.Snapshots {
 		files = append(files, sn.File)
 	}
-	for _, w := range s.Walkthroughs {
-		files = append(files, w.File)
-	}
 	for _, file := range files {
 		var after []string
 		if since := weighedAt(root, file); since != "" {
@@ -193,7 +190,7 @@ func editedSinceTake(s *site.Site, root string) []string {
 		return nil
 	}
 	sort.Strings(edited)
-	return []string{fmt.Sprintf("%s edited after %s take, not weighed since: %s. Weigh each edit: does it contradict the view, extend it, go unsupported, or leave something out? Then retake the view, or commit what the weighing found with a "+"`Weighed: <file>`"+" trailer.", map[bool]string{true: "1 view or walkthrough", false: fmt.Sprintf("%d views and walkthroughs", len(edited))}[len(edited) == 1], map[bool]string{true: "its", false: "their"}[len(edited) == 1], strings.Join(edited, "; "))}
+	return []string{fmt.Sprintf("%s edited after %s take, not weighed since: %s. Weigh each edit: does it contradict the view, extend it, go unsupported, or leave something out? Then retake the view, or commit what the weighing found with a "+"`Weighed: <file>`"+" trailer.", map[bool]string{true: "1 view", false: fmt.Sprintf("%d views", len(edited))}[len(edited) == 1], map[bool]string{true: "its", false: "their"}[len(edited) == 1], strings.Join(edited, "; "))}
 }
 
 // weighedAt: the last commit that weighed a view whole: the one that last set

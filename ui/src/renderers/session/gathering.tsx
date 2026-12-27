@@ -287,12 +287,12 @@ export function RemotesFace() {
 }
 
 /** A remote's home (frieze): its README's opening as the page has it, then its published things,
- * views and guides, each a row that opens to the right. The rest is the site's, a "record ↗" away. */
+ * views and docs (guides, on a site from before kasuri), each a row that opens to the right. The rest is the site's, a "record ↗" away. */
 export function RemoteHome({ page, url }: { page: import("../../substrate/page.ts").Page; url: string }) {
   const readme = page.doc.querySelector("blockquote.readme");
   const from = readme?.nextElementSibling?.matches("p.meta") ? readme.nextElementSibling : null;
   const lists = page.main ? items(page.main, "list") : [];
-  const wanted = ["published", "views", "guides"];
+  const wanted = ["published", "views", "docs", "guides"];
   const rows = wanted.flatMap((title) => {
     const l = lists.find((x) => (text(x, "title") ?? "").toLowerCase() === title);
     const href = l && text(l, "url");
@@ -311,7 +311,7 @@ export function RemoteHome({ page, url }: { page: import("../../substrate/page.t
           </OutlineRow>
         ))}
       </ul>
-      {!rows.length && <p className="text-detail text-ink-faint">This site lists no published things, views or guides.</p>}
+      {!rows.length && <p className="text-detail text-ink-faint">This site lists no published things, views or docs.</p>}
     </div>
   );
 }

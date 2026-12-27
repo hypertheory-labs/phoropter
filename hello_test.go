@@ -74,7 +74,7 @@ func TestHelloSaysHowWeWorkHowYouWorkAndWhatsDue(t *testing.T) {
 		"Silence means proceed works for us (alpha)",
 		"1 commit since the last with a `Plan:` trailer",
 		"touched files entries are anchored in: `src.txt`.",
-		"2 views and walkthroughs edited after their take, not weighed since: `snapshots/housekeeping.md` (",
+		"2 views edited after their take, not weighed since: `snapshots/housekeeping.md` (",
 		"`snapshots/how-we-work.md` (not yet committed)",
 		"Not served here now.",
 	} {

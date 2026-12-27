@@ -207,7 +207,7 @@ var pagesAdded = map[string]bool{
 	"guesses/index.html":   true, // moire
 	"deferred/index.html":  true, // barracan
 	"snapshots/index.html": true, // tabby
-	"guides/index.html":    true, // ottoman
+	"docs/index.html":      true, // ottoman, moved by kasuri
 	"published/index.html": true, // percaline
 	"adopted/index.html":   true, // holland
 }

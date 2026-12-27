@@ -51,8 +51,8 @@ export function stepOf(
     }
     return { side: "other", label: plan[2] ? title : `Plan: ${title}`, reference: () => ask({ kind: "planName", name: plan[1], asBuilt: !!plan[2] }) };
   }
-  const walkthrough = /^snapshots\/walkthroughs\/(.+?)\/?$/.exec(page)?.[1];
-  if (walkthrough) return { side: "other", label: `Walkthrough: ${title}`, reference: () => Promise.resolve(`snapshots/walkthroughs/${walkthrough}.md`) };
+  const doc = /^(docs|guides)\/([^/]+)\/?$/.exec(page);
+  if (doc) return { side: "other", label: `Doc: ${title}`, reference: () => Promise.resolve(`${doc[1]}/${doc[2]}.md`) };
   const snapshot = /^snapshots\/(.+?)\/?$/.exec(page)?.[1];
   if (snapshot) return { side: "other", label: `View: ${title}`, reference: () => Promise.resolve(`snapshots/${snapshot}.md`) };
   if (/^symbols\/./.test(page)) return { side: "place", label: `Symbol: ${title}`, reference: () => Promise.resolve(title) };

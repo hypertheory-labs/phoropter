@@ -45,9 +45,6 @@ func RenderSite(s *Site, guide Guide) []Page {
 	for _, sn := range s.Snapshots {
 		pages = append(pages, SnapshotPage(s, sn))
 	}
-	for _, w := range s.Walkthroughs {
-		pages = append(pages, WalkthroughPage(s, w))
-	}
 	pages = append(pages, GuidesPage(s))
 	for _, g := range s.Guides {
 		pages = append(pages, GuidePage(s, g))
@@ -205,7 +202,7 @@ func home(s *Site) Page {
 		homeViews(s, here), strings.Join(recent, "\n"), Rel(here, "plans/"), len(s.Plans), openList, Rel(here, "guesses/"),
 		listItem(here, "plans/", "plans", "Every plan, oldest first, in the order they were added", len(s.Plans), "plan", "plans"),
 		listItem(here, "snapshots/", "views", "The current view on each topic, each kept as a snapshot", len(s.Snapshots), "view", "views"),
-		listItem(here, "guides/", "guides", "How we do things here, phoropter’s own guide first", len(s.Guides)+1, "guide", "guides"),
+		listItem(here, "docs/", "docs", "Written for readers, each grounded by the plans anchored at it, phoropter’s own guide first", len(s.Guides)+1, "doc", "docs"),
 		listItem(here, "published/", "published", "Product promised to others, which other repositories may take on", len(s.Published), "thing", "things"),
 		listItem(here, "adopted/", "adopted", "Copies of what other repositories publish, each from one commit", len(s.Adopted), "copy", "copies"),
 		listItem(here, "guesses/", "guesses", "Every guess as a stream: what was guessed, restated and answered", guesses, "stream", "streams"),
@@ -1026,13 +1023,13 @@ at <data itemprop="commit" value="%s"><code>%s</code></data>
 `, esc(pageTitle), Rel(here, "profile/"), Rel(here, "guide/"), Rel(here, "style.css"), header, Rel(here, ""), Rel(here, "guide/"), Rel(here, "profile/"), Rel(here, "snapshots/"), guidesLink(s, here), repoLink(s), Rel(here, "profile/"), main)}
 }
 
-// guidesLink is the header's link to guides/, when the repository has guides
-// of its own (pongee); otherwise guide/ already links all guides/ would hold.
+// guidesLink is the header's link to docs/, when the repository has docs of
+// its own (pongee, kasuri); otherwise guide/ already links all docs/ would hold.
 func guidesLink(s *Site, here string) string {
 	if len(s.Guides) == 0 {
 		return ""
 	}
-	return fmt.Sprintf("\n<a class=\"guides-link\" href=\"%s\">guides</a>", Rel(here, GuideDir+"/"))
+	return fmt.Sprintf("\n<a class=\"guides-link\" href=\"%s\">docs</a>", Rel(here, DocDir+"/"))
 }
 
 // repoLink is the header's link to the code (chenille), when origin gives one.

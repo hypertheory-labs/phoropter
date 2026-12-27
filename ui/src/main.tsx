@@ -10,7 +10,7 @@ import "./renderers/annotating.tsx";
 import "./renderers/lenses.tsx";
 import "./renderers/session.tsx";
 import "./renderers/views.tsx";
-import "./renderers/walkthroughs.tsx";
+import "./renderers/docs.tsx";
 import "./renderers/files.tsx";
 import { router } from "./app/router.tsx";
 
