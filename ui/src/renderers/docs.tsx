@@ -46,7 +46,7 @@ function QuietMark({ item }: { item: Item }) {
   const n = all(item, "passageEntry").length;
   const quote = text(item, "quote") ?? text(item, "heading") ?? "";
   return (
-    <p className="-mt-1 mb-2 text-right text-label text-ink-faint" title={`${n === 1 ? "An entry rests" : `${n} entries rest`} on “${quote}”. Explore the doc to see them.`}>
+    <p className="border-l-2 border-ground-line pl-2 text-label text-ink-faint" title={`${n === 1 ? "An entry rests" : `${n} entries rest`} on “${quote}”. Explore the doc to see them.`}>
       {n === 1 ? "1 entry rests on this" : `${n} entries rest on this`}
     </p>
   );
@@ -86,9 +86,9 @@ function DocPage({ item, name }: RendererProps) {
   }
   const restsOn = all(item, "restsOn").length;
   return (
-    <article className={`max-w-4xl space-y-3 ${inPanel ? "" : "diagrams-wide"}`}>
-      <header className="space-y-1">
-        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">A doc · {text(item, "title")}</p>
+    <article className="doc">
+      <header className="mb-6 space-y-1">
+        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">A doc</p>
         <h1 className="text-title font-semibold">{text(item, "title")}</h1>
         <p className="flex flex-wrap items-baseline gap-2 text-label text-ink-faint">
           <code>{text(item, "file")}</code>
@@ -104,9 +104,11 @@ function DocPage({ item, name }: RendererProps) {
         const box = document.createElement("div");
         box.appendChild(b.cloneNode(true));
         return (
-          <div key={i}>
+          <div key={i} className="doc-block">
             <SafeHtml element={box} className="reading text-ink" />
-            {(at.get(i) ?? []).map((p, j) => inPanel ? <Passage key={j} item={p} /> : <QuietMark key={j} item={p} />)}
+            {inPanel
+              ? (at.get(i) ?? []).map((p, j) => <Passage key={j} item={p} />)
+              : at.has(i) && <div className="doc-marks">{at.get(i)!.map((p, j) => <QuietMark key={j} item={p} />)}</div>}
           </div>
         );
       })}

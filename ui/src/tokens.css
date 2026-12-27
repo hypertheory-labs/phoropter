@@ -153,6 +153,7 @@
   --reading-leading: 1.65;
   --reading-measure: 62ch;
   --reading-gap: 0.8em;
+  --doc-measure: 68ch;     /* a doc read alone: a little wider, being all there is */
 }
 
 /* Code (ninon): three looks, on the code view's dark, which is the same in both themes. Sand and

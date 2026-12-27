@@ -1,4 +1,4 @@
-import { highlight, languageOf, type Look } from "./highlight.tsx";
+import { fenced, highlight, highlightAs, languageOf, type Look } from "./highlight.tsx";
 
 const eq = (a: unknown, b: unknown) => {
   if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} isn't ${JSON.stringify(b)}`);
@@ -48,4 +48,13 @@ Deno.test("in JSX, a quoted attribute is a string and a braced one is code", () 
   const code = "const a = <A href={to} rel=\"up\">x</A>;";
   eq(look(code, "a.tsx", "{to}"), undefined);
   eq(look(code, "a.tsx", "\"up\""), "string");
+});
+
+Deno.test("a fenced block is coloured by a language's name or an extension, and anything else is plain", () => {
+  for (const word of ["csharp", "cs", "TypeScript", "js", "yaml", "yml", "sh", "json", "html"]) {
+    eq(highlightAs('x = "a string" // y', fenced(word)).flat().map((p) => p.text).join(""), 'x = "a string" // y');
+    eq(fenced(word) !== undefined, true);
+  }
+  eq(highlightAs("// why\nvar x;", fenced("cs"))[0][0].look, "comment");
+  eq([undefined, "", "text", "mermaid"].some(fenced), false);
 });

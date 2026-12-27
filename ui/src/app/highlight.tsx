@@ -31,6 +31,12 @@ const byExtension: Record<string, string> = {
 /** The grammar for a file, by its extension; none means plain, never a guess. */
 export const languageOf = (file?: string): string | undefined => byExtension[/\.([^./]+)$/.exec(file ?? "")?.[1].toLowerCase() ?? ""];
 
+/** The grammar for a fenced block, by the word after its fence: a language's name or an extension. */
+export const fenced = (word?: string): string | undefined => {
+  const w = (word ?? "").toLowerCase();
+  return low.registered(w) ? w : byExtension[w];
+};
+
 export type Look = "comment" | "string" | "keyword";
 export interface Piece {
   text: string;
@@ -66,8 +72,10 @@ const tooLong = 300_000;
 const kept = new Map<string, Piece[][]>();
 
 /** Code as lines of pieces. Joined, the pieces are exactly the code: only looks are added. */
-export function highlight(code: string, file?: string): Piece[][] {
-  const language = languageOf(file);
+export const highlight = (code: string, file?: string): Piece[][] => highlightAs(code, languageOf(file));
+
+/** The same, when the language is known by name. */
+export function highlightAs(code: string, language?: string): Piece[][] {
   if (!language || code.length > tooLong) return code.split("\n").map((text) => [{ text }]);
   const key = `${language}\n${code}`;
   const had = kept.get(key);

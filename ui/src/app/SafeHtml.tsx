@@ -2,8 +2,9 @@
 // in this app's origin, beside the endpoints that write drafts/. Allowed tags keep no
 // attributes but a link's href (followed as hypermedia) and a checkbox's checked.
 
-import { createElement, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 import { Diagram } from "./Diagram.tsx";
+import { CodeLine, fenced, highlightAs } from "./highlight.tsx";
 import { HyperLink } from "./links.tsx";
 
 const allowed = new Set([
@@ -13,6 +14,16 @@ const allowed = new Set([
 ]);
 const dropped = new Set(["script", "style", "template", "iframe", "object", "embed", "meta", "link", "noscript"]);
 
+/** A code block that names its language, drawn as the code view draws code. */
+function Fenced({ code, language }: { code: string; language: string }) {
+  const lines = highlightAs(code.replace(/\n$/, ""), language);
+  return (
+    <pre className="code-view fenced">
+      <code>{lines.map((pieces, i) => <Fragment key={i}>{i > 0 && "\n"}<CodeLine pieces={pieces} /></Fragment>)}</code>
+    </pre>
+  );
+}
+
 function convert(node: Node, key: number): ReactNode {
   if (node.nodeType === 3) return node.textContent;
   if (node.nodeType !== 1) return null;
@@ -20,7 +31,11 @@ function convert(node: Node, key: number): ReactNode {
   const tag = el.localName;
   if (dropped.has(tag) || el.hasAttribute("hidden")) return null;
   const only = tag === "pre" && el.children.length === 1 ? el.children[0] : undefined;
-  if (only?.localName === "code" && only.classList.contains("language-mermaid")) return <Diagram key={key} source={only.textContent ?? ""} />;
+  if (only?.localName === "code") {
+    const word = /(?:^|\s)language-(\S+)/.exec(only.className)?.[1];
+    if (word === "mermaid") return <Diagram key={key} source={only.textContent ?? ""} />;
+    if (fenced(word)) return <Fenced key={key} code={only.textContent ?? ""} language={fenced(word)!} />;
+  }
   const children = convertChildren(el);
   if (tag === "a") {
     const href = el.getAttribute("href");
