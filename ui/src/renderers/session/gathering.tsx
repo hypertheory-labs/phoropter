@@ -124,12 +124,13 @@ export const parseGuess = (path: string) => /^@guess\/(.+)$/.exec(path)?.[1];
 /** The open guesses, under their plans, newest plan first. */
 export function QuestionsFace() {
   const ctx = usePageContext();
-  const home = useQuery(pageQuery(ctx.site, ""));
+  // The open guesses are on guesses/ (sharkskin moved them off the home).
+  const open = useQuery(pageQuery(ctx.site, "guesses/"));
   const plans = useQuery(pageQuery(ctx.site, "plans/"));
   const dateOf = new Map(
     (plans.data?.page.main ? items(plans.data.page.main, "plan") : []).map((p) => [text(p, "name"), text(p, "date") ?? ""]),
   );
-  const guesses = home.data?.page.main ? items(home.data.page.main, "openGuess") : [];
+  const guesses = open.data?.page.main ? items(open.data.page.main, "openGuess") : [];
   const byPlan = new Map<string, Item[]>();
   for (const g of guesses) {
     const plan = text(g, "plan") ?? "";
@@ -142,7 +143,7 @@ export function QuestionsFace() {
       <p className="text-detail text-ink-soft">
         Guesses the landed plans left open, under their plans, newest first. One can start a session.
       </p>
-      {home.isPending && <p className="text-detail text-ink-faint">Reading…</p>}
+      {open.isPending && <p className="text-detail text-ink-faint">Reading…</p>}
       <div className="space-y-3 text-detail">
         {order.map((plan) => (
           <div key={plan}>
@@ -152,7 +153,7 @@ export function QuestionsFace() {
             </div>
             <ul>
               {byPlan.get(plan)!.map((g, i) => (
-                <OutlineRow key={i} to={guessPath(resolvePath("", text(g, "url") ?? ""))} chip={smallChip("Guess", kindLook("Guess"))}>
+                <OutlineRow key={i} to={guessPath(resolvePath("guesses/", text(g, "url") ?? ""))} chip={smallChip("Guess", kindLook("Guess"))}>
                   {text(g, "title")}
                 </OutlineRow>
               ))}

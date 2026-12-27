@@ -397,7 +397,39 @@ func guessesPage(s *Site) Page {
 		items = append(items, fmt.Sprintf(`<li itemprop="guessStream" itemscope><p><a itemprop="url" href="%s#%s"><span itemprop="title">%s</span></a> <span class="meta">in <span itemprop="plan">%s</span></span>: %s</p>
 <ol class="events">%s</ol></li>`, Rel(here, f.Doc.Href), f.Entry.Slug, inline(f.Entry.Title), esc(f.Plan.Name), where, strings.Join(events, "\n")))
 	}
-	return listPage(s, here, "Guesses", "Every guess, answered or not. Each is a stream: the guess, each later guess that restated it (anchored at it), and each answer, in the order the plans were added. The last answer is where it stands. Newest first guess first.", items, "No plan here has a guess yet.")
+	list := `<p>No plan here has a guess yet.</p>`
+	if len(items) > 0 {
+		list = `<h2>Every guess</h2>
+<ul class="list">` + strings.Join(items, "\n") + `</ul>`
+	}
+	return layout(s, here, "Guesses", fmt.Sprintf(`
+<nav><a rel="collection" href="%s">%s at %s</a></nav>
+<h1>Guesses</h1>
+<p>Every guess, answered or not. Each is a stream: the guess, each later guess that restated it (anchored at it), and each answer, in the order the plans were added. The last answer is where it stands. Newest first guess first.</p>
+<div itemscope>
+<section id="open">
+<h2>Open</h2>
+<p>Unanswered, or answered “not tested”: what later work might test. Newest plan first, each once, by the guess that started it (on the home page until sharkskin).</p>
+%s
+</section>
+%s
+</div>`, Rel(here, ""), esc(s.RepoName), esc(s.Generated.Short), openGuesses(s, here), list), "")
+}
+
+// openGuesses: each open stream once, by its first guess, whose page shows the
+// rest (moire; on the home until sharkskin).
+func openGuesses(s *Site, here string) string {
+	var open []string
+	for _, st := range Streams(s) {
+		f := st.First
+		if openGuess(f.Entry) {
+			open = append(open, fmt.Sprintf(`<li itemprop="openGuess" itemscope><a itemprop="url" href="%s#%s"><span itemprop="title">%s</span></a> <span class="meta">in <span itemprop="plan">%s</span></span></li>`, Rel(here, f.Doc.Href), f.Entry.Slug, inline(f.Entry.Title), esc(f.Plan.Name)))
+		}
+	}
+	if len(open) == 0 {
+		return `<p>None: every guess here has been answered with a verdict.</p>`
+	}
+	return `<ul class="list">` + strings.Join(open, "\n") + `</ul>`
 }
 
 func placesPage(s *Site, here, kind, title, intro, none string) Page {

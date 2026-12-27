@@ -101,6 +101,8 @@ const resolve = (base: string, href: string) => new URL(href, `http://x/${base}`
 export function useEverything(site: string) {
   const plansList = useQuery(pageQuery(site, "plans/"));
   const home = useQuery(pageQuery(site, ""));
+  // Open guesses are on guesses/ (sharkskin moved them off the home).
+  const openList = useQuery(pageQuery(site, "guesses/"));
   const local = site === "local";
   const lensList = useLensList();
   const focus = local ? lensList.data?.focus ?? undefined : undefined;
@@ -148,11 +150,11 @@ export function useEverything(site: string) {
     }];
   });
   const byName = new Map(plans.map((p) => [p.sub.split(" · ")[0], p.plan]));
-  const guesses: Row[] = (home.data?.page.main ? items(home.data.page.main, "openGuess") : []).map((g) => ({
+  const guesses: Row[] = (openList.data?.page.main ? items(openList.data.page.main, "openGuess") : []).map((g) => ({
     kind: "guess",
     label: text(g, "title") ?? "",
     sub: `open guess · ${text(g, "plan")}`,
-    path: resolve("", text(g, "url") ?? ""),
+    path: resolve("guesses/", text(g, "url") ?? ""),
     plan: byName.get(text(g, "plan") ?? ""),
     entry: { kind: "Guess", title: text(g, "title") ?? "" },
   }));

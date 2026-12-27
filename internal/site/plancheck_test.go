@@ -214,6 +214,9 @@ func TestStreamsJoinAndListOnce(t *testing.T) {
 	if homePage := home(s).HTML; strings.Contains(homePage, `itemprop="openGuess"`) || !strings.Contains(homePage, `href="guesses/"`) {
 		t.Errorf("the home should link guesses/, not list them:\n%s", homePage)
 	}
+	if gp := guessesPage(s).HTML; strings.Count(gp, `itemprop="openGuess"`) != 1 || !strings.Contains(gp, `#c"`) {
+		t.Errorf("guesses/ should list C's open stream once:\n%s", gp)
+	}
 	page := guessesPage(s).HTML
 	if strings.Count(page, `itemprop="guessStream"`) != 3 || !strings.Contains(page, "; it also restates ") {
 		t.Errorf("guesses page:\n%s", page)
