@@ -7,6 +7,9 @@ plans into a site where each decision sits beside its code, as it was then and a
 now. The same pages are the API an agent reads, so the person and the agent see the
 same picture.
 
+New here, and wondering what you're looking at? Start with
+[`docs/what-phoropter-is.md`](docs/what-phoropter-is.md).
+
 Phoropter's own plans, as a site: [hypertheory-labs.github.io/phoropter](https://hypertheory-labs.github.io/phoropter/).
 
 The plan format itself is in [`published/guide.md`](published/guide.md), and every site serves it at

@@ -5,6 +5,9 @@ work: what you decided, what you turned down, and what you guessed, each with it
 and where the reason came from. The code shows what was done. The plan shows why, in a
 form you can argue with later.
 
+New to phoropter? [What phoropter is](https://hypertheory-labs.github.io/phoropter/docs/what-phoropter-is/)
+says what it's for, before any of this.
+
 This guide is the format, in the present tense. The plans that decided its rules are
 listed at the end, as history; nothing here needs them. Phoropter, the tool serving this
 page, reads plans written this way and links them to the code they're about.
