@@ -7,10 +7,10 @@ Changed from the originals: each file loses its class and its fixed width and he
 source name in a comment (`lucide:<name>`), and is renamed for what it means here. The drawings
 themselves are not changed.
 
-Home's three pictures (`home-create`, `home-focus`, `home-explore`) aren't Lucide's. They're from
-the Noun Project, https://thenounproject.com, numbers 7623841, 8531793 and 8287525, under
-royalty-free licences that ask for no credit. Each loses its fixed width and height, and its
-number is kept in a comment.
+Home's four pictures (`home-docs`, `home-create`, `home-focus`, `home-explore`) aren't Lucide's.
+They're from the Noun Project, https://thenounproject.com, the last three numbers 7623841, 8531793
+and 8287525, under royalty-free licences that ask for no credit. Each loses its fixed width and
+height, and its number is kept in a comment; `home-docs` (mantua) came without its number.
 
 Lucide's licence, whole:
 

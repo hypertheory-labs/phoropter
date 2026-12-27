@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@^1";
-import { blockOf } from "./docs.tsx";
+import { blockOf } from "./passages.ts";
 
 // kasuri: a passage lands after the block holding its quote, searched after its heading, or on the
 // heading itself; a passage no longer there is -1.

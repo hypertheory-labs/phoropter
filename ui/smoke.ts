@@ -72,6 +72,7 @@ async function addresses(): Promise<[string, string][]> {
   const doc = /rel="item" itemprop="url" href="(?:\.\.\/)*(docs\/[^"]+\/)"/.exec(listed)?.[1] ??
     /rel="item" itemprop="url" href="(?:\.\.\/)*(guides\/[^"]+\/)"/.exec(listed)?.[1];
   if (doc) out.push(["a doc, passage by passage", `/s/?face=gathering&${p("docs/", doc)}`]);
+  if (doc) out.push(["a doc read alone, in one pane", `/s/${doc}`]);
   return out;
 }
 
@@ -227,31 +228,47 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
     const chosen = () => d.$eval("[data-door][aria-selected='true']", (t) => t.getAttribute("data-door"));
     const cursorIn = (n: number) => d.$eval(`#behind-${n}`, (b) => !!b.querySelector(".key-cursor"));
     // Across to the first and stop there, then along to the last, each shown below.
-    for (const [key, want] of [["h", ""], ["h", "1"], ["h", "1"], ["l", "2"], ["l", "3"], ["l", "3"]]) {
+    // mantua: the docs door is first, and chosen when home opens.
+    if ((await chosen()) !== "1") fails.push(`the doors: home opened on ${await chosen()}, not the docs`);
+    for (const [key, want] of [["h", "1"], ["l", "2"], ["l", "3"], ["l", "4"], ["l", "4"]]) {
       await d.keyboard.press(key);
       if (want && (await chosen()) !== want) fails.push(`the doors: ${key} went to ${await chosen()}, not ${want}`);
     }
     // Down into the places to start, back up to the row, and in again by number.
     await d.keyboard.press("j");
     await settle(d);
-    if (!(await cursorIn(3))) fails.push("the doors: j didn't go down into the places to start");
+    if (!(await cursorIn(4))) fails.push("the doors: j didn't go down into the places to start");
     await d.keyboard.press("k");
-    if ((await cursorIn(3)) || (await d.evaluate(() => document.activeElement?.getAttribute("data-door"))) !== "3") fails.push("the doors: k from the top didn't come back to the row");
+    if ((await cursorIn(4)) || (await d.evaluate(() => document.activeElement?.getAttribute("data-door"))) !== "4") fails.push("the doors: k from the top didn't come back to the row");
     // What's typed is kept while looking at another choice, and no key is taken from the box.
-    await d.keyboard.press("1");
+    await d.keyboard.press("2");
     await settle(d);
     await d.keyboard.type("jkhl 123");
     await d.keyboard.press("Escape");
     await d.keyboard.press("l");
     await d.keyboard.press("h");
-    const kept = await d.$eval("#behind-1 textarea", (t) => (t as HTMLTextAreaElement).value);
+    const kept = await d.$eval("#behind-2 textarea", (t) => (t as HTMLTextAreaElement).value);
     if (kept !== "jkhl 123") fails.push(`the doors: the box kept "${kept}"`);
-    await d.keyboard.press("3");
+    await d.keyboard.press("4");
     await settle(d);
     await d.keyboard.press("Enter");
     await settle(d);
     if (!d.url().includes("face=gathering") || stack(d).length !== 1) fails.push(`the doors: enter on a place didn't open the trail there (${d.url()})`);
-    else walked.push("the doors: h and l across, j in, k back, what's typed kept, and a place opens the trail");
+    // The docs: in, a doc read alone, and l explores it on the trail (mantua).
+    await d.goto(`${base}/s/`);
+    await settle(d);
+    await d.keyboard.press("1");
+    await settle(d);
+    await d.keyboard.press("Enter");
+    await settle(d);
+    const reading = new URL(d.url()).pathname;
+    if (!/^\/s\/(docs|guides|guide|about)\//.test(reading)) fails.push(`the docs door: enter didn't open a doc to read (${d.url()})`);
+    else if (/^\/s\/docs\//.test(reading)) {
+      await d.keyboard.press("l");
+      await settle(d);
+      if (!d.url().includes("face=gathering") || stack(d).length !== 2) fails.push(`the docs door: l didn't explore the doc on the trail (${d.url()})`);
+    }
+    walked.push("the doors: the docs first, h and l across, j in, k back, what's typed kept, a place opens the trail, and a doc read alone explores with l");
   } else skipped.push("the doors: home isn't the doors here (a focus or a draft is up)");
   if (doors.errors.length) fails.push(`the doors: threw: ${doors.errors.join(" | ")}`);
   await doors.page.close();

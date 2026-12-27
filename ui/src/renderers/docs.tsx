@@ -1,31 +1,22 @@
 // A doc (kasuri): product, written for readers, grounded from outside by the plans anchored at its
-// passages. The prose reads as written; after the block each passage falls in, the passage is a
-// stop, with the entries resting on it, and `l` opens the first to the right with its code.
+// passages. On the trail the prose reads as written, and after the block each passage falls in the
+// passage is a stop, with the entries resting on it; `l` opens the first to the right with its code.
+// Read alone, in one pane (mantua), each passage is only a quiet mark in the margin, and `l`
+// explores the doc: the same doc on the trail.
 
-import { asStop } from "../app/stops.ts";
-import { HyperLink } from "../app/links.tsx";
+import { useContext, useEffect } from "react";
+import { useRouter } from "@tanstack/react-router";
+import { act, asStop } from "../app/stops.ts";
+import { HyperLink, PanelContext, usePageContext } from "../app/links.tsx";
+import { useKeys } from "../app/keys.tsx";
+import { keyOf } from "../app/keymap.ts";
+import { stackHref } from "./session/panels.tsx";
 import { SafeHtml } from "../app/SafeHtml.tsx";
 import { all, type Item, items, text } from "../microdata/microdata.ts";
 import { register, renderersFor, type RendererProps } from "./registry.tsx";
 
-const flat = (s: string) => s.replace(/[`*_]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-
-/** Which top-level block of the prose a passage falls in: the block holding its quote, after its
- * heading when it has one, or the heading itself. -1 when it isn't found now. */
-export function blockOf(blocks: { tag: string; text: string }[], heading: string | undefined, quote: string | undefined): number {
-  let from = 0;
-  if (heading) {
-    const last = flat(heading.split("›").pop() ?? "");
-    const h = blocks.findIndex((b) => /^h[1-6]$/.test(b.tag) && flat(b.text) === last);
-    if (h < 0) return -1;
-    if (!quote) return h;
-    from = h;
-  }
-  if (!quote) return -1;
-  const q = flat(quote);
-  for (let i = from; i < blocks.length; i++) if (flat(blocks[i].text).includes(q)) return i;
-  return -1;
-}
+export { blockOf } from "./passages.ts";
+import { blockOf } from "./passages.ts";
 
 function Passage({ item }: { item: Item }) {
   const heading = text(item, "heading");
@@ -50,7 +41,33 @@ function Passage({ item }: { item: Item }) {
   );
 }
 
+/** Read alone: how many entries rest on the passage, in the margin, and nothing more. */
+function QuietMark({ item }: { item: Item }) {
+  const n = all(item, "passageEntry").length;
+  const quote = text(item, "quote") ?? text(item, "heading") ?? "";
+  return (
+    <p className="-mt-1 mb-2 text-right text-label text-ink-faint" title={`${n === 1 ? "An entry rests" : `${n} entries rest`} on “${quote}”. Explore the doc to see them.`}>
+      {n === 1 ? "1 entry rests on this" : `${n} entries rest on this`}
+    </p>
+  );
+}
+
 function DocPage({ item, name }: RendererProps) {
+  const inPanel = useContext(PanelContext) !== undefined;
+  const ctx = usePageContext();
+  const router = useRouter();
+  const keys = useKeys();
+  const explore = () => router.navigate({ href: stackHref("/s/", ["docs/", ctx.path], "gathering") });
+  // `l`, to the right: into the doc with its evidence beside it (mantua).
+  useEffect(() => {
+    if (inPanel || item.element.getAttribute("itemprop") !== "guidePage") return;
+    keys.setOwnKeys((e) => {
+      if (e.key !== keyOf("column.right")) return false;
+      explore();
+      return true;
+    });
+    return () => keys.setOwnKeys(undefined);
+  });
   // Published things and copies are read the same way, with more beside: they keep the plain view.
   if (item.element.getAttribute("itemprop") !== "guidePage") {
     const Plain = renderersFor("page:guide").at(-1)!.component;
@@ -76,6 +93,11 @@ function DocPage({ item, name }: RendererProps) {
         <p className="flex flex-wrap items-baseline gap-2 text-label text-ink-faint">
           <code>{text(item, "file")}</code>
           <span>{passages.length} passages grounded, {restsOn} entries rest on it</span>
+          {!inPanel && (
+            <button type="button" {...act("open")} onClick={explore} className="rounded border border-ground-line px-1.5 text-ink-soft hover:bg-ground-strong">
+              explore this doc <kbd className="ml-1 text-ink-faint">{keyOf("column.right")}</kbd>
+            </button>
+          )}
         </p>
       </header>
       {blocks.map((b, i) => {
@@ -84,14 +106,14 @@ function DocPage({ item, name }: RendererProps) {
         return (
           <div key={i}>
             <SafeHtml element={box} className="reading text-ink" />
-            {(at.get(i) ?? []).map((p, j) => <Passage key={j} item={p} />)}
+            {(at.get(i) ?? []).map((p, j) => inPanel ? <Passage key={j} item={p} /> : <QuietMark key={j} item={p} />)}
           </div>
         );
       })}
       {lost.length > 0 && (
         <section className="rounded border border-amber-300 bg-amber-50 p-3">
           <p className="text-detail font-medium text-amber-900">Not found in it now: the entries say what these passages claimed.</p>
-          {lost.map((p, j) => <Passage key={j} item={p} />)}
+          {lost.map((p, j) => inPanel ? <Passage key={j} item={p} /> : <QuietMark key={j} item={p} />)}
         </section>
       )}
     </article>
