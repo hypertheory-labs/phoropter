@@ -8,9 +8,10 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
 - **Stay in `ui/`.** The Go code (`main.go`, `internal/`) is someone else's work. If the client
   needs something from the server, open an issue on hypertheory-labs/phoropter naming the view
   or file it's about, and carry on without it.
-- **Read these views first**, from the repository's root: `snapshots/workshop.md`,
-  `snapshots/keyboard.md`, `snapshots/icons.md` and `snapshots/workshop-writes.md`. They're
-  short. A change that contradicts one of them is a decision, not styling.
+- **Read these first**, from the repository's root: the views `snapshots/workshop.md` and
+  `snapshots/writing.md`, and the doc `docs/the-workshop.md`, which is the tour and the keys. A
+  change that contradicts a view is a decision, not styling; one that changes what the doc says
+  changes the doc in the same work.
 - **When it needs a plan.** Colour, spacing, type and wording are free: commit them. A plan is
   needed when a change alters what something says or shows, which key does what, or something a
   view claims: every button on a stop has a key; icons come from one set (Lucide), named for
