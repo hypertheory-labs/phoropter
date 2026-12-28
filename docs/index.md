@@ -23,6 +23,8 @@ working this way are published, and every site phoropter builds carries them, un
   draft with one, retaking one, and graduating one into a doc.
 - [How do we share a document with another repository?](../published/sharing-a-document.md): citing
   or adopting, both sides, with the software center's `titles.md` going to the help desk.
+- [How do I write a doc, and ground it?](../published/writing-a-doc.md): from the question to the
+  as-built that grounds it and the index that places it.
 - [How does a housekeeping round go?](../published/housekeeping.md): the guesses in one batch, what's
   deferred, the views, and the retake that ends it.
 - [What happens to plans when we squash or rebase?](../published/squash-merges.md): what a replaced

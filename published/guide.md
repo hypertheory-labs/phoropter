@@ -474,8 +474,14 @@ revisited, the doc's entries show it. Wording is free. A change to what it claim
 decision, so it's a plan, usually a revisit of the one it was written after. Don't drop a doc
 in without one: something worth teaching is worth saying why.
 
-The markdown files at the top of `docs/`, and of `guides/`, are listed at `docs/`, after
-"Using phoropter", which is this guide.
+The markdown files at the top of `docs/`, and of `guides/`, are listed at `docs/`: in the order
+`docs/index.md` gives them when there is one, then phoropter's own under "From phoropter". A doc
+anywhere else has a file page once a plan anchors in it. A doc's page shows what it rests on,
+passage by passage in the order they fall in it now, with any passage no longer found named;
+what's touched it since it last changed; and every commit that changed it, each with the plan
+its `Plan:` trailer names. A change with no plan shows as unplanned, which is fine for a clearer
+sentence, and worth a look if the doc now says something else. In the workshop each passage is a
+stop, with what rests on it beside the prose.
 
 **`docs/index.md` is the table of contents**, when there is one. Its opening, up to its first `##`,
 is what the site's home shows; the order it links docs in is the order they're listed everywhere
@@ -489,13 +495,7 @@ needed: without one, the docs are listed by title and the README's opening is th
 **Phoropter's own docs on working this way** reach every site, carried in the binary like this
 guide: at `phoropter/<name>/`, listed after a repository's own docs as "From phoropter". They're
 published, so a team that wants one kept as it stands can `phoropter adopt` it, pinned at a commit;
-a team that wants a different practice writes its own doc and cites the one it departs from. A doc anywhere else has a file page once a plan
-anchors in it. A doc's page shows what it rests on, passage by passage in the order they fall
-in it now, with any passage no longer found named; what's touched it since it last changed;
-and every commit that changed it, each with the plan its `Plan:` trailer names. A change with
-no plan shows as unplanned, which is fine for a clearer sentence, and worth a look if the doc
-now says something else. In the workshop each passage is a stop, with what rests on it beside
-the prose.
+a team that wants a different practice writes its own doc and cites the one it departs from.
 
 **Title a how-to as the question it answers:** "How do we request a token?", "Is that a unit
 test or an integration test?". Someone with the question finds the doc by it, in `docs/` or in
