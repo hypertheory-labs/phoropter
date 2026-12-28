@@ -46,6 +46,9 @@ export function pageKind(main: Item | undefined, header: Item | undefined): { ki
   const p = (name: string) => has(main, name);
   if (p("entry") && p("head")) return { kind: "asBuilt" };
   if (p("entry") && p("name") && p("date")) return { kind: "plan" };
+  // A product's page says so by its article's name (guidePage, publishedPage, adoptedPage): a
+  // published page with a view facing it carries that view's snapshotView, and is still product.
+  if (/^(guide|published|adopted)Page$/.test(main.element.getAttribute("itemprop") ?? "")) return { kind: "guide" };
   if (p("snapshotView")) return { kind: "snapshot" };
   if (p("restsOn") || p("change")) return { kind: "guide" };
   if (p("itemCount") && p("file")) return { kind: "lens" };

@@ -80,3 +80,9 @@ Deno.test("a doc's page item is its named article", () => {
   assertEquals(page.kind, "guide");
   assertEquals(page.main && text(page.main, "title"), "Auth");
 });
+
+Deno.test("a published page with a view facing it is still product, not a view (lisere found it)", () => {
+  const html = `<html><body><main><article itemscope itemprop="publishedPage"><h1 itemprop="title">Working with plans</h1><ul><li><a itemprop="facedBy" href="../../snapshots/using/">Using</a>: <span itemprop="snapshotView">It's ours.</span></li><li itemprop="change" itemscope><data itemprop="commit" value="abc">abc</data></li></ul></article></main></body></html>`;
+  const page = parsePage(html, new LinkeDOMParser() as never);
+  assertEquals(page.kind, "guide");
+});
