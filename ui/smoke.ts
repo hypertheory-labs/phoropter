@@ -134,6 +134,13 @@ async function walk(browser: Browser): Promise<string[]> {
   await settle(page);
   const deep = stack(page);
   if (deep.length === 2) {
+    // $ (broadcloth): from the root, to the last column.
+    await page.keyboard.press("h");
+    await page.keyboard.press("h");
+    await page.keyboard.press("$");
+    await settle(page);
+    const at = await page.$eval("[data-panel-current]", (el) => el.getAttribute("data-panel")).catch(() => null);
+    if (at !== String(deep.length)) fails.push(`$: should go to the last column (current ${at}, trail ${JSON.stringify(stack(page))})`);
     await page.keyboard.press("h");
     await page.keyboard.press("Backspace");
     await settle(page);
@@ -363,7 +370,7 @@ for (const [name, path] of await addresses()) {
   await page.close();
 }
 const fails = await walk(browser);
-console.log(fails.length ? "FAIL  the keys" : "ok    the keys: each list by enter, one deeper, h, backspace, 0");
+console.log(fails.length ? "FAIL  the keys" : "ok    the keys: each list by enter, one deeper, $ to the end, h, backspace, 0");
 for (const f of fails) console.log(`        ${f}`);
 for (const l of emptyLists) console.log(`skip  ${l}: the list is empty here, so nothing to go deeper into`);
 failed += fails.length;

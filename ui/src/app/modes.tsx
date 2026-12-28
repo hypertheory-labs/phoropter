@@ -37,6 +37,7 @@ export function modeKeys(): Record<Place, ModeKey[]> {
     row("go"),
     row("close"),
     row("trail.start"),
+    row("trail.end"),
     { key: "tab", label: "on through the stop's buttons; enter presses one" },
     { key: "", label: "in the last column, the next one previews what the cursor is on" },
     row("find"),

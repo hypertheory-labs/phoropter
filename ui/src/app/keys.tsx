@@ -61,6 +61,8 @@ export interface Panels {
   close(): boolean;
   /** Back to the start of the trail: the root and the column it opened first (wincey). */
   home?(): void;
+  /** `$` (broadcloth): to the end of the trail, its last column. */
+  end?(): void;
   /** `/` (tobine): filter the current column when it's a list; else the palette, ready to type (gazar). */
   find?(): void;
   /** `s` (chambord): the current list's next order. */
@@ -397,6 +399,15 @@ export function KeysProvider({ children }: { children: ReactNode }) {
         e.preventDefault();
         setCursor(undefined);
         panels.current.home();
+        landSoon();
+        return;
+      }
+      // $ goes to the end of the trail (broadcloth; vim's end of the line). A symbol typed with
+      // shift is a key; only capitals are kept out of the table.
+      if (!inBox && !e.ctrlKey && !e.metaKey && !e.altKey && !/^[A-Z]$/.test(e.key) && panels.current?.end && is(e.key, "trail.end")) {
+        e.preventDefault();
+        setCursor(undefined);
+        panels.current.end();
         landSoon();
         return;
       }

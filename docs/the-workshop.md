@@ -43,7 +43,8 @@ agent", `space y`).
 - Enter goes deeper: what the cursor's on opens in a new column to the right.
 - Backspace closes the column you're in, and further back closes everything to the right of where you
   are.
-- `0` goes back to the start: the root and the first column it opened.
+- `0` goes back to the start: the root and the first column it opened, and `$` goes to the end, the
+  last column, as they do on a line in vim.
 
 In the last column, the next one is a **preview** of what the cursor's on, so glancing at something is
 just moving the cursor, and stepping into it is enter or `l`. In a column you've been in, the cursor is
@@ -98,6 +99,7 @@ the mouse and the keys reach the same things. Nothing that loses work is a singl
 | enter | go deeper |
 | backspace | close this column; further back, everything right of it |
 | `0` | back to the start |
+| `$` | to the end: the last column |
 | `/` | filter this list, or open the palette |
 | `s` | sort this list |
 | `z` | enhance: the stop's code in its file |
@@ -111,8 +113,8 @@ the mouse and the keys reach the same things. Nothing that loses work is a singl
 | `space r` | refresh |
 
 You can rebind any of these in `~/.config/phoropter/settings.json`, under `"keys"`. A binding is held to
-the same rules as the defaults, no two colliding and none needing shift, and one that breaks them is
-dropped, saying why.
+the same rules as the defaults, no two colliding and none a capital letter (a symbol typed with shift,
+like `$`, is fine), and one that breaks them is dropped, saying why.
 
 ## Other repositories
 

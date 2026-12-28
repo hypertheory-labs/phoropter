@@ -1,17 +1,18 @@
 import { assertEquals } from "jsr:@std/assert@^1";
 import { defaults, merge, problems } from "./keymap.ts";
 
-// genappe: no two commands collide, no key needs shift, and a person's own bindings are held to
+// genappe: no two commands collide, no key is a capital (broadcloth; it was "needs shift"), and a person's own bindings are held to
 // the same rules, the bad ones dropped with a reason.
 
 Deno.test("the defaults have no problems", () => {
   assertEquals(problems(defaults), []);
 });
 
-Deno.test("a capital is still refused, though shift is no longer the look (tobine declined capitals here)", () => {
+Deno.test("a capital is still refused, though a symbol typed with shift is a key (broadcloth)", () => {
+  assertEquals(merge({ "trail.end": "^" }).dropped, []);
   const { keys, dropped } = merge({ "trail.start": "H" });
   assertEquals(keys["trail.start"], "0");
-  assertEquals(dropped, ['trail.start: "H" needs shift, and the table takes no capitals yet']);
+  assertEquals(dropped, ['trail.start: "H" is a capital, and the table takes none: a capital sits beside its own lowercase']);
 });
 
 Deno.test("a key another command in the scope has is refused", () => {

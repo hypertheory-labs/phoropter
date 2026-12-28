@@ -497,6 +497,7 @@ export function Panels({ focus, draft, face }: { focus?: string; draft?: Item; f
         if (d > 0 && current === columns - 1 && preview) return openFrom(columns - 1)(preview);
         setCurrent(Math.max(0, Math.min(columns - 1, current + d)));
       },
+      end: () => setCurrent(columns - 1),
       sort: () => {
         const here = current > 0 ? stack[current - 1] : undefined;
         const list = here ? listKey(here) : undefined;

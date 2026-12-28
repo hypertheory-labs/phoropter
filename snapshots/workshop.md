@@ -30,7 +30,7 @@ what the doc describes, the doc changes in the same work.
 How sure we are: the shape is phoropter-ui's, from days of use there, and a week of daily use here.
 The trail, the preview and the doors are in daily use, and within days Jeff noticed he'd rarely
 opened the repository in nvim, yazi or even `ls`. The keys are one table with a test that no two collide and none
-needs shift. Modes are fading as a concept as the interface gets clearer (Jeff, 2026-12-28), which is
+is a capital. Modes are fading as a concept as the interface gets clearer (Jeff, 2026-12-28), which is
 why Weighing is now only a name. Assistive technology was never designed for: accessibility is poor
 right now, and that's a view as much as the rest.
 

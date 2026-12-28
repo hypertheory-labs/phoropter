@@ -11,6 +11,7 @@ export const commands = {
   "column.left": { scope: "normal", key: "h", label: "the column to the left" },
   "column.right": { scope: "normal", key: "l", label: "the column to the right" },
   "trail.start": { scope: "normal", key: "0", label: "back to the start: the root and the column it opened first" },
+  "trail.end": { scope: "normal", key: "$", label: "to the end: the last column" },
   "go": { scope: "normal", key: "Enter", label: "go deeper: open it to the right; with nothing to follow, its code in enhance" },
   "zoom": { scope: "normal", key: "z", label: "enhance: the stop's code in its file" },
   "bring": { scope: "normal", key: "a", label: "bring the stop into the session (or the open lens)" },
@@ -52,7 +53,7 @@ export function problems(keys: Keymap): string[] {
     const key = keys[c];
     const scope = commands[c].scope;
     if (!(named.has(key) || (key.length === 1 && key !== " "))) out.push(`${c}: "${key}" isn't a key (one character, or a named key like Enter)`);
-    else if (/^[A-Z]$/.test(key)) out.push(`${c}: "${key}" needs shift, and the table takes no capitals yet`);
+    else if (/^[A-Z]$/.test(key)) out.push(`${c}: "${key}" is a capital, and the table takes none: a capital sits beside its own lowercase`);
     else if (reserved[scope].has(key)) out.push(`${c}: "${display(key)}" is kept for its own job`);
     const other = seen.get(`${scope} ${key}`);
     if (other) out.push(`${c}: "${display(key)}" is already ${other}`);
