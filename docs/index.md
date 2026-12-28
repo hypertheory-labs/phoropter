@@ -21,6 +21,8 @@ working this way are published, and every site phoropter builds carries them, un
   revisited and kept honest. The guide every repository follows.
 - [How do we use a view?](../published/using-a-view.md): starting a change from one, answering a
   draft with one, retaking one, and graduating one into a doc.
+- [How do we share a document with another repository?](../published/sharing-a-document.md): citing
+  or adopting, both sides, with the software center's `titles.md` going to the help desk.
 - [How does a housekeeping round go?](../published/housekeeping.md): the guesses in one batch, what's
   deferred, the views, and the retake that ends it.
 - [What happens to plans when we squash or rebase?](../published/squash-merges.md): what a replaced
