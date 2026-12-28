@@ -43,5 +43,7 @@ working this way are published, and every site phoropter builds carries them, un
 
 ## Looking things up
 
+- [Phoropter's commands](../published/commands.md): every command, by when you'd reach for it, what
+  it writes, and which reach outside the repository.
 - [Phoropter's words](../published/words.md): what each word means here, and where it got that
   meaning.

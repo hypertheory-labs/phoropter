@@ -103,7 +103,7 @@ const usage = `usage:
   phoropter affected --since <ref> [--out lens.md]     list the entries a change since <ref> touches, uncommitted edits included
   phoropter url [path | plan file]                     print the address phoropter is serving this repository at, or that plan's page
   phoropter ui [path]                                  print the workshop's address, where phoropter is serving this repository
-  phoropter check <plan, as-built or draft>            print each anchor's status, read from the working tree; exits 1 if any isn't there
+  phoropter check <plan, as-built, draft, view or published file>  print each anchor's status, read from the working tree; exits 1 if any isn't there
   phoropter adopt <published page> [name]             copy another repository's published thing into adopted/, from a commit
   phoropter adopt --check                              ask each adopted copy's publisher whether it has moved on (writes nothing)
   phoropter indexers                                   list the indexers this machine has, and where they were found
