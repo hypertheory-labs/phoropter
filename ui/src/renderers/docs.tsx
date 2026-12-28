@@ -172,9 +172,12 @@ function DocPage({ item, name }: RendererProps) {
   const router = useRouter();
   const keys = useKeys();
   const explore = () => router.navigate({ href: stackHref("/s/", ["docs/", ctx.path], "gathering") });
+  // A doc, or a published page the index puts among the docs (picot): read the same way.
+  const named = item.element.getAttribute("itemprop");
+  const isDoc = named === "guidePage" || (named === "publishedPage" && items(item, "docsNav").length > 0);
   // `l`, to the right: into the doc with its evidence beside it (mantua).
   useEffect(() => {
-    if (inPanel || item.element.getAttribute("itemprop") !== "guidePage") return;
+    if (inPanel || !isDoc) return;
     keys.setOwnKeys((e) => {
       if (e.key !== keyOf("column.right")) return false;
       explore();
@@ -183,20 +186,8 @@ function DocPage({ item, name }: RendererProps) {
     return () => keys.setOwnKeys(undefined);
   });
   const framed = !inPanel && items(item, "docsNav").length > 0;
-  // Published things and copies are read the same way, with more beside: they keep the plain view,
-  // unless docs/index.md puts them among the docs, when they're read in the docs' frame (lisere).
-  if (item.element.getAttribute("itemprop") !== "guidePage") {
-    const prose = item.element.querySelector(".guide-text");
-    if (framed && prose) {
-      return (
-        <DocFrame item={item}>
-          <article className="doc">
-            <header className="mb-6"><h1 className="text-title font-semibold">{text(item, "title")}</h1></header>
-            {Array.from(prose.children).map((b, i) => <DocBlock key={i} block={b} />)}
-          </article>
-        </DocFrame>
-      );
-    }
+  // Published things and copies the index doesn't put among the docs keep the plain view.
+  if (!isDoc) {
     const Plain = renderersFor("page:guide").at(-1)!.component;
     return <Plain item={item} name={name} />;
   }
@@ -215,7 +206,7 @@ function DocPage({ item, name }: RendererProps) {
   const doc = (
     <article className="doc">
       <header className="mb-6 space-y-1">
-        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">A doc</p>
+        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">{named === "publishedPage" ? "A doc · published" : "A doc"}</p>
         <h1 className="text-title font-semibold">{text(item, "title")}</h1>
         <p className="flex flex-wrap items-baseline gap-2 text-label text-ink-faint">
           <code>{text(item, "file")}</code>
