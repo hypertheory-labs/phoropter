@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { pageQuery, sitesQuery, useSaveSettings, useSettings } from "./api.ts";
-import { type Item, text } from "../microdata/microdata.ts";
+import { type Item, items, text } from "../microdata/microdata.ts";
 import type { Target } from "../wire/types.ts";
 import type { Page } from "../substrate/page.ts";
 import { HyperLink, PageContext, type PageContextValue } from "./links.tsx";
@@ -67,6 +67,17 @@ export function PageView({ site, path }: { site: string; path: string }) {
         <div className="px-6">
           <PageBody page={page} />
         </div>
+        <Zoom />
+      </PageContext.Provider>
+    );
+  }
+
+  // A doc read alone draws its own frame (lisere): the record's header and links are the record's
+  // way around, not a reader's.
+  if (page.main && items(page.main, "docsNav").length > 0 && status < 400) {
+    return (
+      <PageContext.Provider value={contextFor(site, path, page, local)}>
+        <PageBody page={page} />
         <Zoom />
       </PageContext.Provider>
     );

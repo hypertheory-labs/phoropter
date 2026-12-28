@@ -201,7 +201,7 @@ func facingSection(here string, views []*Snapshot, meta, none string) string {
 func productBody(kind, markdown, bytes string) string {
 	switch kind {
 	case "markdown":
-		return block(markdown)
+		return docBlock(markdown)
 	case "text":
 		return "<pre><code>" + esc(bytes) + "</code></pre>"
 	}

@@ -225,8 +225,8 @@ const homeMaxDocs = 20
 
 func homeDocs(s *Site, here string) string {
 	var items []string
-	for _, g := range s.Guides {
-		if g.File == DocDir+"/index.md" {
+	for _, g := range DocsInOrder(s) {
+		if g.File == DocIndexFile {
 			continue
 		}
 		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a itemprop="url" href="%s"><span itemprop="title">%s</span></a>: <span itemprop="opening">%s</span></li>`, Rel(here, g.Href), inline(g.Title), inline(firstSentence(g.Opening))))
@@ -236,9 +236,13 @@ func homeDocs(s *Site, here string) string {
 		more = fmt.Sprintf(`<p>All <a href="%s">%d docs</a>.</p>`, Rel(here, DocDir+"/"), len(items)+2)
 		items = items[:homeMaxDocs]
 	}
-	items = append(items,
-		fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="about" itemprop="url" href="%s"><span itemprop="title">What phoropter is</span></a>: <span itemprop="opening">what the tool serving these pages is for, and what it isn’t.</span></li>`, Rel(here, "about/")),
-		fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="help" itemprop="url" href="%s"><span itemprop="title">Using phoropter</span></a>: <span itemprop="opening">how plans are written and read, the same on every site.</span></li>`, Rel(here, "guide/")))
+	// Phoropter's two last, unless the index puts them somewhere (phoropter's own does).
+	if !s.DocsNav.Has(PublishedDir + "/what-phoropter-is.md") {
+		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="about" itemprop="url" href="%s"><span itemprop="title">What phoropter is</span></a>: <span itemprop="opening">what the tool serving these pages is for, and what it isn’t.</span></li>`, Rel(here, "about/")))
+	}
+	if !s.DocsNav.Has(PublishedDir + "/guide.md") {
+		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="help" itemprop="url" href="%s"><span itemprop="title">Using phoropter</span></a>: <span itemprop="opening">how plans are written and read, the same on every site.</span></li>`, Rel(here, "guide/")))
+	}
 	return `<ul class="list">` + strings.Join(items, "\n") + `</ul>` + more
 }
 
@@ -1178,6 +1182,20 @@ var inlineMD = goldmark.New(
 	goldmark.WithParserOptions(parser.WithBlockParsers(util.Prioritized(parser.NewParagraphParser(), 1000))),
 	goldmark.WithRendererOptions(html.WithUnsafe()),
 )
+
+// docMD renders product read as a doc: its headings get ids, so "on this page"
+// can link them (lisere).
+var docMD = goldmark.New(
+	goldmark.WithExtensions(extension.GFM),
+	goldmark.WithParserOptions(parser.WithAutoHeadingID()),
+	goldmark.WithRendererOptions(html.WithUnsafe()),
+)
+
+func docBlock(src string) string {
+	var b bytes.Buffer
+	docMD.Convert([]byte(src), &b)
+	return b.String()
+}
 
 func block(src string) string {
 	var b bytes.Buffer

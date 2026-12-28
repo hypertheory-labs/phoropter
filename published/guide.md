@@ -541,7 +541,16 @@ decision, so it's a plan, usually a revisit of the one it was written after. Don
 in without one: something worth teaching is worth saying why.
 
 The markdown files at the top of `docs/`, and of `guides/`, are listed at `docs/`, after
-"Using phoropter", which is this guide. A doc anywhere else has a file page once a plan
+"Using phoropter", which is this guide.
+
+**`docs/index.md` is the table of contents**, when there is one. Its opening, up to its first `##`,
+is what the site's home shows; the order it links docs in is the order they're listed everywhere
+(`docs/`, the home, `phoropter hello`, the workshop), and its `##` headings are their groups. A link
+to something under `published/` gives that a place among the docs too. Docs it doesn't link follow,
+by title. Every doc's page carries that order as plain links: where the doc falls, the one before and
+after it, and its own headings. Write links between docs as relative links to the files
+(`[Serving](serving.md)`), which work on a forge, and the site sends each to its page. No index is
+needed: without one, the docs are listed by title and the README's opening is the home's. A doc anywhere else has a file page once a plan
 anchors in it. A doc's page shows what it rests on, passage by passage in the order they fall
 in it now, with any passage no longer found named; what's touched it since it last changed;
 and every commit that changed it, each with the plan its `Plan:` trailer names. A change with

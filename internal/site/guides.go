@@ -246,11 +246,16 @@ func movedTo(ra *ResolvedAnchor, file string) bool {
 
 func GuidesPage(s *Site) Page {
 	here := DocDir + "/"
-	items := []string{fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="item help" itemprop="url" href="%s"><span itemprop="title">Using phoropter</span></a>: <span itemprop="opening">how plans are written and read here, the same on every site phoropter generates.</span></li>`, Rel(here, "guide/"))}
-	for _, g := range s.Guides {
+	var items []string
+	// Phoropter's guide comes first, unless the index puts it somewhere (phoropter's own does).
+	if !s.DocsNav.Has(PublishedDir + "/guide.md") {
+		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="item help" itemprop="url" href="%s"><span itemprop="title">Using phoropter</span></a>: <span itemprop="opening">how plans are written and read here, the same on every site phoropter generates.</span></li>`, Rel(here, "guide/")))
+	}
+	// In the order docs/index.md gives them, then the rest by title (lisere).
+	for _, g := range DocsInOrder(s) {
 		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="item" itemprop="url" href="%s"><span itemprop="title">%s</span></a>: <span itemprop="opening">%s</span></li>`, Rel(here, g.Href), inline(g.Title), inline(firstSentence(g.Opening))))
 	}
-	return listPage(s, here, "Docs", "Written for readers, in any style: <code>docs/&lt;name&gt;.md</code>, and <code>guides/&lt;name&gt;.md</code> under its old name. Each is product, holding no anchors; the plans anchored at its passages ground it, and its page says what rests on each passage and what’s touched it since it last changed. The first is phoropter’s own guide.", items, "")
+	return listPage(s, here, "Docs", "Written for readers, in any style: <code>docs/&lt;name&gt;.md</code>, and <code>guides/&lt;name&gt;.md</code> under its old name. Each is product, holding no anchors; the plans anchored at its passages ground it, and its page says what rests on each passage and what’s touched it since it last changed. In the order <code>docs/index.md</code> links them, when there is one, then the rest by title.", items, "")
 }
 
 func GuidePage(s *Site, g *RepoGuide) Page {
@@ -258,7 +263,7 @@ func GuidePage(s *Site, g *RepoGuide) Page {
 		up: DocDir + "/", upLabel: "docs", itemprop: "guidePage",
 		restsOn: "Every entry anchored at this doc, oldest first. The plan it was written after is usually the first.",
 		none:    "No entry is anchored here. A doc is grounded by a plan whose entries anchor at its passages and at what makes each true.",
-		body:    block(g.Markdown),
+		body:    docBlock(g.Markdown),
 	})
 }
 
@@ -293,6 +298,8 @@ func productPage(s *Site, g *RepoGuide, sh productShape) Page {
 		hist = append(hist, `<li itemprop="change" itemscope>`+guideChangeHTML(s, here, c)+`</li>`)
 	}
 	body := h1RE.ReplaceAllString(sh.body, "") // the page's own h1 is the title
+	body = docLinks(s, here, g.File, body)
+	pager, nav := docsNavHTML(s, here, g.File)
 	class := sh.bodyClass
 	if class == "" {
 		class = "guide-text"
@@ -312,17 +319,17 @@ func productPage(s *Site, g *RepoGuide, sh productShape) Page {
 <section id="since"><h2>Since it last changed</h2>
 <p class="meta">Entries added after its last change that anchor at it. Whether it still holds is a person’s call.</p>
 %s
-</section>%s%s
+</section>%s%s%s
 <div class="%s">
 %s
-</div>
+</div>%s%s
 <section id="history"><h2>History</h2>
 <p class="meta">Every commit that changed it, newest first, with the plan its <code>Plan:</code> trailer names. A change with none was unplanned, which is fine for wording, and worth a look if what it claims changed.</p>
 <ul class="list">%s</ul>
 </section>
 </article>`, Rel(here, ""), esc(s.RepoName), Rel(here, sh.up), sh.upLabel, sh.itemprop, inline(g.Title), esc(g.File), changed, sh.facts,
 		sh.restsOn, refs(g.RestsOn, "restsOn", sh.none),
-		refs(g.Since, "since", "Nothing since."), passagesHTML(here, g), sh.sections, class, body, strings.Join(hist, "\n")), "")
+		refs(g.Since, "since", "Nothing since."), passagesHTML(here, g), sh.sections, onThisPageHTML(body), class, body, pager, nav, strings.Join(hist, "\n")), "")
 }
 
 // passagesHTML: what rests on each passage, in the doc's order (kasuri).

@@ -77,16 +77,16 @@ export function DocsDoor() {
   const list = useQuery(pageQuery("local", "docs/"));
   const docs = list.data?.page.main ? items(list.data.page.main, "guide") : [];
   if (list.isPending) return <p className="text-detail text-ink-faint">Reading the docs…</p>;
-  // docs/index.md first, since it's the front page; phoropter's own last, as the record's home has them.
-  const own = (d: (typeof docs)[number]) => {
-    const url = text(d, "url") ?? "";
-    return /(^|\/)index\/$/.test(url) ? -1 : /(^|\/)guide\/$/.test(url) ? 1 : 0;
-  };
-  const sorted = [...docs].sort((a, b) => own(a) - own(b));
-  const rows = [
-    ...sorted.map((d) => ({ title: text(d, "title") ?? "", opening: text(d, "opening") ?? "", path: resolvePath("docs/", text(d, "url") ?? "") })),
-    { title: "What phoropter is", opening: "what the tool serving these pages is for, and what it isn't.", path: "about/" },
-  ];
+  // With a docs/index.md, the record lists the docs in its order, the index first (lisere), and that
+  // order is kept. Without one, phoropter's guide goes last, as the record's home has it.
+  const indexed = docs.some((d) => /(^|\/)docs\/index\/$/.test(text(d, "url") ?? ""));
+  const own = (d: (typeof docs)[number]) => /(^|\/)guide\/$/.test(text(d, "url") ?? "") ? 1 : 0;
+  const sorted = indexed ? docs : [...docs].sort((a, b) => own(a) - own(b));
+  const rows = sorted.map((d) => ({ title: text(d, "title") ?? "", opening: text(d, "opening") ?? "", path: resolvePath("docs/", text(d, "url") ?? "") }));
+  // "What phoropter is" last, unless the index already put it among the docs (phoropter's own does).
+  if (!rows.some((r) => /what-phoropter-is\/$/.test(r.path))) {
+    rows.push({ title: "What phoropter is", opening: "what the tool serving these pages is for, and what it isn't.", path: "about/" });
+  }
   return (
     <ul className="text-detail">
       {rows.map((d) => (

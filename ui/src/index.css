@@ -54,6 +54,26 @@
   position: relative; left: 50%; translate: -50%; width: min(var(--natural), 100vw - 4rem); max-width: none;
 }
 .doc:not([data-panel-scroll] *) .fenced { width: max-content; min-width: 100%; max-width: min(54rem, 100vw - 4rem); }
+/* A doc read alone, in a frame of its own (lisere): the docs down the left, its headings down the
+   right, each sticky, folding away as the window narrows, when the docs go under the text. */
+.doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); padding-inline: 1.5rem; }
+.doc-side { display: none; }
+.doc-frame .doc:not([data-panel-scroll] *) { padding-bottom: 0; margin-inline: 0; }
+.doc-frame .doc:not([data-panel-scroll] *) .diagram { left: auto; translate: none; width: auto; max-width: 100%; }
+.doc-main > nav, .doc-nav-below { max-width: var(--doc-measure); }
+.doc-nav-below { margin-top: 3rem; padding-bottom: 6rem; }
+.doc-grid { justify-content: center; }
+.doc-main { width: 100%; max-width: 54rem; justify-self: center; }
+@media (min-width: 74rem) {
+  .doc-grid { grid-template-columns: 14rem minmax(0, 54rem); column-gap: 2.5rem; }
+  .doc-side-nav { display: block; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding-block: 2rem; }
+  .doc-nav-below { display: none; }
+  .doc-main { padding-bottom: 6rem; }
+}
+@media (min-width: 92rem) {
+  .doc-grid { grid-template-columns: 14rem minmax(0, 54rem) 13rem; }
+  .doc-side-toc { display: block; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding-block: 2rem; }
+}
 .doc-marks { margin-top: 0.5rem; }
 @media (min-width: 68rem) {
   .doc-marks { position: absolute; top: 0.25rem; left: calc(100% + 2rem); width: 9.5rem; margin: 0; }

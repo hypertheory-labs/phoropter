@@ -271,11 +271,14 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
     const reading = new URL(d.url()).pathname;
     if (!/^\/s\/(docs|guides|guide|about)\//.test(reading)) fails.push(`the docs door: enter didn't open a doc to read (${d.url()})`);
     else if (/^\/s\/docs\//.test(reading)) {
+      // In its own frame (lisere): the docs listed beside it, and none of the record's header.
+      if (!(await d.$(".doc-frame [aria-label='the docs']"))) fails.push(`the docs door: a doc read alone has no frame with the docs beside it (${d.url()})`);
+      if (await d.$(".doc-frame ~ * .provenance, header.provenance")) fails.push(`the docs door: a doc read alone still shows the record's header (${d.url()})`);
       await d.keyboard.press("l");
       await settle(d);
       if (!d.url().includes("face=gathering") || stack(d).length !== 2) fails.push(`the docs door: l didn't explore the doc on the trail (${d.url()})`);
     }
-    walked.push("the doors: the docs first, h and l across, j in, k back, what's typed kept, a place opens the trail, and a doc read alone explores with l");
+    walked.push("the doors: the docs first, h and l across, j in, k back, what's typed kept, a place opens the trail, a doc read alone in its own frame, and l explores it");
   } else skipped.push("the doors: home isn't the doors here (a focus or a draft is up)");
   // What phoropter is, on every site, has a diagram in it (toile).
   await doors.page.goto(`${base}/s/about/`);

@@ -72,7 +72,10 @@ const maxDocs = 20
 func docsHere(s *site.Site, url string) string {
 	type doc struct{ file, title, opening, date string }
 	var docs []doc
-	for _, g := range s.Guides {
+	// In the order docs/index.md gives them (lisere), then what's published that it doesn't link.
+	listed := map[string]bool{}
+	for _, g := range site.DocsInOrder(s) {
+		listed[g.File] = true
 		d := doc{file: g.File, title: g.Title, opening: firstSentence(g.Opening)}
 		if g.Changed != nil {
 			d.date = g.Changed.Date
@@ -80,7 +83,7 @@ func docsHere(s *site.Site, url string) string {
 		docs = append(docs, d)
 	}
 	for _, p := range s.Published {
-		if !strings.HasSuffix(p.File, ".md") {
+		if !strings.HasSuffix(p.File, ".md") || listed[p.File] {
 			continue
 		}
 		d := doc{file: p.File, title: p.Title, opening: firstSentence(p.Opening)}
