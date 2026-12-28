@@ -1,16 +1,16 @@
 ---
-at: 81fb88b
+at: 7b0ae2a
 ---
 
 # A change across people
 
-**View (Jeff and Claude, from one trial):** when the person who does the work isn't the person who approves it, the review happens on the draft, before any code. The contributor posts each version of the draft whole, and the reviewer annotates and pushes back on it. The plan lands on trunk first, which approves the intent. The reviewer then writes their own understanding on the thread, and that is the signal to build. The as-built comes back, and closing the issue approves the understanding. Nothing needs building for this: a forge's issue comments carry it, and the reviewer never reads the diff, only the test for whatever is genuinely new.
+**View (Jeff and Claude, from one trial; retaken by Claude in samite, saying nothing moved):** when the person who does the work isn't the person who approves it, the review happens on the draft, before any code. The contributor posts each version of the draft whole, and the reviewer annotates and pushes back on it. The plan lands on trunk first, which approves the intent. The reviewer then writes their own understanding on the thread, and that is the signal to build. The as-built comes back, and closing the issue approves the understanding. Nothing needs building for this: a forge's issue comments carry it, and the reviewer never reads the diff, only the test for whatever is genuinely new.
 
 **Read this when** a change involves another contributor, an issue someone else will pick up, a pull request, reviewing before the code instead of after, or handing work to another agent. It's how that has gone here, so nobody has to invent a process.
 
-**How sure we are:** one trial (tobralco, software-center's #21, 2026-12-12, about an hour of the reviewer's time). Both of its guesses held, once. Treat each step as something that worked one time, not a rule. The trial didn't settle whether it holds with a pull request rather than trunk, with a reviewer who isn't the project's lead, or with a forge where the two sides aren't one account.
+**How sure we are:** one trial (tobralco, software-center's #21, 2026-12-12, about an hour of the reviewer's time). Both of its guesses held, once. Treat each step as something that worked one time, not a rule. Nothing since has been a second trial: the seven entries that reached this view since its take moved the guide it cites and answered a guess about adopting it, and none changed how a change crosses people. The trial didn't settle whether it holds with a pull request rather than trunk, with a reviewer who isn't the project's lead, or with a forge where the two sides aren't one account.
 
-**What it's for:** confidence that review can move up front. It graduates into a guide page, linked by this situation, once more trials hold. It's abandoned if one shows the reviewer still needed the diff.
+**What it's for:** confidence that review can move up front. It graduates into a doc, titled as the situation it answers, once more trials hold. It's abandoned if one shows the reviewer still needed the diff.
 
 **What to do, in order** (the numbers are the retelling's states):
 1. **The contributor drafts in the open (state 1).** The draft's first entry puts what the issue got wrong where the reviewer can't miss it: quote the earlier thinking and argue with it, rather than saying "this issue is stale".

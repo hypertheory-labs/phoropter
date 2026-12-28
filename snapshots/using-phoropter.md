@@ -1,22 +1,24 @@
 ---
-at: 06713a0
+at: 7b0ae2a
 ---
 
 # "Using phoropter" is phoropter's published guide, kept up as a partnership: a plan is read as written, and the rest changes under every repository unrecorded
 
-**View (Claude, retaken when buckram moved the guide into `published/`; from the guide, its 32 commits since 2026-10-30 and the 75 entries anchored at it):**
-"Using phoropter" is `published/guide.md` now, phoropter's own: phoropter is its only
+**View (Claude, retaken in samite, from the guide's eleven commits since the last take; before that when buckram moved the guide into `published/`):**
+"Using phoropter" is `published/guide.md`, phoropter's own: phoropter is its only
 producer, so phoropter publishes it, and the reasons for each rule stay beside the rule.
-The binary still carries a copy, and every site serves the one from whichever binary built
-it, so every repository follows the last version that built its site. What it promises a
-repository is narrow, and it has held: a plan written to it is read as written, never
-rewritten or flagged, and a change to the format is a phoropter plan that changes the guide
-in the same work. Everything around the plan (drafts, views, guides, reading and publishing
-the site) has changed under repositories, almost all by addition, with one withdrawal
-(notes on a landed plan, barathea), and nowhere records which version a repository
-followed. It's a pattern, handed to every repository with "use this", whose consumers have
-never been asked. Phoropter, mock-control, software-center, help-desk and phoropter-ui all
-follow it; none has adopted it, which `phoropter adopt` would let one do.
+The binary carries a copy, and every site serves the one from whichever binary built it,
+at `guide/`, beside "What phoropter is" at `about/`, so every repository follows the last
+version that built its site. What it promises a repository is narrow, and it has held: a
+plan written to it is read as written, never rewritten or flagged, and a change to the
+format is a phoropter plan that changes the guide in the same work. Everything around the
+plan has changed under repositories, mostly by addition (citing, starting a session with
+`hello`, housekeeping, deferrals, docs grounded passage by passage), and now with two
+withdrawals: notes on a landed plan (barathea), and walkthroughs, added by drill and
+retired by kasuri the next day. Nowhere records which version a repository followed. It's
+a pattern, handed to every repository with "use this", whose consumers have never been
+asked. Phoropter, mock-control, software-center, help-desk and phoropter-ui all follow it;
+none has adopted it, which `phoropter adopt` would let one do.
 
 It's a partnership, not a published language (Jeff, 2026-12-21): one producer and a few
 readers it can talk to, kept up by the publisher. So it has no entry in the org
@@ -26,11 +28,13 @@ Read this when changing what the guide asks of a repository (is it an addition, 
 withdrawal?), when a repository adopts it or asks which version it's on, or when deciding
 whether it has outgrown being a partnership.
 
-How sure we are: the commits and entries are counted. "Almost all by addition" comes from
+How sure we are: the commits are counted, 44 in all. "Almost all by addition" comes from
 reading the entries' titles and the withdrawals that their plans name; a quieter
 withdrawal, a sentence that stopped being true without a plan saying so, would not show up
 that way. Whether any repository lost something when barathea withdrew notes on landed
-plans wasn't checked.
+plans wasn't checked. Walkthroughs lived one day, and only software-center had one besides
+phoropter; kasuri moved it into a doc itself, so the second withdrawal cost no repository
+anything, but only because the fixtures are ours.
 
 Evidence wanted: a repository broken by a guide change, or one that says which version it
 follows. The first adopter, and its view of its copy, quoting the clauses it relies on.
@@ -81,3 +85,12 @@ copy is the other half.
     It now says what it is itself: a pattern, published, with no record of who adopted it.
 - `published/guide.md › Working with plans › Where these rules came from`
     Its own lineage, cited at the end: aide's format plans, the annotating agreement.
+- `plans/2026-12-26-drill.md`
+    Walkthroughs added, the day before they went.
+- `plans/2026-12-27-kasuri.md`
+    And withdrew: walkthroughs retire, and the guide's Walkthroughs and Guides become Docs.
+    Against: the second withdrawal, a day after its addition.
+- `plans/2026-12-26-vicuna.md`
+    Starting a session and housekeeping, added.
+- `plans/2026-12-27-dornick.md`
+    "What phoropter is" is served beside it on every site.
