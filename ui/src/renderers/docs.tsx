@@ -131,12 +131,22 @@ function Pager({ item }: { item: Item }) {
 function DocFrame({ item, explore, children }: { item: Item; explore?: () => void; children: ReactNode }) {
   const nav = items(item, "docsNav")[0];
   const toc = items(item, "onThisPage")[0];
+  const router = useRouter();
   return (
     <div className="doc-frame">
+      {/* Everything on the left: the renderer's switch shows in the top right on hover. */}
       <div className="doc-bar flex items-baseline gap-3 border-b border-ground-line px-6 py-2 text-label">
-        <HyperLink href="/s/" className="text-ink-soft hover:text-ink hover:underline">← home</HyperLink>
+        <a
+          href="/s/"
+          onClick={(e) => {
+            e.preventDefault();
+            router.navigate({ href: "/s/" });
+          }}
+          className="text-ink-soft hover:text-ink hover:underline"
+        >
+          ← home
+        </a>
         <span className="text-ink-faint">{text(item, "title")}</span>
-        <span className="flex-1" />
         {explore && (
           <button type="button" {...act("open")} onClick={explore} className="rounded border border-ground-line px-1.5 text-ink-soft hover:bg-ground-strong">
             explore this doc <kbd className="ml-1 text-ink-faint">{keyOf("column.right")}</kbd>
