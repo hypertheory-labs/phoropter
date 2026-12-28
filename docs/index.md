@@ -19,6 +19,8 @@ working this way are published, and every site phoropter builds carries them, un
 
 - [Working with plans](../published/guide.md): the format, and how a plan is written, landed,
   revisited and kept honest. The guide every repository follows.
+- [How do I anchor at a symbol?](../published/symbols.md): when a symbol is worth more than a quote,
+  getting it right, and what a machine needs to resolve it.
 - [How do we use a view?](../published/using-a-view.md): starting a change from one, answering a
   draft with one, retaking one, and graduating one into a doc.
 - [How do we share a document with another repository?](../published/sharing-a-document.md): citing
