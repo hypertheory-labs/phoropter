@@ -234,19 +234,19 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
     const d = doors.page;
     const chosen = () => d.$eval("[data-door][aria-selected='true']", (t) => t.getAttribute("data-door"));
     const cursorIn = (n: number) => d.$eval(`#behind-${n}`, (b) => !!b.querySelector(".key-cursor"));
-    // Across to the first and stop there, then along to the last, each shown below.
+    // Up to the first and stop there, then along to the last, each shown beside (tussah: a column).
     // mantua: the docs door is first, and chosen when home opens.
     if ((await chosen()) !== "1") fails.push(`the doors: home opened on ${await chosen()}, not the docs`);
-    for (const [key, want] of [["h", "1"], ["l", "2"], ["l", "3"], ["l", "4"], ["l", "4"]]) {
+    for (const [key, want] of [["k", "1"], ["j", "2"], ["j", "3"], ["j", "4"], ["j", "4"]]) {
       await d.keyboard.press(key);
       if (want && (await chosen()) !== want) fails.push(`the doors: ${key} went to ${await chosen()}, not ${want}`);
     }
-    // Down into the places to start, back up to the row, and in again by number.
-    await d.keyboard.press("j");
+    // Into the places to start, back to the door, and in again by number.
+    await d.keyboard.press("l");
     await settle(d);
-    if (!(await cursorIn(4))) fails.push("the doors: j didn't go down into the places to start");
-    await d.keyboard.press("k");
-    if ((await cursorIn(4)) || (await d.evaluate(() => document.activeElement?.getAttribute("data-door"))) !== "4") fails.push("the doors: k from the top didn't come back to the row");
+    if (!(await cursorIn(4))) fails.push("the doors: l didn't go into the places to start");
+    await d.keyboard.press("h");
+    if ((await cursorIn(4)) || (await d.evaluate(() => document.activeElement?.getAttribute("data-door"))) !== "4") fails.push("the doors: h from inside didn't come back to the door");
     // What's typed is kept while looking at another choice, and no key is taken from the box.
     await d.keyboard.press("2");
     await settle(d);
@@ -266,11 +266,14 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
     await settle(d);
     await d.keyboard.press("1");
     await settle(d);
+    // An index's first item may link outside the site (software-center's links GitHub): a new tab.
+    const outside = d.context().waitForEvent("page", { timeout: 1500 }).then((p) => p.close().then(() => true)).catch(() => false);
     await d.keyboard.press("Enter");
     await settle(d);
     const reading = new URL(d.url()).pathname;
-    if (!/^\/s\/(docs|guides|guide|about)\//.test(reading)) fails.push(`the docs door: enter didn't open a doc to read (${d.url()})`);
-    else if (/^\/s\/docs\//.test(reading)) {
+    if (await outside) walked.push("the docs door: its first item links outside the site, and opened in a new tab");
+    else if (!/^\/s\/(docs|guides|guide|about|published|phoropter)\//.test(reading)) fails.push(`the docs door: enter didn't open a doc to read (${d.url()})`);
+    else if (/^\/s\/(docs|published)\//.test(reading)) {
       // In its own frame (lisere): the docs listed beside it, and none of the record's header.
       if (!(await d.$(".doc-frame [aria-label='the docs']"))) fails.push(`the docs door: a doc read alone has no frame with the docs beside it (${d.url()})`);
       if (await d.$(".doc-frame ~ * .provenance, header.provenance")) fails.push(`the docs door: a doc read alone still shows the record's header (${d.url()})`);
@@ -278,7 +281,7 @@ async function find(browser: Browser): Promise<{ fails: string[]; skipped: strin
       await settle(d);
       if (!d.url().includes("face=gathering") || stack(d).length !== 2) fails.push(`the docs door: l didn't explore the doc on the trail (${d.url()})`);
     }
-    walked.push("the doors: the docs first, h and l across, j in, k back, what's typed kept, a place opens the trail, a doc read alone in its own frame, and l explores it");
+    walked.push("the doors: the docs first, j and k along, l in, h back, what's typed kept, a place opens the trail, a doc read alone in its own frame, and l explores it");
   } else skipped.push("the doors: home isn't the doors here (a focus or a draft is up)");
   // What phoropter is, on every site, has a diagram in it (toile).
   await doors.page.goto(`${base}/s/about/`);

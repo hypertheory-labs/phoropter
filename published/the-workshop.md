@@ -7,17 +7,19 @@ of it: where you start, how you move, and the keys.
 
 ## Home: four doors
 
-With nothing chosen, home is four doors in a row, and what each leads to shows below it as you move
-across:
+With nothing chosen, home is four doors in a column down the left, and what the chosen one leads to
+beside it, at full width:
 
-1. **Read the docs**, the default: this repository's docs, its `docs/index.md` first when there is
-   one, then phoropter's own guide and "What phoropter is".
+1. **Read the docs**, the default: this repository's `docs/index.md` itself, as written, when there is
+   one, each doc it links a line you can open. Without one, the docs listed, each with its first
+   sentence, then phoropter's own guide and "What phoropter is".
 2. **A new focus**: start a session by saying where you're heading.
 3. **A lens**: pick up a lens that's already there.
 4. **Explore**: the record's categories, with no session at all.
 
-`h` and `l` move across the doors, `1` to `4` go straight in, and `j` or enter goes down into what the
-current door shows. `k` from the top comes back up to the row.
+`j` and `k` move along the doors, `1` to `4` go straight in, and `l` or enter goes into what the
+current door shows. `h` from inside comes back to the door. In a narrow window the doors are a row
+above instead.
 
 When a draft is up, or a session is under way, home is that instead.
 
