@@ -26,6 +26,8 @@ type NavGroup struct {
 type DocsNav struct {
 	Groups []NavGroup
 	Order  []*RepoGuide // flattened: previous and next walk this
+
+	fromPhoropter bool // phoropter's own docs have been added (damassin)
 }
 
 func (n *DocsNav) indexOf(file string) int {
@@ -42,6 +44,19 @@ func (n *DocsNav) indexOf(file string) int {
 
 // Has: whether a file is in the navigation.
 func (n *DocsNav) Has(file string) bool { return n.indexOf(file) >= 0 }
+
+// HasHref: whether a page is in the navigation, under any file.
+func (n *DocsNav) HasHref(href string) bool {
+	if n == nil {
+		return false
+	}
+	for _, g := range n.Order {
+		if g.Href == href {
+			return true
+		}
+	}
+	return false
+}
 
 var navLinkRE = regexp.MustCompile(`\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)`)
 

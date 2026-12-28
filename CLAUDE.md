@@ -42,6 +42,11 @@ this code is laid out and run, and what's only Claude's.
   site serves it at `guide/`. Read it before writing a plan or changing how phoropter reads
   them. A format change is a phoropter plan, and the guide changes in the same work. Aide's
   format plans (lanyard, grommet, bodkin, awl) are history, not the rules.
+- **Phoropter's docs on working this way are `published/`** (damassin): the guide is the contract,
+  and its how-tos are docs beside it. The binary embeds everything in `published/`, ordered by
+  `docs/index.md`, so every site serves them at `phoropter/<name>/` (the guide at `guide/`, "What
+  phoropter is" at `about/`). A new one is a published file and a link in the index; link between
+  them relatively (`housekeeping.md`), and keep their links inside `published/`.
 - **Phoropter is the record; the workshop is beside it, at `/s/`** (barathea, reworded by
   serge; a premise). The record reads only the draft and its notes in `drafts/`; lenses,
   annotating and notes on old plans are the workshop's (`internal/workshop/`, `ui/`). The

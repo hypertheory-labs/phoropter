@@ -143,6 +143,15 @@ written before these plans, and grounded when work touches them.{{end}}
 ### Question: Where do docs live here?
 **If unanswered:** `docs/`, one markdown file per doc. Phoropter lists what's there.
 
+## Decision: Phoropter's own docs are read where they are, and a practice we change is our own doc
+
+**Because (phoropter's default):** every site phoropter builds carries its docs on working
+this way, at `phoropter/` and listed after ours as "From phoropter": how a housekeeping round
+goes, how to use a view, what hello says, how to publish the site, and the rest. They describe
+the phoropter we run, so they're read there, not copied in. A practice we want kept as it
+stands while phoropter moves on can be adopted (`phoropter adopt`), a copy pinned at a commit;
+one we want to change is written as our own doc, citing the one it departs from.
+
 ## Decision: Housekeeping, on a rhythm
 
 **Because (phoropter's default):** plans pile up, guesses come due, and views fall behind

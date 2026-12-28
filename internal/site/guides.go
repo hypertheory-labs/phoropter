@@ -248,7 +248,7 @@ func GuidesPage(s *Site) Page {
 	here := DocDir + "/"
 	var items []string
 	// Phoropter's guide comes first, unless the index puts it somewhere (phoropter's own does).
-	if !s.DocsNav.Has(PublishedDir + "/guide.md") {
+	if !s.DocsNav.Has(PublishedDir+"/guide.md") && !s.DocsNav.HasHref("guide/") {
 		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="item help" itemprop="url" href="%s"><span itemprop="title">Using phoropter</span></a>: <span itemprop="opening">how plans are written and read here, the same on every site phoropter generates.</span></li>`, Rel(here, "guide/")))
 	}
 	// In the order docs/index.md gives them, then the rest by title (lisere).

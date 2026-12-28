@@ -25,12 +25,26 @@ type Page struct {
 
 type Guide struct {
 	Markdown, Version string
-	About             string // what phoropter is, served at about/ (dornick)
+	About             string        // what phoropter is, served at about/ (dornick)
+	Docs              []EmbeddedDoc // phoropter's docs on working this way, every site's (damassin)
 }
 
 func RenderSite(s *Site, guide Guide) []Page {
 	defer timed("RenderSite: every page's HTML")()
-	pages := []Page{home(s), profile(s), guidePage(s, guide), aboutPage(s, guide), plansPage(s), guessesPage(s), deferredPage(s),
+	addFromPhoropter(s, guide)
+	about := aboutPage(s, guide)
+	var fromPhoropter []Page
+	for _, d := range guide.Docs {
+		switch d.Name {
+		case "guide":
+			continue
+		case "what-phoropter-is":
+			about = fromPhoropterPage(s, guide, d)
+		default:
+			fromPhoropter = append(fromPhoropter, fromPhoropterPage(s, guide, d))
+		}
+	}
+	pages := []Page{home(s), profile(s), guidePage(s, guide), about, plansPage(s), guessesPage(s), deferredPage(s),
 		placesPage(s, "files/", "file", "Files", "Every file a plan points at, each with a page listing the entries anchored there.", "No plan points at a file."),
 		placesPage(s, "symbols/", "symbol", "Symbols", "Every symbol a plan points at, each with a page listing the entries anchored there.", "No plan points at a symbol.")}
 	for _, p := range s.Plans {
@@ -46,6 +60,7 @@ func RenderSite(s *Site, guide Guide) []Page {
 	for _, sn := range s.Snapshots {
 		pages = append(pages, SnapshotPage(s, sn))
 	}
+	pages = append(pages, fromPhoropter...)
 	pages = append(pages, GuidesPage(s))
 	for _, g := range s.Guides {
 		pages = append(pages, GuidePage(s, g))
@@ -237,10 +252,10 @@ func homeDocs(s *Site, here string) string {
 		items = items[:homeMaxDocs]
 	}
 	// Phoropter's two last, unless the index puts them somewhere (phoropter's own does).
-	if !s.DocsNav.Has(PublishedDir + "/what-phoropter-is.md") {
+	if !s.DocsNav.Has(PublishedDir+"/what-phoropter-is.md") && !s.DocsNav.HasHref("about/") {
 		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="about" itemprop="url" href="%s"><span itemprop="title">What phoropter is</span></a>: <span itemprop="opening">what the tool serving these pages is for, and what it isn’t.</span></li>`, Rel(here, "about/")))
 	}
-	if !s.DocsNav.Has(PublishedDir + "/guide.md") {
+	if !s.DocsNav.Has(PublishedDir+"/guide.md") && !s.DocsNav.HasHref("guide/") {
 		items = append(items, fmt.Sprintf(`<li itemprop="guide" itemscope><a rel="help" itemprop="url" href="%s"><span itemprop="title">Using phoropter</span></a>: <span itemprop="opening">how plans are written and read, the same on every site.</span></li>`, Rel(here, "guide/")))
 	}
 	return `<ul class="list">` + strings.Join(items, "\n") + `</ul>` + more
@@ -577,6 +592,7 @@ func guidePage(s *Site, g Guide) Page {
 	}
 	version := fmt.Sprintf(`<p class="meta">From phoropter, %s. It describes the tool, so it’s the same on every site phoropter generates.</p>`, esc(g.Version))
 	h = strings.Replace(h, "</h1>", "</h1>\n"+version, 1)
+	h = embeddedLinks(here, h, g.Docs)
 	return layout(s, here, title, fmt.Sprintf(`
 <nav><a href="%s">%s at %s</a></nav>
 <article class="guide">

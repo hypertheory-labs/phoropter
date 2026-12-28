@@ -177,7 +177,7 @@ function DocPage({ item, name }: RendererProps) {
   const isDoc = named === "guidePage" || (named === "publishedPage" && items(item, "docsNav").length > 0);
   // `l`, to the right: into the doc with its evidence beside it (mantua).
   useEffect(() => {
-    if (inPanel || !isDoc) return;
+    if (inPanel || !isDoc || !items(item, "passage").length) return;
     keys.setOwnKeys((e) => {
       if (e.key !== keyOf("column.right")) return false;
       explore();
@@ -203,14 +203,17 @@ function DocPage({ item, name }: RendererProps) {
     else at.set(i, [...(at.get(i) ?? []), p]);
   }
   const restsOn = all(item, "restsOn").length;
+  // One of phoropter's own docs, carried by the binary (damassin): nothing here grounds it.
+  const fromPhoropter = text(item, "fromPhoropter");
   const doc = (
     <article className="doc">
       <header className="mb-6 space-y-1">
-        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">{named === "publishedPage" ? "A doc · published" : "A doc"}</p>
+        <p className="text-label font-semibold uppercase tracking-wide text-ink-faint">{fromPhoropter ? "A doc · from phoropter" : named === "publishedPage" ? "A doc · published" : "A doc"}</p>
         <h1 className="text-title font-semibold">{text(item, "title")}</h1>
         <p className="flex flex-wrap items-baseline gap-2 text-label text-ink-faint">
-          <code>{text(item, "file")}</code>
-          <span>{passages.length} passages grounded, {restsOn} entries rest on it</span>
+          {fromPhoropter
+            ? <span>phoropter {fromPhoropter}: the same on every site it builds</span>
+            : <><code>{text(item, "file")}</code><span>{passages.length} passages grounded, {restsOn} entries rest on it</span></>}
           {!inPanel && !framed && (
             <button type="button" {...act("open")} onClick={explore} className="rounded border border-ground-line px-1.5 text-ink-soft hover:bg-ground-strong">
               explore this doc <kbd className="ml-1 text-ink-faint">{keyOf("column.right")}</kbd>
@@ -233,7 +236,7 @@ function DocPage({ item, name }: RendererProps) {
       )}
     </article>
   );
-  return framed ? <DocFrame item={item} explore={explore}>{doc}</DocFrame> : doc;
+  return framed ? <DocFrame item={item} explore={passages.length ? explore : undefined}>{doc}</DocFrame> : doc;
 }
 
 /** One block of a doc's prose. Its heading's id goes on the box, since prose keeps no attributes,

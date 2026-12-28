@@ -88,6 +88,7 @@ var profileProps = [][2]string{
 	{`docsNav`, `On a doc’s page and a published page that <code>docs/index.md</code> links (lisere): where it falls among the docs, a <code>navGroup</code> for each of the index’s <code>##</code> headings it links docs under, then any it doesn’t link, under “More”. With <code>prev</code> and <code>next</code> on the page, links to the doc before and after it.`},
 	{`navGroup`, `In <code>docsNav</code>: one group, its <code>title</code> (absent before the index’s first heading), and a <code>navItem</code> for each doc in it, in order.`},
 	{`navItem`, `In a <code>navGroup</code>: one doc, its <code>url</code> and <code>title</code>; the page’s own has <code>aria-current="page"</code>.`},
+	{`fromPhoropter`, `On one of phoropter’s own docs, carried in the binary to every site at <code>phoropter/&lt;name&gt;/</code> (damassin): the version of phoropter that carries it.`},
 	{`onThisPage`, `On a doc’s page (lisere): a <code>heading</code> link to each of its own <code>##</code> and <code>###</code> headings, in order.`},
 	{`restsOn`, `On a doc’s page, a link to an entry anchored at the doc (ottoman).`},
 	{`change`, `On a guide’s page, one commit that changed it, newest first: <code>commit</code>, <code>date</code>, <code>subject</code>, and <code>plan</code>, the plan its <code>Plan:</code> trailer names, linked when it’s on this site. None means the change was unplanned (ottoman).`},

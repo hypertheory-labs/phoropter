@@ -401,46 +401,12 @@ place so far, and none is required:
 
 ### Using one
 
-**Start a change from it.** Before a draft, read the views it will work under, or take
-one if there isn't one. "Move this app from ngrx/store to ngrx/signals" starts with a
-snapshot of state management as it is, and the draft's opening says what it changes
-relative to that view. In a repository that was just `init`ed, that snapshot is read
-from the code, and its source says so.
-
-**Answer a draft with it.** A reader of a draft who says "look at how this affects how
-we handle auth" can say it with a snapshot: point at one that exists, or take one with
-their own name as its source. The draft answers by anchoring at it, `where:
-snapshots/auth.md` with a quote from the view, and weighing it; once the plan lands, the
-snapshot lists it. Citing a snapshot is testimony of what a plan weighed, not a tag,
-and a plan that cites none is missing nothing. `phoropter check` on a draft says when an
-anchor reaches a snapshot ("a snapshot rests on this"), and so does the draft's page.
-Whether a view is needed that doesn't exist yet is still a person's call.
-
-**Review against it.** The views a plan reaches are a review's scope, and their sources
-say who to ask. The question for each is bounded: did this move the view, and does the
-plan say so?
-
-**Retake it.** After plans land under a view, read its page against the view, and
-rewrite the file: we moved on, and here's what we think now; or we strayed. The retake
-is where understanding catches up with the work. Only the latest is the view; git keeps
-the earlier ones, and the page lists them. When a plan explains code a snapshot cites,
-the retake can cite the entry instead, since the entry carries the reason. A plan that
-showed something nobody had a view on is a reason to take a new snapshot.
-
-**Delete it only when the topic stops mattering, or it graduates.** Changing your mind
-is always a retake, even to "we don't do this anymore." Deleting a snapshot says only
-that the topic isn't one you keep a view on, or that a doc holds it now.
-
-**Grow larger views from smaller ones.** A snapshot's evidence can be another snapshot,
-and its page links to it with its view. A view over several topics ("how we think about
-user experience") is a snapshot citing theirs, taken when the shape is there, not
-written first.
-
-**Graduate it into a doc.** When a view is settled enough to teach, a plan graduates
-it: an entry anchored at the snapshot says why it's settled (usually the trials it rests
-on, and what's no longer against it), and `where (new): docs/<name>.md` names the
-doc. The plan's work writes the doc and deletes the snapshot in the same commit, so
-the view's history ends saying where it went.
+A view starts a change (read the views a draft will work under first), answers a draft (anchor at
+it and weigh it), scopes a review, and is retaken after plans land under it. It's deleted only when
+its topic stops mattering, or graduated into a doc by a plan: an entry anchored at the snapshot says
+why it's settled, `where (new):` names the doc, and the work writes the doc and deletes the snapshot in
+one commit, so the view's history ends saying where it went. [How do we use a view?](using-a-view.md)
+says how, each in turn.
 
 ### What its page shows
 
@@ -461,54 +427,22 @@ question, and a person signs the answer.
 
 ## Starting a session
 
-`phoropter hello` is the first thing to run, by an agent or a person: the pointer `init`
-prints for the agent's instructions file says so. It prints how we work here, how you
-work, the docs here, what's come due, and where the site is served, and writes nothing.
-
-**How we work here** is `snapshots/how-we-work.md`: the first plan, "How we work here",
-and its revisits, folded into a view. Converting the first plan takes it, so it's there
-from the first day, and every revisit of that plan retakes it.
-
-**How you work** is `how-i-work.md` in phoropter's settings folder
-(`~/.config/phoropter/`, or under `$XDG_CONFIG_HOME`). It's a person's, not a
-repository's: a few lines of prose, read by any agent in any repository through `hello`,
-and phoropter never parses it. What goes in it is which practices you use and how you like
-to be worked with: "ask me for a lens of what to review", "end the day with a draft and a
-lens of what we did", "recommend one thing and do it; no menus of options". What a team
-agrees on goes in how-we-work instead, through a plan.
-
-**The docs here** are listed by title and first sentence: the repository's own, what it
-publishes, and what it's adopted, with where each came from. Past twenty, the twenty last
-changed, and where the rest are. An agent asked to do something a doc's title names reads
-the doc first; nothing makes it, but it can't miss that the doc is there.
-
-**What's come due** is what phoropter can see from the record: a draft that's up, a
-housekeeping round that's due, guesses that came due since the last round, views edited
-after their take, and commits since the last `Plan:` trailer that touched a file an entry
-is anchored in (work done without a plan, which can still get one, sourced as
-reconstructed; a change nothing is anchored in is nobody's business).
-
-**A view edited after its take** hasn't been weighed, whoever edited it: a take is a claim
-of having weighed the whole view against the code at `at:`. Weighing an edit asks whether
-it contradicts the view, extends it (and what evidence there is), goes unsupported, or
-leaves something out. It ends in a retake, or, when the view as a whole wasn't weighed
-again, in a commit with a `Weighed: snapshots/<file>` trailer, so `at:` keeps saying how
-far behind the view really is.
+`phoropter hello` is the first thing to run, by an agent or a person, and it writes nothing. It prints
+how we work here (`snapshots/how-we-work.md`, the first plan and its revisits as a view), how you work
+(`how-i-work.md` in phoropter's settings folder, a person's, which phoropter never parses), the docs
+here, what's come due, and where the site is served. A view edited after its take is come due until
+it's retaken, or weighed in a commit with a `Weighed: snapshots/<file>` trailer, so `at:` keeps saying
+how far behind it is. [What does hello say, and why?](starting-a-session.md) goes through each part.
 
 ## Housekeeping
 
-Plans pile up, guesses come due, and views fall behind the code. A housekeeping round is
-a clean-up done as plans. It runs the checks the guesses named (a command, or a period such
-as "after a week"), asks the people here the ones only use can answer, all in one batch,
-and answers them in one plan. Then it retakes `snapshots/housekeeping.md`: that take is the
-round's tour, in reading order, and it carries every deferral still standing, with the
-round it's from, and the guesses being watched. How far behind it is counts the plans since
-it was taken.
-
-Housekeeping is part of working this way, not an option; a repository says only how often,
-in how-we-work. Converting the first plan takes the first housekeeping view, watching that
-plan's own guesses. `phoropter hello` says when a round is due: two weeks since the last,
-a dozen plans since, or guesses waiting.
+A housekeeping round is a clean-up done as plans, and part of working this way; a repository says only
+how often, in how-we-work. It answers the guesses that came due by restating each and answering them
+in its as-built (step 6), weighs what's deferred, and ends by retaking `snapshots/housekeeping.md`,
+which carries every deferral still standing and the guesses being watched. Converting the first plan
+takes the first housekeeping view. `phoropter hello` says when a round is due: two weeks since the
+last, a dozen plans since, or guesses waiting. [How does a housekeeping round go?](housekeeping.md)
+walks one.
 
 ## Docs
 
@@ -550,7 +484,12 @@ to something under `published/` gives that a place among the docs too. Docs it d
 by title. Every doc's page carries that order as plain links: where the doc falls, the one before and
 after it, and its own headings. Write links between docs as relative links to the files
 (`[Serving](serving.md)`), which work on a forge, and the site sends each to its page. No index is
-needed: without one, the docs are listed by title and the README's opening is the home's. A doc anywhere else has a file page once a plan
+needed: without one, the docs are listed by title and the README's opening is the home's.
+
+**Phoropter's own docs on working this way** reach every site, carried in the binary like this
+guide: at `phoropter/<name>/`, listed after a repository's own docs as "From phoropter". They're
+published, so a team that wants one kept as it stands can `phoropter adopt` it, pinned at a commit;
+a team that wants a different practice writes its own doc and cites the one it departs from. A doc anywhere else has a file page once a plan
 anchors in it. A doc's page shows what it rests on, passage by passage in the order they fall
 in it now, with any passage no longer found named; what's touched it since it last changed;
 and every commit that changed it, each with the plan its `Plan:` trailer names. A change with
@@ -662,136 +601,25 @@ shows them as they are and doesn't rewrite or flag them.
 
 ## Squash merges and rebases
 
-Plans record commits: `base:` and `head:`. A squash merge or a rebase replaces the
-work's commits with new ones, and the as-built was written before that happened, so its
-`head:` names a commit that isn't on your main line. Once the branch is deleted, that
-commit may be gone. Phoropter doesn't reconcile this today: when `head:` isn't a commit
-it can find, it shows the text as written, and the as-built's anchors are shown only at
-the generated commit. Plans read best on a history of meaningful commits that are
-merged, not squashed. Not yet seen in a real repository.
+A squash or a rebase replaces the commits a plan's `head:` names, and phoropter doesn't reconcile it:
+it shows the text as written, and the as-built's anchors only at the generated commit.
+[What happens to plans when we squash or rebase?](squash-merges.md) says more.
 
 ## Reading the site
 
-Every page says which repository and commit it was generated from. Served by
-`phoropter`, the site follows HEAD as commits land. The home page opens
-with the first paragraph of the repository's README, then the views (each snapshot, and
-how many entries added since touch it), the recent plans, the open guesses, and every
-full list with its count: `plans/` lists every plan oldest first, and `files/` and
-`symbols/` every place plans anchor. Served, every page also links the draft when there
-is one, which a built site never shows. Each place lists the plans that
-touch it, newest first. The [profile](../profile/) defines every link relation and microdata
-property, so an agent can read the same pages a person does.
-
-An anchor shows what it pointed at on its own commits, so that's never lost. When a
-file anchor's quote isn't in the file now, the page traces it: git's diff read forward
-from the last of the plan's commits where the quote was found, following renames. The
-trace says one of three things. The quote **moved**: it's in another file now, renamed
-or not. Its lines were **replaced**: here are the lines that took their place, and on a
-longer replacement, the one most like the quote, which is a guess. Or they were
-**removed**, with the commit that removed them. The status still says `not-found`,
-because the quote isn't there; the trace is what's there instead. A plan that wants
-the new lines anchors them itself. Plans aren't edited to follow code.
-
-An agent should read the HTML itself, with `curl` or anything else that doesn't convert
-it. A fetch tool that turns the page into markdown keeps the words and drops the link
-relations and microdata, and those are most of what a page says: every full commit, an
-anchor's status, which entry answers which. Every page's header says so, because that
-sentence is the one part that survives.
-
-The same question works without a server. `phoropter affected <file>` lists every entry
-anchored in a file, symbol anchors included, which a search of `plans/` for its name
-misses. `phoropter affected --since <ref>` lists the entries a change touches,
-uncommitted edits included. Both print a list of references in a lens's syntax, so a
-workshop can take it in as a lens, to prune, annotate and hand over.
-
-## The workshop
-
-Served, phoropter also serves the workshop at `/s/`, the app the pair works in: sessions
-and lenses, the draft and its notes, views to tend, code at any commit, the keyboard. The
-terminal says where it is (`phoropter ui` prints it again), because the record's pages
-never link to it. It writes only into `drafts/` and its settings file
-(`~/.config/phoropter/settings.json`), and reads the repository only through git, without
-changing it. `phoropter --no-workshop` serves the record alone, and a built site never
-contains it.
-
-The record and the workshop share one address, so the browser keeps them apart: the
-record's pages can't run a script, post a form or frame anything, and the workshop's
-endpoints answer only requests carrying a token that only its own page holds, made fresh
-each time phoropter starts. A plan's raw HTML still renders; it just can't act. The
-workshop reads the record the way any client does, through its pages, rels and
-microdata. It can also read another repository's published site, from the browser, when
-that site's host allows it (GitHub Pages does); phoropter's server never fetches it.
+Every page says which repository and commit it was generated from, and the profile, at `profile/`,
+defines every link relation and microdata property, so an agent reads the same pages a person does.
+An anchor shows what it pointed at on its own commits, so that's never lost; when a quote isn't in the
+file now, the page traces it (moved, replaced, or removed) and its status still says `not-found`.
+Plans aren't edited to follow code. [Reading the site, as a person or an agent](reading-the-site.md)
+says what's on each page and how to fetch it.
 
 ## Publishing the site
 
-A published site is `phoropter build --out site`, put on any static host. There's no
-publish command, because hosting is the repository's choice. Four things are worth
-knowing first:
-
-- **It holds testimony only.** Plans, as-builts, snapshots, and the pages built from
-  them. The draft exists only on the dev server, and nothing else in `drafts/` is read
-  at all, so nothing in progress gets out.
-- **It works under any path.** Every link is relative, so a site served at
-  `https://example.dev/<repo>/`, as GitHub Pages does, needs no setting.
-- **Index a plan's commits once, and commit the indexes.** Symbol anchors need an
-  indexer at each plan's commits. Run `phoropter index` on a machine that has the
-  indexers (`phoropter doctor` says which), and commit `.phoropter/index/`. Then a build
-  anywhere answers for those commits without the indexers.
-- **HEAD's symbols need the indexer where the site is built.** Without it, the site
-  still builds, and each symbol's page says it's not in the index at the generated
-  commit, with no code. Installing the indexers in CI fixes that. Whether it's worth it,
-  for example when an indexer's repository is private and CI would need a token to
-  clone it, is the repository's call.
-
-One workflow, for GitHub Pages. Any CI does the same steps: check out with full history
-(plans name old commits), install phoropter, optionally install the indexers, build,
-and upload. Use each action's current version.
-
-```yaml
-name: Site
-on:
-  push:
-    branches: [main]
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-jobs:
-  site:
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-go@v5
-        with:
-          go-version: stable
-      - run: go install github.com/hypertheory-labs/phoropter@latest
-      # Optional: the indexers HEAD's symbols need. Without them, those pages say
-      # "not in the index". For Go:
-      # - run: |
-      #     go install github.com/scip-code/scip-go/cmd/scip-go@latest
-      #     go install github.com/hypertheory-labs/phoropter/cmd/phoropter-index-scip-go@latest
-      - run: phoropter build --out site
-      # Packaged here, not with actions/upload-pages-artifact: that leaves out .github/,
-      # and a plan can anchor a file there.
-      - run: tar --dereference --hard-dereference --directory site -cf "$RUNNER_TEMP/artifact.tar" .
-      - uses: actions/upload-artifact@v4
-        with:
-          name: github-pages
-          path: ${{ runner.temp }}/artifact.tar
-          retention-days: 1
-          if-no-files-found: error
-      - id: deploy
-        uses: actions/deploy-pages@v4
-```
-
-Turn on Pages in the repository's settings, with GitHub Actions as the source. A
-repository whose plans shouldn't be public shouldn't publish them: nothing here is on by
-default.
+A published site is what `phoropter build --out site` writes, on any static host. It holds testimony
+only, never the draft or anything else in `drafts/`, and every link is relative, so it works under any
+path. [How do I publish this repository's site?](publishing-the-site.md) has a workflow for GitHub
+Pages.
 
 ## Where these rules came from
 

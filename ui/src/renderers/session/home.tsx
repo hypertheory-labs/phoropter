@@ -84,7 +84,7 @@ export function DocsDoor() {
   const sorted = indexed ? docs : [...docs].sort((a, b) => own(a) - own(b));
   const rows = sorted.map((d) => ({ title: text(d, "title") ?? "", opening: text(d, "opening") ?? "", path: resolvePath("docs/", text(d, "url") ?? "") }));
   // "What phoropter is" last, unless the index already put it among the docs (phoropter's own does).
-  if (!rows.some((r) => /what-phoropter-is\/$/.test(r.path))) {
+  if (!rows.some((r) => /(what-phoropter-is|^about)\/$/.test(r.path))) {
     rows.push({ title: "What phoropter is", opening: "what the tool serving these pages is for, and what it isn't.", path: "about/" });
   }
   return (

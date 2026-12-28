@@ -57,6 +57,27 @@ var guideMarkdown string
 //go:embed published/what-phoropter-is.md
 var aboutMarkdown string
 
+// Phoropter's docs on working this way (damassin): everything it publishes,
+// carried to every site, in the order its own docs/index.md links them.
+//
+//go:embed published/*.md
+var publishedDocs embed.FS
+
+//go:embed docs/index.md
+var docsIndex string
+
+func embeddedDocs() []site.EmbeddedDoc {
+	files := map[string]string{}
+	entries, _ := publishedDocs.ReadDir("published")
+	for _, e := range entries {
+		b, err := publishedDocs.ReadFile("published/" + e.Name())
+		if err == nil {
+			files[strings.TrimSuffix(e.Name(), ".md")] = string(b)
+		}
+	}
+	return site.EmbeddedDocsInOrder(docsIndex, files)
+}
+
 // The workshop's client, built (serge): `deno task build` in ui/ writes it,
 // and it's committed so `go install` needs no build step.
 //
@@ -242,7 +263,7 @@ func main() {
 		return
 	}
 	store := site.NewStore(repo, "", nil)
-	guide := site.Guide{Markdown: guideMarkdown, Version: version(), About: aboutMarkdown}
+	guide := site.Guide{Markdown: guideMarkdown, Version: version(), About: aboutMarkdown, Docs: embeddedDocs()}
 	short := func(p string) string {
 		cwd, _ := os.Getwd()
 		if r, err := filepath.Rel(cwd, p); err == nil {
