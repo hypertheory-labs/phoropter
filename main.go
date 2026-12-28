@@ -9,7 +9,7 @@
 //	phoropter symbols <file> [--scheme <scheme>]         list a file's symbols, for a plan's where:
 //	phoropter affected <file>… | --since <ref> [--out f]  the plan entries anchored there, as a lens
 //	phoropter url [path | plan file]                     print where phoropter is serving this repository, or a plan's page there
-//	phoropter check <plan, as-built or draft>            each anchor's status, from the working tree; fails if one isn't there
+//	phoropter check <plan, as-built, draft, view or published file>  each anchor's status, from the working tree; fails if one isn't there
 //	phoropter adopt <published page> [name] | --check    copy another repository's published thing in, or ask if it moved on
 //	phoropter indexers                                   list the indexers this machine has
 //	phoropter guide                                      print the plan format's guide
