@@ -1,58 +1,60 @@
 ---
-at: eb1e087
+at: 936414e
 ---
 
 # Housekeeping: what's owed, and what we're watching
 
-**View (Claude, the third take, the round of 2026-12-26, retaken the same day when barracan made deferrals streams; before that the rounds of 2026-12-23 and 2026-12-22, solid-ground):**
-this round put a day's thinking about views to work, and paid the oldest debt. A view is kept for
-its alarm, and the guide's Views section now says so, with explanation sent to walkthroughs and
-guides (camlet). `lenses.tsx` is split into six parts, re-exported, after two takes of being put off,
-which answers the first take's guess, made in the view where nothing could answer it: a deferral
-listed twice running got done first. What only this view held, found by asking a fresh agent to
-regenerate it from plans and code, is now in a plan. Every view is weighed against the alarm in a
-lens for Jeff, keyboard claim by claim; retirements wait for his read. Still owed is what `deferred/` lists as standing (barracan): eight today, each a Decline with what
-would bring it back, restated from the rounds that first left them, so a fresh agent reads the same
-list this view does.
+**View (Claude, the fourth take, the round of 2026-12-28; before that the rounds of 2026-12-26, 2026-12-23 and 2026-12-22, solid-ground):**
+this round finished what the last one started. The last round decided a view is kept for its alarm and
+asked which views collapse; the docs took the next day, and the views fell behind, until Jeff said "we
+sort of lost the plot". Samite answered it: seventeen views are eight, and what was explanation in them
+is three docs (the workshop's tour and keys, how phoropter serves a repository, and its words), each
+grounded passage by passage. Explanation goes in docs now, not walkthroughs, which are gone. Broadcloth
+asked the guesses in one batch, for the first time since hello began counting them, and answered ten:
+nine held and one can't be tested. Two deferrals came back and were done (`$` for the last column, and
+software-center's auth view, retired there into its auth doc by its own plan); two were let go
+(walkthroughs that serve no view, and the read-only workshop, which Jeff will bring back if it comes
+back). Still owed is what `deferred/` lists as standing, seven today, each with what would bring it
+back.
 
 **Read this when** `phoropter hello` says a round is due, or someone says "we should do some
 housekeeping". How a round goes is the guide's ("Housekeeping"); this is what's owed and watched.
 
 **Watching.** Due 2026-12-30, Jeff's to answer in one batch: whether he's opened Remotes except to try
 it (bunting); whether gathering for a lens reached for the palette, and whether anyone missed the look
-(tobine). Open until something happens: the next crash in the trail is the smoke check's to find
-(eolienne); an agent handed a trail reads its root without asking (grisaille); "Only from the
-workshop's own page." never seen again (rateen); the next slow build explained by `--timings`
-(lustring); an agent starting from hello works the way we do (vicuna); hello's lists don't cry wolf
-(kasha); nobody misses knowing which views are unread (melton); a walked-through view gets asked about
-less (drill); the split changed nothing (camlet). Answered this round: a repeated deferral is a signal
-(held, once); phoropter-ui needed nothing removed, and read the titles and Againsts through the
-profile alone (barathea, grenadine: not tested, phoropter-ui was retired by serge first); software-
-center's auth view reaches its files without a grep (tricotine: held as worded, narrowly).
+(tobine). Due in the new year: hello's lists don't cry wolf (kasha), which would bring back a count on
+the status line; an agent starting from hello works the way we do (vicuna, homespun). Open until
+something happens: the next crash in the trail is the smoke check's to find (eolienne); an agent handed
+a trail reads its root without asking (grisaille); the next slow build explained by `--timings`
+(lustring); the split changed nothing (camlet); grounding a doc is no more work than excerpts were
+(kasuri, and samite's 83 anchors say so far); an agent opens a doc unprompted (dornick); a visitor
+finds a doc before the views (sharkskin); a first-time visitor reads a doc first (mantua); docs get more
+diagrams (toile); nobody misses a retired view, here (samite) or in software-center (its cottonade).
+Answered this round: ninon, doupioni, faille, charmeuse, holland, bombazine, buckram and ottoman held;
+gabardine held on one reader, Jeff, whose colour vision is weak, so others should look when they come;
+mohair can't be tested, phoropter-ui having been archived first.
 
-- `plans/2026-12-26-camlet.md`
-    The round itself.
-- `plans/2026-12-26-camlet.md › A view is something you'd want an alarm on, and explanation lives elsewhere`
-- `` plans/2026-12-26-camlet.md › `lenses.tsx` is split into parts, re-exported from where it was ``
-- `plans/2026-12-26-camlet.md › A deferral repeated across rounds is a signal worth seeing`
-    Made in this view's first take; restated where it could be answered.
-- `plans/2026-12-22-genappe.md › The library's, the look's and a text box's keys, in this plan`
-    Since solid-ground; the look's part went with the look.
-- `plans/2026-12-22-harrateen.md › A place in a list is one line, a stop: its directory quiet, its name plain, its entries`
-    Since solid-ground: the styling of Plans and Code, the styling instance's.
-- `plans/2026-12-23-coutil.as-built.md › A build of phoropter's site takes under 6 seconds`
-    Since 2026-12-23: what's left of the build's time.
-- `` plans/2026-12-23-tobine.md › Capitals and `$` as keys, here ``
-    Since 2026-12-23.
-- `plans/2026-12-26-vicuna.md › A count of what's come due on the status line waits, and is kept`
-    Since this round.
-- `plans/2026-12-17-tricotine.md › A view about auth in software-center gets from "auth" to the files without a grep`
-    Answered narrowly: the view reaches Policies, the login widget and the services, not `Auth.cs`, `Yarp.cs`, the guard or logout; the walkthrough reaches them all.
+- `plans/2026-12-28-samite.md`
+    The views, and the three docs.
+- `plans/2026-12-28-broadcloth.md`
+    The guesses and deferrals, and this take.
+- `plans/2026-12-26-duvetyn.md › Collapsing views into fewer, here`
+    The last round's question, answered by samite.
+- `plans/2026-12-21-gabardine.md › Blue, amber and grey can be told apart at a glance`
+    Held, on one reader.
+- `plans/2026-12-26-barracan.md › The library's and a text box's keys in the key table, still`
+- `plans/2026-12-26-barracan.md › The styling of Plans and Code, here`
+- `plans/2026-12-26-barracan.md › The build's last per-quote questions, here`
+- `plans/2026-12-26-barracan.md › A count of what's come due on the status line, still`
+- `plans/2026-12-27-toile.md › Pie charts, for now`
+- `plans/2026-12-27-mantua.md › A home that stays the same with a draft up or a focus set, here`
+- `plans/2026-12-28-broadcloth.md › The repository's name made prominent in the workshop, put off again`
+    The seven still standing.
 - `plans/2026-12-23-bunting.md`
     Due 2026-12-30.
 - `plans/2026-12-23-tobine.md › Gathering for a lens no longer reaches for the palette`
     Due 2026-12-30.
-- `plans/2026-12-26-barracan.md`
-    What's owed, as deferrals with Until lines; `deferred/` lists them.
+- `plans/2026-12-26-kasha.md › Neither list cries wolf`
+    Due 2027-01-02.
 - `published/guide.md › Working with plans › Housekeeping`
-    How a round goes, which this view no longer says.
+    How a round goes, which this view doesn't say.
