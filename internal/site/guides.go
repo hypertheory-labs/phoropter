@@ -188,12 +188,14 @@ func passages(g *RepoGuide) []Passage {
 func passageLine(text string, path []string, quote string) int {
 	from := 0
 	if len(path) > 0 {
-		want := strings.ToLower(strings.TrimSpace(path[len(path)-1]))
+		// A heading path names a heading as it reads, so code in it has no backticks (found in damassin).
+		plain := func(h string) string { return strings.ToLower(strings.TrimSpace(strings.ReplaceAll(h, "`", ""))) }
+		want := plain(path[len(path)-1])
 		found := false
 		off := 0
 		for _, l := range strings.SplitAfter(text, "\n") {
 			t := strings.TrimSpace(l)
-			if strings.HasPrefix(t, "#") && strings.ToLower(strings.TrimSpace(strings.TrimLeft(t, "#"))) == want {
+			if strings.HasPrefix(t, "#") && plain(strings.TrimLeft(t, "#")) == want {
 				from, found = off, true
 				break
 			}

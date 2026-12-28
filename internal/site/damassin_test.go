@@ -68,3 +68,12 @@ func TestPhoroptersDocsReachEverySite(t *testing.T) {
 		t.Errorf("docs: %s\nwant: %s", got, want)
 	}
 }
+
+// A heading with code in it is named in a heading path as it reads, without
+// backticks, and its passage is still found (damassin found it on onboarding).
+func TestAPassageUnderAHeadingWithCode(t *testing.T) {
+	text := "# Doc\n\n## 2. `phoropter init` looks\n\nIt leaves it alone.\n"
+	if got := passageLine(text, []string{"2. phoropter init looks"}, "leaves it alone"); got != 5 {
+		t.Errorf("line: %d, want 5", got)
+	}
+}
