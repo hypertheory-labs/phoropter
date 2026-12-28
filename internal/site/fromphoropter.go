@@ -133,7 +133,18 @@ func fromPhoropterPage(s *Site, guide Guide, d EmbeddedDoc) Page {
 	if title == "" {
 		title = d.Name
 	}
-	pager, nav := docsNavHTML(s, here, fromPhoropterFile(d.Name))
+	// Where the repository has its own identical copy (phoropter's own published one), the doc
+	// takes that copy's place among the docs.
+	file := fromPhoropterFile(d.Name)
+	if !s.DocsNav.Has(file) {
+		for _, g := range s.DocsNav.Order {
+			if g.Markdown == d.Markdown {
+				file = g.File
+				break
+			}
+		}
+	}
+	pager, nav := docsNavHTML(s, here, file)
 	return layout(s, here, title, fmt.Sprintf(`
 <nav><a rel="collection" href="%s">%s</a> › <a rel="up" href="%s">docs</a></nav>
 <article itemscope itemprop="publishedPage">

@@ -139,7 +139,9 @@ function currentBlock(): HTMLElement | undefined {
  * screen, no cursor, until `j`.
  */
 function arrival(panel: Element): { el?: HTMLElement; still?: boolean } {
-  const left = panel.querySelector("[data-went]")?.closest<HTMLElement>(stopSelector);
+  // The same link can be on the page twice, once outside any stop (a view's "landed since", say):
+  // the first one inside a stop is where you left (damassin found it).
+  const left = Array.from(panel.querySelectorAll("[data-went]")).map((w) => w.closest<HTMLElement>(stopSelector)).find((b) => b);
   if (left) return { el: left };
   const hash = panel.getAttribute("data-panel-path")?.split("#")[1];
   const named = hash && panel.querySelector(`[id="${CSS.escape(decodeURIComponent(hash))}"]`)?.closest<HTMLElement>(stopSelector);
