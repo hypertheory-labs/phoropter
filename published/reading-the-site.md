@@ -27,6 +27,11 @@ relations and microdata, and those are most of what a page says: every full comm
 anchor's status, which entry answers which. Every page's header says so, because that
 sentence is the one part that survives.
 
+A built site may carry the docs' reader at `s/`, which draws the docs with a script. An agent handed
+a link into it (`s/published/guide/`) gets a page that, before any script, names the record page it
+draws, as `rel="canonical"` and as a plain link: fetch that one. The reader adds nothing the record
+doesn't have.
+
 The same question works without a server. `phoropter affected <file>` lists every entry
 anchored in a file, symbol anchors included, which a search of `plans/` for its name
 misses. `phoropter affected --since <ref>` lists the entries a change touches,

@@ -9,6 +9,11 @@ knowing first:
   at all, so nothing in progress gets out.
 - **It works under any path.** Every link is relative, so a site served at
   `https://example.dev/<repo>/`, as GitHub Pages does, needs no setting.
+- **It carries a reader for its docs, at `s/`.** The workshop's client, reading only: the index as its
+  home, each doc in its frame with the docs beside it, and anything else handed to the record's own
+  page. It writes nothing and calls nothing; it reads the site's own pages, as anyone could. The
+  record never links it, so say where it is wherever you point people at the docs
+  (`https://example.dev/<repo>/s/`). `--no-reader` leaves it out; it's about 2 MB.
 - **Index a plan's commits once, and commit the indexes.** Symbol anchors need an
   indexer at each plan's commits. Run `phoropter index` on a machine that has the
   indexers (`phoropter doctor` says which), and commit `.phoropter/index/`. Then a build

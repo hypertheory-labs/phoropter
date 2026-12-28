@@ -100,7 +100,10 @@ conversation, not an edit.
   toward the workshop (barathea), so the line between them is a path the browser enforces:
   the record's pages never link into `/s/` and nothing on them runs, the workshop reads only
   what any client of the record reads, and a built site never contains it. The line was a
-  repository until serge; the point was always the line (phoropter-ui's view of itself).
+  repository until serge; the point was always the line (phoropter-ui's view of itself). The
+  workshop is lenses and drafts, gathering and writing; its client, reading only, is the docs'
+  reader a built site carries at `s/`, which writes nothing and reads only the site's own pages
+  (aerophane).
 - **Change your mind in a new plan.** What was believed then stays readable.
 - **Specimens are ephemeral; snapshots are current.** Drafts, lenses, polads and carts
   gather and propose, then get thrown away once something durable holds what mattered;

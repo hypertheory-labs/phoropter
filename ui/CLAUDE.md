@@ -30,7 +30,9 @@ here. `README.md` beside this file says how to run it (`deno task dev` in front 
 - **Before committing:** `deno task check`, `deno task test`, and with a `phoropter` running,
   `deno task smoke <its url>`, which opens the main addresses headless and fails on a thrown
   error (crash) and walks the trail by keys (grogram). A gap worth knowing: the status
-  line's buttons have no keys yet.
+  line's buttons have no keys yet. A change to how docs are drawn also runs `deno task
+  smoke:reader ..`: the same client is the docs' reader on a built site (aerophane), with no
+  token and no `/api/`, and anything that calls `/api/` checks `reading` from `src/app/reader.ts`.
 - **Stops and keys.** Anything `j`/`k` should land on spreads `asStop` from `src/app/stops.ts`,
   and the button a key presses spreads `act("open")` (or zoom, note, drop, copy, lens, cancel).
   Keys come from the table in `src/app/keymap.ts`; a new key is a command there, and its test

@@ -13,6 +13,7 @@ import { useLeaveSession } from "../renderers/session.tsx";
 import { Library, type LibraryStart } from "./Library.tsx";
 import { KeyList, modeKeys, readMode, StatusLine } from "./modes.tsx";
 import { pageQuery, useRefresh, useSettings } from "./api.ts";
+import { reading } from "./reader.ts";
 import { say } from "./status.ts";
 import { Rail } from "./rail.tsx";
 
@@ -294,7 +295,8 @@ export function KeysProvider({ children }: { children: ReactNode }) {
     queryFn: async () => (await post({ action: "focus" })).file as string | null,
   });
   // No palette with nothing chosen (tammy): the doors replace it; a session or a draft keeps it.
-  const draftUp = useQuery({ ...pageQuery("local", "draft/"), retry: false });
+  // A built site has no draft (aerophane): the reader doesn't ask.
+  const draftUp = useQuery({ ...pageQuery("local", "draft/"), retry: false, enabled: !reading });
   const grounded = !!focus.data || (!!draftUp.data && draftUp.data.status < 400 && draftUp.data.page.kind === "draft");
   const leaveSession = useLeaveSession();
   const leave = () => focus.data ? leaveSession(focus.data) : Promise.resolve();

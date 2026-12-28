@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet, useLocation } from "@tanstack/react-router";
 import { PageView } from "./PageView.tsx";
 import { KeysProvider } from "./keys.tsx";
+import { prefix } from "./reader.ts";
 
 // No bar at the top (tarpaulin): where you are, the faces, passing messages, the theme and the
 // gear are all on the status line along the bottom, which the keys provider draws. The page
@@ -32,6 +33,8 @@ const page = createRoute({ getParentRoute: () => root, path: "/s/$", component: 
 
 export const router = createRouter({
   routeTree: root.addChildren([home, page]),
+  // A built site under a path (aerophane): its root, before s/.
+  basepath: prefix || "/",
   trailingSlash: "preserve",
 });
 

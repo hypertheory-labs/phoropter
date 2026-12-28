@@ -68,8 +68,10 @@ for the plans' own commits, to commit: then a site builds anywhere without the i
 ## Sharing
 
 **`phoropter build [path]`** writes the static site, the same record the server serves without the
-workshop or a draft, into `site/`.
+workshop or a draft, into `site/`, with the docs' reader at `s/`: the docs drawn as the workshop draws
+them, reading only.
 - `--out <dir>`: somewhere else.
+- `--no-reader`: leave the reader out.
 - `--at <commit>`: the record as it was at that commit.
 - `--timings`: where the build's time went, printed after.
 

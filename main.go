@@ -47,6 +47,7 @@ import (
 	"time"
 
 	"github.com/charmbracelet/x/term"
+	"github.com/hypertheory-labs/phoropter/internal/reader"
 	"github.com/hypertheory-labs/phoropter/internal/site"
 	"github.com/hypertheory-labs/phoropter/internal/workshop"
 )
@@ -95,7 +96,7 @@ const usage = `usage:
   phoropter hello [path]                               start here: how we work, how you work, and what's come due (writes nothing)
   phoropter init [path]                                write this repository's first plan, how you work here, as a draft
   phoropter doctor [path]                              say what this machine lacks for this repository, and the command for each
-  phoropter build [path] [--at <commit>] [--out site] [--timings]  write the static site
+  phoropter build [path] [--at <commit>] [--out site] [--timings] [--no-reader]  write the static site, with the docs' reader at s/
   phoropter index [path] [--at <commit>]               commit the indexes plans need into .phoropter/index/
   phoropter index --check <program or indexer dir>     check an indexer against indexers/README.md
   phoropter symbols <file> [--scheme <scheme>]         list a file's symbols, ready for a plan's where:
@@ -150,6 +151,7 @@ func main() {
 	since := fs.String("since", "", "the ref a change started from, for affected")
 	noWorkshop := fs.Bool("no-workshop", false, "serve the record alone, without the workshop at /s/")
 	timingsFlag := fs.Bool("timings", false, "for build: print where the time went, to stderr")
+	noReader := fs.Bool("no-reader", false, "for build: leave out the docs' reader at s/")
 	fs.Usage = func() { fmt.Fprintln(os.Stderr, usage) }
 	positionals := parseInterleaved(fs, args)
 	portSet := false
@@ -354,6 +356,17 @@ func main() {
 		s, pages, err := site.Build(repo, *at, dir, store, guide)
 		if err != nil {
 			fail(err.Error())
+		}
+		// The docs' reader (aerophane): the workshop's client, reading only, beside the record.
+		if !*noReader {
+			dist, _ := iofs.Sub(uiDist, "ui/dist")
+			var rp []reader.Page
+			for _, p := range site.ReaderPages(s) {
+				rp = append(rp, reader.Page{Path: p.Path, Record: p.Record, Title: p.Title})
+			}
+			if err := reader.Write(dir, dist, iconCredits, s.RepoName, rp); err != nil {
+				fail(err.Error())
+			}
 		}
 		fmt.Printf("%s at %s: %d pages in %s/ (%d ms)\n", s.RepoName, s.Generated.Short, pages, short(abs(dir)), time.Since(began).Milliseconds())
 		remind(s, store)

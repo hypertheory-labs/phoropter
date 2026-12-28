@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { pageQuery } from "../../app/api.ts";
 import { HyperLink, PageContext, PanelContext, resolveHref, usePageContext } from "../../app/links.tsx";
 import { SafeHtml } from "../../app/SafeHtml.tsx";
+import { prefix, readerDraws, reading } from "../../app/reader.ts";
 import { resolvePath } from "../../lens/resolve.ts";
 import { cursorNow, dropCursor, step, useKeys } from "../../app/keys.tsx";
 import { type Command, display, keyOf } from "../../app/keymap.ts";
@@ -128,7 +129,10 @@ function IndexDoor() {
   const here = { ...ctx, path: indexPath };
   const go = (href: string) => {
     const target = resolveHref(here, href);
-    if (target.internal) router.navigate({ href: target.href });
+    const path = target.href.slice("/s/".length);
+    // The reader hands anything that isn't a doc to the record's own page (aerophane).
+    if (target.internal && reading && !readerDraws(path)) location.href = `${prefix}/${path}`;
+    else if (target.internal) router.navigate({ href: target.href });
     else globalThis.open(target.href, "_blank", "noreferrer");
   };
   const linksAbout = Array.from(prose.querySelectorAll("a")).some((a) => /(what-phoropter-is|^(\.\.\/)*about)\/$/.test(a.getAttribute("href") ?? ""));
@@ -347,7 +351,39 @@ export function OldFace({ face }: { face: "views" | "questions" }) {
 
 // the home
 
-export function Session({ item }: RendererProps) {
+export function Session(props: RendererProps) {
+  // The docs' reader on a built site (aerophane): its home is the docs, and nothing of the workshop's.
+  if (reading) return <ReaderHome />;
+  return <WorkshopHome {...props} />;
+}
+
+/** The reader's home: the docs door's content alone, and a way to the record. Enter opens the doc
+ * under the cursor, as it does behind the docs door. */
+function ReaderHome() {
+  const keys = useKeys();
+  useEffect(() => {
+    keys.setOwnKeys((e) => {
+      if (e.key !== keyOf("go")) return false;
+      const cursor = cursorNow();
+      if (!cursor || document.activeElement !== cursor) return false;
+      cursor.querySelector<HTMLElement>(actSelector("open"))?.click();
+      return true;
+    });
+    return () => keys.setOwnKeys(undefined);
+  });
+  return (
+    <div className="-mx-6 px-6 pb-10">
+      <div className="mx-auto max-w-3xl pt-8">
+        <p className="mb-6 text-label text-ink-faint">
+          The docs, read here. Everything else is <a href={`${prefix}/`} className="text-ink-soft underline hover:text-ink">the record</a>.
+        </p>
+        <DocsDoor />
+      </div>
+    </div>
+  );
+}
+
+function WorkshopHome({ item }: RendererProps) {
   const ctx = usePageContext();
   const face = faceFrom(useLocation({ select: (l) => l.search }));
   const list = useLensList();

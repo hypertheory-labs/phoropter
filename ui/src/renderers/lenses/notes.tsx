@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import type { LensRequest, LensSummary } from "../../wire/types.ts";
+import { reading } from "../../app/reader.ts";
 import type { LensNote, NotesRequest } from "../../wire/types.ts";
 import { dropLensAsk, type LensItemText, type LensText, parseLens, type Place } from "../../wire/lenses.ts";
 import { holds, meets, near, useViews, type ViewEvidence } from "../../lens/views.ts";
@@ -34,6 +35,12 @@ export const button = "rounded border border-stone-300 bg-white px-2 py-0.5 text
 export const primary = "rounded bg-stone-800 px-2 py-0.5 text-label text-white hover:bg-stone-700 disabled:opacity-50";
 
 export async function post(body: LensRequest) {
+  // The reader (aerophane) has no lenses and no focus, and asks the workshop for neither.
+  if (reading) {
+    if (body.action === "list") return { lenses: [], focus: null, me: "" };
+    if (body.action === "focus" && !("file" in body && body.file)) return { file: null };
+    throw new Error("The docs' reader writes nothing: lenses are the workshop's.");
+  }
   const res = await fetch("/api/lenses", {
     method: "POST",
     headers: { "content-type": "application/json" },

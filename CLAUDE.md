@@ -52,7 +52,11 @@ this code is laid out and run, and what's only Claude's.
   annotating and notes on old plans are the workshop's (`internal/workshop/`, `ui/`). The
   line is held by the browser: record pages carry `script-src 'none'; form-action 'none';
   frame-src 'none'`, `/s/` can't be framed, `/api/` needs the page's token, and the record
-  never links into `/s/` or imports `internal/workshop`.
+  never links into `/s/` or imports `internal/workshop`. A built site carries the docs' reader
+  at `s/` (aerophane): the same client with no token, so `ui/src/app/reader.ts`'s `reading` is true,
+  it calls no `/api/`, and it draws only the docs. `internal/reader` writes it, a page per doc
+  address that names its record page relative to itself; `deno task smoke:reader <repo>` builds a
+  site, serves it under a path and walks it. Anything new that calls `/api/` checks `reading`.
 - **Product and record** (bombazine, a premise): code, docs (`docs/`, anywhere; kasuri) and `published/` are product
   and hold no anchors; plans, as-builts and views are record and ground them. Phoropter
   reaches outside the repository only when someone runs it to. Publishing (`published/`), adopting

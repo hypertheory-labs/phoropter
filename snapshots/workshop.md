@@ -1,14 +1,16 @@
 ---
-at: 7b0ae2a
+at: c287ea0
 ---
 
 # The workshop is where the record gets made, beside it at `/s/`
 
-**View (Claude, retaken in samite, when its tour went to `docs/the-workshop.md` and the keyboard's, seeing code's and the icons' claims came here; before that with mantua, kantha, gazar, tobine, bunting and tammy, and first from serge and phoropter-ui's last take of what it was for):**
+**View (Claude, retaken in aerophane, when a built site came to carry the docs' reader; in samite, when its tour went to `docs/the-workshop.md` and the keyboard's, seeing code's and the icons' claims came here; before that with mantua, kantha, gazar, tobine, bunting and tammy, and first from serge and phoropter-ui's last take of what it was for):**
 phoropter is the record, and the workshop at `/s/` is where the record gets made, by the same binary,
 in the same repository, at the same address. The line between them is the point: the record never
 links into `/s/`, the workshop reads the record only as any client does, other repositories' published
-records included, and a built site never contains it. The work is three kinds, each with a root: a
+records included, and a built site never contains it. The workshop is lenses and drafts; what a built
+site may carry is its client reading only, the docs' reader at `s/`, which writes nothing and reads only
+that site's own pages. The work is three kinds, each with a root: a
 session (its lens), drafting (the draft), and exploring when there's neither (the record's
 categories); from any root the panels are a trail, so how you got somewhere stays on the screen and is
 what gets handed to an agent. A session ends one of three ways: a plan, a view taken or retaken, or
@@ -38,7 +40,8 @@ Against: closing a panel and opening a row to the right are icons with no word b
 title on hover. Backspace breaks the trail where you are in one key, which "nothing that loses work"
 allows only because the trail is a place, not work.
 
-Evidence wanted: a session begun and ended in `/s/` on a repository that isn't phoropter, saying which
+Evidence wanted: someone outside the pair reading a published site's docs in its reader, and whether
+they ever reached the record from it. A session begun and ended in `/s/` on a repository that isn't phoropter, saying which
 of the three ways it ended. A key whose meaning moves with the work. A session where the pair needed a
 file tree and missed it. A first look at the workshop with a screen reader. Something it needs to say
 that Lucide has no drawing for.
@@ -78,8 +81,12 @@ holds, this view is where it's said.
     quote: `export function useResolution(site: string, refs: string[]): Map<string, Resolved> {`
     Research through the record: a lens's references found by walking the record's lists, never an
     address built from them.
-- `docs/the-workshop.md`
+- `published/the-workshop.md`
     The tour and the keys, product now.
+- `plans/2026-12-28-aerophane.md › The workshop is lenses and drafts; a built site may carry a reader, which writes nothing`
+- `ui/src/app/reader.ts`
+    quote: `export const reading = token === "";`
+    The reader is the same client with no token, and so with none of the workshop's endpoints.
 - `snapshots/writing.md`
     What the workshop may write, and how the line is held on one origin.
 - `snapshots/lenses.md`

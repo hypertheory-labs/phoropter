@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Settings, SitesBody } from "../wire/types.ts";
 import { type Page, parsePage } from "../substrate/page.ts";
+import { prefix, reading } from "./reader.ts";
 
 export type { SitesBody, Settings };
 
@@ -10,6 +11,8 @@ let sites: SitesBody | undefined;
 export const sitesQuery = queryOptions({
   queryKey: ["sites"],
   queryFn: async (): Promise<SitesBody> => {
+    // The reader has no other sites: it reads only its own.
+    if (reading) return (sites = { sites: [], repo: "" });
     const res = await fetch("/api/sites");
     if (!res.ok) throw new Error(await res.text());
     sites = await res.json();
@@ -29,7 +32,7 @@ export interface Fetched {
  * fetches. A host that doesn't allow that can't be read here. */
 async function pageURL(site: string, path: string): Promise<string> {
   if (isRemote(path)) return path;
-  if (site === "local") return `/${path}`;
+  if (site === "local") return `${prefix}/${path}`;
   sites ??= await (await fetch("/api/sites")).json();
   const found = sites?.sites.find((s) => s.id === site);
   if (!found) throw Object.assign(new Error(`No site "${site}".`), { status: 404 });
@@ -52,6 +55,8 @@ export const pageQuery = (site: string, path: string) =>
     // A remote page isn't the local site's: the local site's writes don't refetch it.
     queryKey: ["page", isRemote(path) ? "remote" : site, path],
     queryFn: async (): Promise<Fetched> => {
+      // A built site never has the draft (aerophane), so the reader doesn't ask for it.
+      if (reading && site === "local" && path === "draft/") throw Object.assign(new Error("A built site has no draft."), { status: 404 });
       const url = await pageURL(site, path);
       let res: Response;
       try {
@@ -82,9 +87,22 @@ const settingsKey = ["settings"];
 export function useSettings() {
   return useQuery({
     queryKey: settingsKey,
-    queryFn: async (): Promise<Settings> => (await fetch("/api/settings")).json(),
+    queryFn: async (): Promise<Settings> => reading ? readerSettings() : (await fetch("/api/settings")).json(),
     staleTime: Infinity,
   });
+}
+
+/** The reader's settings (aerophane) live in the browser: there's no settings file to write. */
+const readerSettingsKey = "phoropter-reader-settings";
+function readerSettings(): Settings {
+  const saved = (() => {
+    try {
+      return JSON.parse(localStorage.getItem(readerSettingsKey) ?? "{}");
+    } catch {
+      return {};
+    }
+  })();
+  return { bookmarks: [], renderers: {}, ...saved };
 }
 
 /** Saves only what changed; the server merges it into the file as it is now. */
@@ -92,6 +110,11 @@ export function useSaveSettings() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (changed: Partial<Settings>) => {
+      if (reading) {
+        const saved = { ...readerSettings(), ...changed };
+        localStorage.setItem(readerSettingsKey, JSON.stringify(saved));
+        return saved;
+      }
       const res = await fetch("/api/settings", {
         method: "PUT",
         headers: { "content-type": "application/json" },

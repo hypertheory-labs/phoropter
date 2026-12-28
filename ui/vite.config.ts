@@ -28,8 +28,10 @@ function fromPhoropter(): Plugin {
   };
 }
 
-export default defineConfig({
-  base: "/s/",
+// The build's asset addresses are relative (aerophane), so the same build serves the workshop at /s/
+// and a built site's reader at s/ under any path; each page's <base> says where s/ is.
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "./" : "/s/",
   plugins: [fromPhoropter(), react(), tailwindcss()],
   server: {
     host: "127.0.0.1",
@@ -38,4 +40,4 @@ export default defineConfig({
     // Everything that isn't the workshop's own page goes to phoropter.
     proxy: { "^/(?!s(/|$))": { target: phoropter, changeOrigin: false } },
   },
-});
+}));

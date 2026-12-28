@@ -14,6 +14,7 @@ import { useKeys } from "../app/keys.tsx";
 import { keyOf } from "../app/keymap.ts";
 import { stackHref } from "./session/panels.tsx";
 import { SafeHtml } from "../app/SafeHtml.tsx";
+import { prefix, reading } from "../app/reader.ts";
 import { all, type Item, items, text } from "../microdata/microdata.ts";
 import type { ReactNode } from "react";
 import { register, renderersFor, type RendererProps } from "./registry.tsx";
@@ -137,7 +138,7 @@ function DocFrame({ item, explore, children }: { item: Item; explore?: () => voi
       {/* Everything on the left: the renderer's switch shows in the top right on hover. */}
       <div className="doc-bar flex items-baseline gap-3 border-b border-ground-line px-6 py-2 text-label">
         <a
-          href="/s/"
+          href={`${prefix}/s/`}
           onClick={(e) => {
             e.preventDefault();
             router.navigate({ href: "/s/" });
@@ -147,6 +148,7 @@ function DocFrame({ item, explore, children }: { item: Item; explore?: () => voi
           ← home
         </a>
         <span className="text-ink-faint">{text(item, "title")}</span>
+        {reading && <a href={`${prefix}/`} className="text-ink-soft hover:text-ink hover:underline">the record</a>}
         {explore && (
           <button type="button" {...act("open")} onClick={explore} className="rounded border border-ground-line px-1.5 text-ink-soft hover:bg-ground-strong">
             explore this doc <kbd className="ml-1 text-ink-faint">{keyOf("column.right")}</kbd>
@@ -172,12 +174,14 @@ function DocPage({ item, name }: RendererProps) {
   const router = useRouter();
   const keys = useKeys();
   const explore = () => router.navigate({ href: stackHref("/s/", ["docs/", ctx.path], "gathering") });
+  // The reader (aerophane) has no trail: exploring is the workshop's, and so is `l`.
+  const explorable = !reading;
   // A doc, or a published page the index puts among the docs (picot): read the same way.
   const named = item.element.getAttribute("itemprop");
   const isDoc = named === "guidePage" || (named === "publishedPage" && items(item, "docsNav").length > 0);
   // `l`, to the right: into the doc with its evidence beside it (mantua).
   useEffect(() => {
-    if (inPanel || !isDoc || !items(item, "passage").length) return;
+    if (inPanel || !isDoc || !explorable || !items(item, "passage").length) return;
     keys.setOwnKeys((e) => {
       if (e.key !== keyOf("column.right")) return false;
       explore();
@@ -214,7 +218,7 @@ function DocPage({ item, name }: RendererProps) {
           {fromPhoropter
             ? <span>phoropter {fromPhoropter}: the same on every site it builds</span>
             : <><code>{text(item, "file")}</code><span>{passages.length} passages grounded, {restsOn} entries rest on it</span></>}
-          {!inPanel && !framed && (
+          {!inPanel && !framed && explorable && (
             <button type="button" {...act("open")} onClick={explore} className="rounded border border-ground-line px-1.5 text-ink-soft hover:bg-ground-strong">
               explore this doc <kbd className="ml-1 text-ink-faint">{keyOf("column.right")}</kbd>
             </button>
@@ -236,7 +240,7 @@ function DocPage({ item, name }: RendererProps) {
       )}
     </article>
   );
-  return framed ? <DocFrame item={item} explore={passages.length ? explore : undefined}>{doc}</DocFrame> : doc;
+  return framed ? <DocFrame item={item} explore={passages.length && explorable ? explore : undefined}>{doc}</DocFrame> : doc;
 }
 
 /** One block of a doc's prose. Its heading's id goes on the box, since prose keeps no attributes,

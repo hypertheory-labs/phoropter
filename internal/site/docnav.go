@@ -258,3 +258,36 @@ func docsNavHTML(s *Site, here, file string) (pager, nav string) {
 </nav>`, strings.Join(groups, "\n"))
 	return pager, nav
 }
+
+// ReaderPage is an address of the docs' reader (aerophane), under s/, and the record page it draws.
+// They're the same path, but for the reader's home, which draws the index or the docs' list.
+type ReaderPage struct{ Path, Record, Title string }
+
+// ReaderPages: every page the reader on a built site draws, home first. Home is the index when there
+// is one, else the docs' list; then each doc in the nav's order, then phoropter's guide and "What
+// phoropter is", which every site serves.
+func ReaderPages(s *Site) []ReaderPage {
+	home := ReaderPage{Record: DocDir + "/", Title: "Docs"}
+	docs := s.Guides
+	if s.DocsNav != nil {
+		docs = s.DocsNav.Order
+	}
+	var pages []ReaderPage
+	seen := map[string]bool{}
+	for _, g := range docs {
+		if g.File == DocIndexFile {
+			home = ReaderPage{Record: g.Href, Title: g.Title}
+		}
+		if !seen[g.Href] {
+			seen[g.Href] = true
+			pages = append(pages, ReaderPage{Path: g.Href, Record: g.Href, Title: g.Title})
+		}
+	}
+	for _, p := range []ReaderPage{{DocDir + "/", DocDir + "/", "Docs"}, {"guide/", "guide/", "Working with plans"}, {"about/", "about/", "What phoropter is"}} {
+		if !seen[p.Path] {
+			seen[p.Path] = true
+			pages = append(pages, p)
+		}
+	}
+	return append([]ReaderPage{home}, pages...)
+}

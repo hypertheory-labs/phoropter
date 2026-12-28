@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { createContext, type ReactNode, useContext } from "react";
 import type { Target } from "../wire/types.ts";
 import { went } from "./stops.ts";
+import { prefix, readerDraws, reading } from "./reader.ts";
 
 /** Where the page being drawn lives, so its relative links resolve against it. */
 export interface PageContextValue {
@@ -74,6 +75,10 @@ export function HyperLink(
   const router = useRouter();
   const target = resolveHref(ctx, href);
   const onSite = "/s/";
+  // The reader (aerophane) draws the docs, and hands anything else to the record's own page.
+  if (reading && target.internal && target.href.startsWith(onSite) && !readerDraws(target.href.slice(onSite.length))) {
+    return <a href={`${prefix}/${target.href.slice(onSite.length)}`} data-rel={rel} className={className}>{children}</a>;
+  }
   // A remote page's link is a column only inside the trail; anywhere else it's the web.
   if (!target.internal || (!panel && ctx.root)) {
     return (
@@ -84,7 +89,7 @@ export function HyperLink(
   }
   return (
     <a
-      href={target.href}
+      href={`${prefix}${target.href}`}
       data-rel={rel}
       {...went(!!panel?.next && target.href === `${onSite}${panel.next}`)}
       className={className}
